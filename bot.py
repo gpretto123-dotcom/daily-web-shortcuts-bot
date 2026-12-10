@@ -2,7 +2,7 @@ import os
 import requests
 import subprocess
 import json
-import google.generativeai as genai
+from google import genai
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
@@ -14,11 +14,10 @@ YT_CLIENT_ID = os.getenv("YT_CLIENT_ID")
 YT_CLIENT_SECRET = os.getenv("YT_CLIENT_SECRET")
 YT_REFRESH_TOKEN = os.getenv("YT_REFRESH_TOKEN")
 
-genai.configure(api_key=GEMINI_KEY)
+client = genai.Client(api_key=GEMINI_KEY)
 
 # 2. Generazione Script con Gemini
 def generate_script():
-    model = genai.GenerativeModel("gemini-2.5-flash")
     prompt = """
     You are a viral YouTube Shorts creator specializing in helpful websites, AI tools, and digital shortcuts.
     Write a highly engaging, fast-paced 45-second script (approx. 110-130 words) about ONE mind-blowing useful free website or AI tool that solves a real everyday or work problem (e.g., free PDF tools, background remover, automated transcription, AI design tool, smart research tool, spreadsheet automation).
@@ -40,7 +39,10 @@ def generate_script():
       "description": "Short engaging description with relevant hashtags #shorts #aitools #websites #productivity"
     }
     """
-    response = model.generate_content(prompt)
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",
+        contents=prompt
+    )
     raw_text = response.text.strip()
     if raw_text.startswith("```"):
         raw_text = raw_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
@@ -165,3 +167,4 @@ if __name__ == "__main__":
         print("Workflow completed!")
     else:
         raise RuntimeError("No stock video clips found from Pixabay.")
+        
