@@ -1,4 +1,6 @@
 import os
+import re
+import random
 import requests
 import subprocess
 import json
@@ -7,7 +9,6 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-# 1. Configurazione API
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 PIXABAY_KEY = os.getenv("PIXABAY_API_KEY")
 YT_CLIENT_ID = os.getenv("YT_CLIENT_ID")
@@ -16,28 +17,51 @@ YT_REFRESH_TOKEN = os.getenv("YT_REFRESH_TOKEN")
 
 client = genai.Client(api_key=GEMINI_KEY)
 
-# 2. Generazione Script con Gemini
+CATEGORIES = [
+    "Excel and Google Sheets AI formula automation",
+    "Free PDF editing, merging, and AI summarization tools",
+    "AI audio cleanup and background noise removal websites",
+    "Free browser-based image upscalers and background removers",
+    "Academic research and instant article summarizer tools",
+    "Free screen recording and instant video trimming websites",
+    "AI email writing and inbox organization shortcuts",
+    "Free graphic design, mockup, and color palette generators",
+    "Temporary email, privacy protection, and file transfer tools",
+    "AI presentation and slide deck builders from text",
+    "Keyboard shortcuts and hidden browser productivity features",
+    "Free OCR tools to extract text from images and videos",
+    "AI mind-mapping and visual note-taking websites",
+    "Free audio transcription and subtitle generator tools",
+    "Website builders and no-code landing page tools",
+    "AI resume optimization and job interview prep tools",
+    "Free file format converters for video, audio, and docs",
+    "Focus timers, habit trackers, and distraction blockers",
+    "AI language learning and pronunciation coach websites",
+    "Data visualization and instant chart maker websites"
+]
+
 def generate_script():
-    prompt = """
+    chosen_category = random.choice(CATEGORIES)
+    print(f"Chosen category: {chosen_category}")
+    prompt = f"""
     You are a viral YouTube Shorts creator specializing in helpful websites, AI tools, and digital shortcuts.
-    Write a highly engaging, fast-paced 45-second script (approx. 110-130 words) about ONE mind-blowing useful free website or AI tool that solves a real everyday or work problem (e.g., free PDF tools, background remover, automated transcription, AI design tool, smart research tool, spreadsheet automation).
-    Focus on a specific, practical use case.
+    Category for today: {chosen_category}.
+    Write a punchy, fast-paced 35-to-45-second script (approx. 95-115 words) about ONE specific, genuinely useful, lesser-known free website or AI tool in this category. Avoid overly generic clichés; pick a real, practical tool and explain a concrete use case.
     
     Structure:
-    - Hook (first 3 seconds): "Stop doing [problem] manually. Use this secret website instead."
-    - What it does & direct value
-    - Step-by-step 2-sentence guide on how to use it
-    - Strong Call to Action: "Save this video so you don't forget, and follow for more daily shortcuts!"
+    - Hook (first 3 seconds): A sharp pattern-interrupt hook addressing a frustrating task (e.g., "Stop wasting hours on [task]. Go to this website instead.")
+    - What the tool is (name it clearly) & the exact problem it solves
+    - Quick 2-step explanation of how it works
+    - Call to Action: "Save this shortcut before you lose it, and check the link in my bio for more daily tools!"
     
     Format the response strictly as a valid JSON object with:
-    {
-      "tool_name": "Name of the website/tool",
-      "hook": "The first engaging hook sentence",
-      "script_text": "The full voiceover script (no emojis, natural speech)",
-      "video_keywords": ["technology", "computer", "work"],
-      "title": "Viral YouTube Shorts title with hook",
-      "description": "Short engaging description with relevant hashtags #shorts #aitools #websites #productivity"
-    }
+    {{
+      "tool_name": "Exact Name of the website/tool",
+      "script_text": "The full spoken voiceover script (clean plain text, no emojis, no asterisks, natural punctuation)",
+      "video_keywords": ["specific visual keyword 1", "specific visual keyword 2", "laptop work"],
+      "title": "Curiosity-driven YouTube Shorts title under 75 characters",
+      "description": "2-sentence description explaining the tool and its benefit #shorts #aitools #websites #productivity"
+    }}
     """
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
@@ -48,51 +72,129 @@ def generate_script():
         raw_text = raw_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
     return json.loads(raw_text)
 
-# 3. Generazione Voce con Edge-TTS
-def generate_voice(text, output_audio="audio.mp3"):
-    print("Generating neural voice...")
-    voice = "en-US-ChristopherNeural"
+def generate_voice_and_subs(text, output_audio="audio.mp3", output_vtt="subs.vtt"):
+    print("Generating neural voice and subtitles...")
+    voice = "en-US-AndrewNeural"  # Voce molto naturale e dinamica
     subprocess.run(
-        ["edge-tts", "--voice", voice, "--text", text, "--write-media", output_audio],
+        [
+            "edge-tts",
+            "--voice", voice,
+            "--rate=+8%",
+            "--text", text,
+            "--write-media", output_audio,
+            "--write-subtitles", output_vtt
+        ],
         check=True
     )
-    return output_audio
+    return output_audio, output_vtt
 
-# 4. Ricerca e Download Video Stock da Pixabay
+def format_ass_time(vtt_time):
+    vtt_time = vtt_time.strip().replace(",", ".")
+    parts = vtt_time.split(":")
+    if len(parts) == 2:
+        h = 0
+        m = int(parts[0])
+        s_ms = parts[1]
+    else:
+        h = int(parts[0])
+        m = int(parts[1])
+        s_ms = parts[2]
+    sec, ms = s_ms.split(".")
+    cs = int(ms[:2].ljust(2, "0"))
+    return f"{h}:{m:02d}:{int(sec):02d}.{cs:02d}"
+
+def vtt_to_ass(vtt_path, ass_path="subs.ass"):
+    header = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Liberation Sans,68,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,5,60,60,60,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    if not os.path.exists(vtt_path):
+        with open(ass_path, "w", encoding="utf-8") as f:
+            f.write(header)
+        return ass_path
+
+    with open(vtt_path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    blocks = re.split(r"\n\s*\n", content.strip())
+    events = []
+    for block in blocks:
+        lines = [l.strip() for l in block.splitlines() if l.strip()]
+        for idx, line in enumerate(lines):
+            if "-->" in line:
+                times = line.split("-->")
+                start = format_ass_time(times[0])
+                end = format_ass_time(times[1].split()[0])
+                caption_lines = lines[idx + 1:]
+                clean_text = " ".join(caption_lines)
+                clean_text = re.sub(r"<[^>]+>", "", clean_text)
+                clean_text = clean_text.replace("{", "(").replace("}", ")").upper()
+                # Spezza righe lunghe per leggibilità su mobile
+                words = clean_text.split()
+                if len(words) > 4:
+                    mid = len(words) // 2
+                    clean_text = " ".join(words[:mid]) + r"\N" + " ".join(words[mid:])
+                if clean_text:
+                    events.append(f"Dialogue: 0,{start},{end},Default,,0,0,0,,{clean_text}")
+                break
+
+    with open(ass_path, "w", encoding="utf-8") as f:
+        f.write(header + "\n".join(events) + "\n")
+    return ass_path
+
 def get_video_clips(keywords):
     clips = []
     headers = {"User-Agent": "Mozilla/5.0"}
-    search_terms = keywords + ["computer", "technology", "typing"]
+    search_terms = keywords + ["coding", "typing", "workspace", "technology", "laptop"]
     
     for kw in search_terms:
-        if len(clips) >= 4:
+        if len(clips) >= 6:
             break
-        url = f"https://pixabay.com/api/videos/?key={PIXABAY_KEY}&q={kw}&video_type=film&per_page=5"
+        url = f"https://pixabay.com/api/videos/?key={PIXABAY_KEY}&q={kw}&video_type=film&per_page=8"
         res = requests.get(url, headers=headers).json()
-        for hit in res.get("hits", []):
+        hits = res.get("hits", [])
+        random.shuffle(hits)
+        for hit in hits:
             videos = hit.get("videos", {})
-            best_video = videos.get("medium", videos.get("small", {}))
+            best_video = videos.get("large") or videos.get("medium") or videos.get("small", {})
             video_url = best_video.get("url")
             if video_url and video_url not in clips:
                 clips.append(video_url)
                 break
-    return clips[:4]
+    return clips[:6]
 
-def download_clips(urls):
-    filenames = []
+def download_and_prepare_clips(urls):
+    prepared_files = []
     for i, url in enumerate(urls):
-        fname = f"clip_{i}.mp4"
+        raw_name = f"raw_{i}.mp4"
+        clean_name = f"clip_{i}.mp4"
         r = requests.get(url, stream=True)
-        with open(fname, "wb") as f:
+        with open(raw_name, "wb") as f:
             for chunk in r.iter_content(chunk_size=1024 * 1024):
                 if chunk:
                     f.write(chunk)
-        filenames.append(fname)
-    return filenames
+        # Taglia ogni clip a 3 secondi esatti in Full HD verticale 30fps per dare ritmo veloce
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", raw_name, "-t", "3",
+                "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,eq=brightness=-0.06:contrast=1.08",
+                "-an", "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", clean_name
+            ],
+            check=True
+        )
+        prepared_files.append(clean_name)
+    return prepared_files
 
-# 5. Montaggio Video 9:16 con FFmpeg
-def render_final_video(audio_file, clip_files, output_file="final_short.mp4"):
-    print("Editing video into vertical 9:16 with FFmpeg...")
+def render_final_video(audio_file, ass_file, clip_files, output_file="final_short.mp4"):
+    print("Rendering final Full HD 9:16 video with dynamic subtitles...")
     cmd_dur = [
         "ffprobe", "-v", "error", "-show_entries", "format=duration",
         "-of", "default=noprint_wrappers=1:nokey=1", audio_file
@@ -106,17 +208,13 @@ def render_final_video(audio_file, clip_files, output_file="final_short.mp4"):
     ffmpeg_cmd = [
         "ffmpeg", "-y", "-stream_loop", "-1", "-f", "concat", "-safe", "0",
         "-i", "inputs.txt", "-i", audio_file,
-        "-filter_complex",
-        "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,"
-        "drawtext=text='DAILY WEB SHORTCUTS':fontcolor=white:fontsize=52:box=1:boxcolor=black@0.6:boxborderw=12:x=(w-text_w)/2:y=140,"
-        "drawtext=text='@DailyWebShortcuts':fontcolor=yellow:fontsize=38:x=(w-text_w)/2:y=h-180[v]",
-        "-map", "[v]", "-map", "1:a", "-t", str(duration),
-        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "aac", output_file
+        "-vf", f"ass={ass_file},drawtext=text='@DailyWebShortcuts':fontcolor=white@0.75:fontsize=34:x=(w-text_w)/2:y=h-150",
+        "-map", "0:v", "-map", "1:a", "-t", str(duration),
+        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", output_file
     ]
     subprocess.run(ffmpeg_cmd, check=True)
     return output_file
 
-# 6. Caricamento su YouTube Shorts
 def upload_to_youtube(video_path, metadata):
     creds = Credentials(
         token=None,
@@ -131,10 +229,10 @@ def upload_to_youtube(video_path, metadata):
     
     body = {
         "snippet": {
-            "title": f"{metadata['title'][:90]} #shorts",
-            "description": f"{metadata['description']}\n\nTool mentioned: {metadata['tool_name']}\n#aitools #websites #shortcuts #productivity",
+            "title": f"{metadata['title'][:88]} #shorts",
+            "description": f"{metadata['description']}\n\nTool featured: {metadata['tool_name']}\nMore daily tools in bio.\n#aitools #websites #shortcuts #productivity",
             "categoryId": "28",
-            "tags": metadata["video_keywords"] + ["shorts", "ai tools", "useful websites"]
+            "tags": metadata["video_keywords"] + ["shorts", "ai tools", "useful websites", "productivity"]
         },
         "status": {
             "privacyStatus": "public",
@@ -153,18 +251,19 @@ def upload_to_youtube(video_path, metadata):
     print(f"Video uploaded successfully! Video ID: {response['id']}")
 
 if __name__ == "__main__":
-    print("Starting automated video creation...")
+    print("Starting upgraded video creation...")
     data = generate_script()
     print(f"Selected tool: {data['tool_name']}")
     
-    audio_file = generate_voice(data["script_text"])
+    audio_file, vtt_file = generate_voice_and_subs(data["script_text"])
+    ass_file = vtt_to_ass(vtt_file)
     clip_urls = get_video_clips(data["video_keywords"])
     
     if clip_urls:
-        clips = download_clips(clip_urls)
-        final_video = render_final_video(audio_file, clips)
+        clips = download_and_prepare_clips(clip_urls)
+        final_video = render_final_video(audio_file, ass_file, clips)
         upload_to_youtube(final_video, data)
         print("Workflow completed!")
     else:
         raise RuntimeError("No stock video clips found from Pixabay.")
-        
+    
