@@ -1,5 +1,6 @@
 import os
 import re
+import time
 import random
 import requests
 import subprocess
@@ -9,6 +10,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
+# 1. Configurazione API da GitHub Secrets
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 PIXABAY_KEY = os.getenv("PIXABAY_API_KEY")
 YT_CLIENT_ID = os.getenv("YT_CLIENT_ID")
@@ -40,6 +42,7 @@ CATEGORIES = [
     "Data visualization and instant chart maker websites"
 ]
 
+# 2. Generazione Script con Gemini + Retries automatici su più modelli
 def generate_script():
     chosen_category = random.choice(CATEGORIES)
     print(f"Chosen category: {chosen_category}")
@@ -63,18 +66,37 @@ def generate_script():
       "description": "2-sentence description explaining the tool and its benefit #shorts #aitools #websites #productivity"
     }}
     """
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt
-    )
-    raw_text = response.text.strip()
-    if raw_text.startswith("```"):
-        raw_text = raw_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-    return json.loads(raw_text)
+    models_to_try = [
+        "gemini-3.5-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash-lite"
+    ]
+    last_error = None
 
+    for model_name in models_to_try:
+        for attempt in range(2):
+            try:
+                print(f"Trying model {model_name} (attempt {attempt + 1})...")
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config={"response_mime_type": "application/json"}
+                )
+                raw_text = response.text.strip()
+                if raw_text.startswith("```"):
+                    raw_text = raw_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+                return json.loads(raw_text)
+            except Exception as e:
+                print(f"Temporary error with {model_name}: {e}")
+                last_error = e
+                time.sleep(10)
+
+    raise RuntimeError(f"All Gemini models failed after retries: {last_error}")
+
+# 3. Generazione Voce Neurale e Sottotitoli con Edge-TTS
 def generate_voice_and_subs(text, output_audio="audio.mp3", output_vtt="subs.vtt"):
     print("Generating neural voice and subtitles...")
-    voice = "en-US-AndrewNeural"  # Voce molto naturale e dinamica
+    voice = "en-US-AndrewNeural"
     subprocess.run(
         [
             "edge-tts",
@@ -137,7 +159,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 clean_text = " ".join(caption_lines)
                 clean_text = re.sub(r"<[^>]+>", "", clean_text)
                 clean_text = clean_text.replace("{", "(").replace("}", ")").upper()
-                # Spezza righe lunghe per leggibilità su mobile
                 words = clean_text.split()
                 if len(words) > 4:
                     mid = len(words) // 2
@@ -150,6 +171,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(header + "\n".join(events) + "\n")
     return ass_path
 
+# 4. Ricerca e Download Video Stock Full HD da Pixabay
 def get_video_clips(keywords):
     clips = []
     headers = {"User-Agent": "Mozilla/5.0"}
@@ -181,7 +203,6 @@ def download_and_prepare_clips(urls):
             for chunk in r.iter_content(chunk_size=1024 * 1024):
                 if chunk:
                     f.write(chunk)
-        # Taglia ogni clip a 3 secondi esatti in Full HD verticale 30fps per dare ritmo veloce
         subprocess.run(
             [
                 "ffmpeg", "-y", "-i", raw_name, "-t", "3",
@@ -193,6 +214,7 @@ def download_and_prepare_clips(urls):
         prepared_files.append(clean_name)
     return prepared_files
 
+# 5. Montaggio Finale 9:16 Full HD con Sottotitoli
 def render_final_video(audio_file, ass_file, clip_files, output_file="final_short.mp4"):
     print("Rendering final Full HD 9:16 video with dynamic subtitles...")
     cmd_dur = [
@@ -215,6 +237,7 @@ def render_final_video(audio_file, ass_file, clip_files, output_file="final_shor
     subprocess.run(ffmpeg_cmd, check=True)
     return output_file
 
+# 6. Caricamento Automatico su YouTube Shorts
 def upload_to_youtube(video_path, metadata):
     creds = Credentials(
         token=None,
@@ -266,4 +289,4 @@ if __name__ == "__main__":
         print("Workflow completed!")
     else:
         raise RuntimeError("No stock video clips found from Pixabay.")
-    
+                
