@@ -94,9 +94,10 @@ def generate_script():
 
     raise RuntimeError(f"All Gemini models failed after retries: {last_error}")
 
-# 3. Generazione Voce Neurale e Sottotitoli con Edge-TTS
-def generate_voice_and_subs(text, output_audio="audio.mp3", output_vtt="subs.vtt"):
+# 3. Generazione Voce Neurale (convertita in WAV pulito) e Sottotitoli
+def generate_voice_and_subs(text, output_wav="voice.wav", output_vtt="subs.vtt"):
     print("Generating neural voice and subtitles...")
+    raw_mp3 = "raw_voice.mp3"
     voice = "en-US-AndrewNeural"
     subprocess.run(
         [
@@ -104,12 +105,17 @@ def generate_voice_and_subs(text, output_audio="audio.mp3", output_vtt="subs.vtt
             "--voice", voice,
             "--rate=+10%",
             "--text", text,
-            "--write-media", output_audio,
+            "--write-media", raw_mp3,
             "--write-subtitles", output_vtt
         ],
         check=True
     )
-    return output_audio, output_vtt
+    # Decodifica subito in WAV 44.1kHz stereo per eliminare qualsiasi scatto MP3 nel mixaggio
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", raw_mp3, "-ar", "44100", "-ac", "2", output_wav],
+        check=True
+    )
+    return output_wav, output_vtt
 
 def vtt_time_to_seconds(vtt_time):
     vtt_time = vtt_time.strip().replace(",", ".")
@@ -171,7 +177,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 if not words:
                     break
 
-                # Raggruppa in blocchi da 2 o 3 parole per ritmo veloce
                 chunks = []
                 i = 0
                 while i < len(words):
@@ -202,7 +207,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(header + "\n".join(events) + "\n")
     return ass_path
 
-# 4. Cattura Screenshot Reale del Sito + Clip Zoomata
+# 4. Cattura Screenshot Reale del Sito con formato pixel e timescale uniformi
 def capture_website_clip(url, output_clip="site_clip.mp4"):
     if not url or not url.startswith("http"):
         return None
@@ -227,13 +232,13 @@ def capture_website_clip(url, output_clip="site_clip.mp4"):
         if not os.path.exists(screenshot_path) or os.path.getsize(screenshot_path) < 5000:
             return None
 
-        # Crea una clip di 5 secondi con leggero effetto zoom-in sull'interfaccia reale
+        # Converte esplicitamente in yuv420p e timescale 30000 per combaciare con le altre clip
         subprocess.run(
             [
                 "ffmpeg", "-y", "-loop", "1", "-i", screenshot_path, "-t", "5",
                 "-vf",
-                "scale=1200:-1,crop=1080:1920:60:0,zoompan=z='min(zoom+0.0012,1.15)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,eq=brightness=-0.04:contrast=1.05",
-                "-an", "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", output_clip
+                "format=yuv420p,scale=1200:-1,crop=1080:1920:60:0,zoompan=z='min(zoom+0.0012,1.15)':d=150:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30,setsar=1,eq=brightness=-0.04:contrast=1.05,format=yuv420p",
+                "-an", "-c:v", "libx264", "-preset", "fast", "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", output_clip
             ],
             check=True
         )
@@ -278,17 +283,17 @@ def download_and_prepare_clips(urls):
         subprocess.run(
             [
                 "ffmpeg", "-y", "-i", raw_name, "-t", "2.8",
-                "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,eq=brightness=-0.08:contrast=1.10",
-                "-an", "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", clean_name
+                "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,fps=30,eq=brightness=-0.08:contrast=1.10,format=yuv420p",
+                "-an", "-c:v", "libx264", "-preset", "fast", "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", clean_name
             ],
             check=True
         )
         prepared_files.append(clean_name)
     return prepared_files
 
-# 6. Montaggio Finale 9:16 + Sottotitoli Rapidi + Badge Tool + Sottofondo Audio
+# 6. Montaggio Finale 9:16 + Sottotitoli Rapidi + Audio Fluido
 def render_final_video(audio_file, ass_file, clip_files, tool_name, output_file="final_short.mp4"):
-    print("Rendering final Full HD 9:16 video with dynamic subtitles and audio bed...")
+    print("Rendering final Full HD 9:16 video with dynamic subtitles and clean audio...")
     cmd_dur = [
         "ffprobe", "-v", "error", "-show_entries", "format=duration",
         "-of", "default=noprint_wrappers=1:nokey=1", audio_file
@@ -301,16 +306,16 @@ def render_final_video(audio_file, ass_file, clip_files, tool_name, output_file=
 
     safe_tool = re.sub(r"[^A-Za-z0-9 .\-]", "", tool_name).upper()[:24]
 
-    # Crea una base ambient morbida a basso volume (-28dB) e la mixa sotto la voce narrante
+    # normalize=0 evita lo sbalzo di volume/scatto di amix; aformat forza stereo 44100Hz uniforme
     filter_complex = (
         f"[0:v]ass={ass_file},"
-        f"drawtext=text='TOOL\\: {safe_tool}':fontcolor=yellow:fontsize=42:box=1:boxcolor=black@0.75:boxborderw=16:x=(w-text_w)/2:y=160:enable='lt(t,7)',"
-        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.8:fontsize=34:x=(w-text_w)/2:y=250[v];"
-
-        f"aevalsrc='0.015*sin(2*PI*110*t)+0.010*sin(2*PI*164.81*t)+0.008*sin(2*PI*220*t)*(0.5+0.5*sin(2*PI*0.25*t))':d={duration}:s=44100,"
-        f"lowpass=f=320[bgm];"
-        f"[1:a]aresample=44100,volume=1.15[voice];"
-        f"[voice][bgm]amix=inputs=2:duration=first:dropout_transition=2[a]"
+        f"drawtext=text='TOOL\\: {safe_tool}':fontcolor=yellow:fontsize=42:box=1:boxcolor=black@0.75:boxborderw=16:x=(w-text_w)/2:y=150:enable='lt(t,7)',"
+        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.8:fontsize=34:x=(w-text_w)/2:y=250,"
+        f"format=yuv420p[v];"
+        f"aevalsrc='0.012*sin(2*PI*110*t)+0.008*sin(2*PI*164.81*t)+0.006*sin(2*PI*220*t)*(0.5+0.5*sin(2*PI*0.25*t))':d={duration + 1}:s=44100,"
+        f"lowpass=f=300,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
+        f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.15[voice];"
+        f"[voice][bgm]amix=inputs=2:duration=first:normalize=0[a]"
     )
 
     ffmpeg_cmd = [
@@ -360,7 +365,7 @@ def upload_to_youtube(video_path, metadata):
     print(f"Video uploaded successfully! Video ID: {response['id']}")
 
 if __name__ == "__main__":
-    print("Starting upgraded video creation v3...")
+    print("Starting upgraded video creation v3.1...")
     data = generate_script()
     print(f"Selected tool: {data['tool_name']} ({data.get('tool_url', '')})")
     
@@ -372,7 +377,6 @@ if __name__ == "__main__":
     
     if clip_urls:
         stock_clips = download_and_prepare_clips(clip_urls)
-        # Inserisce lo screenshot animato del sito subito dopo la prima clip di aggancio (hook)
         if site_clip and len(stock_clips) >= 1:
             final_clips = [stock_clips[0], site_clip] + stock_clips[1:]
         else:
