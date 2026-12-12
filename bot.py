@@ -305,7 +305,8 @@ def render_final_video(audio_file, ass_file, clip_files, tool_name, output_file=
     filter_complex = (
         f"[0:v]ass={ass_file},"
         f"drawtext=text='TOOL\\: {safe_tool}':fontcolor=yellow:fontsize=42:box=1:boxcolor=black@0.75:boxborderw=16:x=(w-text_w)/2:y=160:enable='lt(t,7)',"
-        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.8:fontsize=34:x=(w-text_w)/2:y=h-160[v];"
+        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.8:fontsize=34:x=(w-text_w)/2:y=250[v];"
+
         f"aevalsrc='0.015*sin(2*PI*110*t)+0.010*sin(2*PI*164.81*t)+0.008*sin(2*PI*220*t)*(0.5+0.5*sin(2*PI*0.25*t))':d={duration}:s=44100,"
         f"lowpass=f=320[bgm];"
         f"[1:a]aresample=44100,volume=1.15[voice];"
