@@ -91,10 +91,12 @@ def save_history(history_list, new_entry):
     print(f"Saved '{new_entry['tool_name']}' to {HISTORY_FILE}.")
 
 # 2. Generazione Script + Dati Reali da Inserire nel Sito
-def generate_script(style, history):
+def generate_script(style, history, extra_banned=None):
     chosen_niche = random.choice(NICHES)
     past_tools = [item.get("tool_name", "") for item in history[-150:] if item.get("tool_name")]
     past_domains = [item.get("tool_domain", "") for item in history[-150:] if item.get("tool_domain")]
+    if extra_banned:
+        past_domains.extend(extra_banned)
 
     print(f"Niche: {chosen_niche} | Style: {style['name']} | Tracked history: {len(past_tools)}")
 
@@ -283,11 +285,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(header + "\n".join(events) + "\n")
     return ass_path
 
-# 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Selenium + FFmpeg x11grab)
-def record_live_browser_session(url, data, style, total_duration):
+# 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Google Chrome + FFmpeg x11grab)
+def attempt_live_browser_capture(url, demo_text):
     raw_recording = "live_browser_raw.mp4"
     first_frame_img = "live_hero.png"
-    demo_text = data.get("demo_text_input", "Hello World AI Productivity Demo")
     has_live_video = False
 
     xvfb_proc = None
@@ -309,15 +310,17 @@ def record_live_browser_session(url, data, style, total_duration):
         )
         time.sleep(1.5)
 
+        os.environ["DISPLAY"] = display_num
         env = os.environ.copy()
-        env["DISPLAY"] = display_num
 
         opts = Options()
+        if os.path.exists("/usr/bin/google-chrome"):
+            opts.binary_location = "/usr/bin/google-chrome"
         opts.add_argument("--no-sandbox")
+        opts.add_argument("--disable-gpu")
         opts.add_argument("--disable-dev-shm-usage")
         opts.add_argument("--window-size=1080,1920")
         opts.add_argument("--window-position=0,0")
-        opts.add_argument("--start-maximized")
         opts.add_argument("--disable-infobars")
         opts.add_experimental_option("excludeSwitches", ["enable-automation"])
         opts.add_argument(
@@ -326,7 +329,7 @@ def record_live_browser_session(url, data, style, total_duration):
 
         driver = webdriver.Chrome(options=opts)
         driver.set_page_load_timeout(22)
-        print(f"Opening {url} in live 1080x1920 browser...")
+        print(f"Opening {url} in live 1080x1920 Chrome window...")
         driver.get(url)
         time.sleep(3.5)
 
@@ -334,16 +337,16 @@ def record_live_browser_session(url, data, style, total_duration):
         page_title = (driver.title or "").lower()
         body_text = driver.execute_script("return (document.body.innerText || '').slice(0, 800);").lower()
         has_password = driver.execute_script("return document.querySelectorAll('input[type=\"password\"]').length > 0;")
+        has_elements = driver.execute_script("return document.querySelectorAll('canvas, input, textarea, button, a').length;")
 
         is_blocked = (
             any(k in current_url for k in ["/login", "/signin", "/auth", "accounts."])
             or has_password
             or any(err in page_title or err in body_text for err in ERROR_INDICATORS)
-            or len(body_text.strip()) < 80
+            or (len(body_text.strip()) < 25 and has_elements < 3)
         )
 
         if not is_blocked:
-            # Rimuove eventuali banner cookie e mostra un cursore rosso visibile per far seguire le azioni
             driver.execute_script("""
                 const selectors = [
                     '[id*="cookie" i]', '[class*="cookie" i]',
@@ -356,15 +359,14 @@ def record_live_browser_session(url, data, style, total_duration):
 
                 const ptr = document.createElement('div');
                 ptr.id = 'bot-cursor';
-                ptr.style.cssText = 'position:fixed;width:28px;height:28px;border-radius:50%;background:rgba(250,204,21,0.85);border:4px solid #000;z-index:999999;pointer-events:none;transition:all 0.35s ease;top:400px;left:540px;';
+                ptr.style.cssText = 'position:fixed;width:30px;height:30px;border-radius:50%;background:rgba(250,204,21,0.9);border:4px solid #000;z-index:999999;pointer-events:none;transition:all 0.35s ease;top:420px;left:540px;';
                 document.body.appendChild(ptr);
                 window.moveBotCursor = (x, y) => { ptr.style.left = x + 'px'; ptr.style.top = y + 'px'; };
             """)
             time.sleep(0.5)
             driver.save_screenshot(first_frame_img)
 
-            # Avvia registrazione schermo reale in diretta a 30fps!
-            print("Recording live browser interaction...")
+            print("Recording live browser interaction via x11grab...")
             rec_proc = subprocess.Popen(
                 [
                     "ffmpeg", "-y", "-f", "x11grab", "-video_size", "1080x1920",
@@ -377,12 +379,12 @@ def record_live_browser_session(url, data, style, total_duration):
             )
             time.sleep(1.2)
 
-            # Azione 1: Cerca un campo di input/textarea visibile e digita davvero lettera per lettera
+            # Azione 1: Cerca un campo di input/textarea visibile e digita davvero
             interacted = False
             inputs = driver.find_elements(By.CSS_SELECTOR, "textarea, input[type='text'], input:not([type]), [contenteditable='true']")
             for el in inputs:
                 try:
-                    if el.is_displayed() and el.size.get("width", 0) > 120 and el.size.get("height", 0) > 22:
+                    if el.is_displayed() and el.size.get("width", 0) > 100 and el.size.get("height", 0) > 20:
                         loc = el.location
                         driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({loc['x'] + 40}, {loc['y'] + 20});")
                         time.sleep(0.5)
@@ -392,7 +394,7 @@ def record_live_browser_session(url, data, style, total_duration):
                         el.send_keys(Keys.BACKSPACE)
                         for ch in demo_text[:55]:
                             el.send_keys(ch)
-                            time.sleep(0.045)
+                            time.sleep(0.04)
                         time.sleep(0.6)
                         el.send_keys(Keys.RETURN)
                         interacted = True
@@ -401,41 +403,53 @@ def record_live_browser_session(url, data, style, total_duration):
                 except Exception:
                     continue
 
-            # Azione 2: Se non c'è un input di testo, clicca su pulsanti demo/esempio o canvas
+            # Azione 2: Se non c'è input testuale, clicca su pulsanti interattivi o disegna su canvas
             if not interacted:
-                buttons = driver.find_elements(By.CSS_SELECTOR, "button, a[role='button'], [class*='demo' i], [class*='try' i], [class*='sample' i]")
-                for btn in buttons[:8]:
+                buttons = driver.find_elements(By.CSS_SELECTOR, "button, a[role='button'], a[href*='app'], a[href*='calc'], a[href*='editor']")
+                for btn in buttons[:10]:
                     try:
                         txt = (btn.text or "").lower()
-                        if btn.is_displayed() and any(k in txt for k in ["try", "demo", "sample", "example", "start", "generate", "create"]):
+                        if btn.is_displayed() and any(k in txt for k in ["try", "demo", "sample", "start", "launch", "open", "create", "calculator", "editor"]):
                             loc = btn.location
                             driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({loc['x'] + 30}, {loc['y'] + 15});")
                             time.sleep(0.6)
                             btn.click()
                             interacted = True
-                            print(f"Clicked interactive demo button: {txt}")
+                            print(f"Clicked interactive tool button: {txt}")
+                            time.sleep(2.5)
                             break
                     except Exception:
                         continue
 
-            time.sleep(2.5)
+            # Azione 3: Interazione su canvas se presente (es. lavagne / grafici)
+            canvases = driver.find_elements(By.TAG_NAME, "canvas")
+            if canvases and canvases[0].is_displayed():
+                try:
+                    actions = ActionChains(driver)
+                    actions.move_to_element_with_offset(canvases[0], 180, 260).click_and_hold().move_by_offset(220, 90).move_by_offset(-110, 140).release().perform()
+                    driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(480, 720);")
+                    print("Interacted directly with live HTML5 canvas!")
+                except Exception:
+                    pass
 
-            # Azione 3: Scorrimento fluido per mostrare il risultato elaborato sulla pagina
+            time.sleep(2.0)
+
+            # Azione 4: Scorrimento fluido per mostrare la risposta dell'interfaccia
             for step in range(4):
-                driver.execute_script("window.scrollBy({top: 320, behavior: 'smooth'});")
-                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({320 + step * 90}, {650 + step * 60});")
-                time.sleep(1.3)
+                driver.execute_script("window.scrollBy({top: 280, behavior: 'smooth'});")
+                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({300 + step * 95}, {620 + step * 55});")
+                time.sleep(1.2)
 
             time.sleep(1.5)
             rec_proc.send_signal(signal.SIGINT)
             rec_proc.wait(timeout=10)
             rec_proc = None
 
-            if os.path.exists(raw_recording) and os.path.getsize(raw_recording) > 100000:
+            if os.path.exists(raw_recording) and os.path.getsize(raw_recording) > 80000:
                 has_live_video = True
-                print("Live browser video captured successfully!")
+                print(f"Live browser video captured successfully ({os.path.getsize(raw_recording)} bytes)!")
         else:
-            print(f"Site blocked or login-walled ({url}).")
+            print(f"Site blocked or login-walled ({url}): title='{page_title}', url='{current_url}'.")
 
     except Exception as e:
         print(f"Live browser capture error ({e}).")
@@ -456,7 +470,9 @@ def record_live_browser_session(url, data, style, total_duration):
             except Exception:
                 pass
 
-    # Costruisci Copertina Lampo 0.4s + Corpo Video Reale adattato alla durata della voce
+    return has_live_video, raw_recording, first_frame_img
+
+def build_final_clips(has_live_video, raw_recording, first_frame_img, data, style, total_duration):
     line1 = clean_ffmpeg_text(data.get("cover_line_1", "SECRET AI TOOL"), 18) or "SECRET AI TOOL"
     line2 = clean_ffmpeg_text(data.get("cover_line_2", "100% FREE"), 18) or "100% FREE"
     tool_badge = clean_ffmpeg_text(data.get("tool_name", "WEB SHORTCUT"), 22)
@@ -501,7 +517,6 @@ def record_live_browser_session(url, data, style, total_duration):
     body_file = "scene_2_live_demo.mp4"
 
     if has_live_video:
-        # Adatta la velocità della registrazione reale affinché copra esattamente l'intero parlato senza tagli
         cmd_r = [
             "ffprobe", "-v", "error", "-show_entries", "format=duration",
             "-of", "default=noprint_wrappers=1:nokey=1", raw_recording
@@ -612,12 +627,28 @@ def upload_to_youtube(video_path, metadata):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v7.0 (Live Xvfb Screen Recording + Real Browser Interaction)...")
+    print("Starting video creation v7.1 (Verified Chrome + Xvfb Live Recording + Retry)...")
     history = load_history()
     chosen_style = random.choice(SCRIPT_STYLES)
-    data = generate_script(chosen_style, history)
-    print(f"Selected interactive tool: {data['tool_name']} ({data.get('tool_url', '')})")
     
+    extra_banned = []
+    data = None
+    has_live_video = False
+    raw_recording = "live_browser_raw.mp4"
+    first_frame_img = "live_hero.png"
+
+    # Prova fino a 2 siti diversi se il primo dovesse bloccare il browser automatizzato
+    for site_try in range(2):
+        data = generate_script(chosen_style, history, extra_banned=extra_banned)
+        print(f"Attempt {site_try + 1} - Selected interactive tool: {data['tool_name']} ({data.get('tool_url', '')})")
+        has_live_video, raw_recording, first_frame_img = attempt_live_browser_capture(
+            data.get("tool_url", ""), data.get("demo_text_input", "Productivity Demo")
+        )
+        if has_live_video:
+            break
+        extra_banned.append(data.get("tool_domain", ""))
+        print("Retrying with a different interactive tool...")
+
     audio_file, vtt_file = generate_voice_and_subs(data["script_text"], chosen_style["voice"])
     cmd_dur = [
         "ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -626,7 +657,7 @@ if __name__ == "__main__":
     duration = float(subprocess.check_output(cmd_dur).decode().strip())
     ass_file = vtt_to_ass(vtt_file, chosen_style["accent_ass"])
     
-    live_clips = record_live_browser_session(data.get("tool_url", ""), data, chosen_style, duration)
+    live_clips = build_final_clips(has_live_video, raw_recording, first_frame_img, data, chosen_style, duration)
     final_video = render_final_video(audio_file, ass_file, live_clips, data, chosen_style, duration)
     video_id = upload_to_youtube(final_video, data)
 
