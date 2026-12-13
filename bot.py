@@ -1,5 +1,6 @@
 import os
 import re
+import html
 import time
 import random
 import signal
@@ -19,6 +20,8 @@ YT_REFRESH_TOKEN = os.getenv("YT_REFRESH_TOKEN")
 
 client = genai.Client(api_key=GEMINI_KEY)
 HISTORY_FILE = "history.json"
+BEACONS_FILE = "beacons_links.md"
+HTML_PAGE_FILE = "index.html"
 
 NICHES = [
     "Browser-based image compression and format conversion tools (like Squoosh.app)",
@@ -84,13 +87,112 @@ def load_history():
             pass
     return []
 
+def update_public_pages(history_list):
+    md_lines = [
+        "# 🔗 DailyWebShortcuts — All Tools",
+        ""
+    ]
+    cards_html = []
+
+    for item in reversed(history_list[-200:]):
+        tool = item.get("tool_name", "AI Tool")
+        domain = item.get("tool_domain", "")
+        url = item.get("tool_url") or (f"https://{domain}" if domain else "https://google.com")
+        angle = item.get("topic_angle", "Free Productivity Web Tool").title()
+        label = item.get("beacons_label") or f"⚡ {tool} — {angle}"
+        date_str = item.get("date", "")
+        vid = item.get("video_id", "")
+        yt_link = f"https://youtube.com/shorts/{vid}" if vid else ""
+
+        md_lines.append(f"- **{label}**: {url}")
+
+        safe_label = html.escape(label)
+        safe_url = html.escape(url, quote=True)
+        safe_domain = html.escape(domain or url.replace("https://", ""))
+        safe_date = html.escape(date_str)
+        short_btn = (
+            f'<a class="short-link" href="{html.escape(yt_link, quote=True)}" target="_blank" rel="noopener">▶ Watch Short</a>'
+            if yt_link else ""
+        )
+
+        cards_html.append(f"""
+        <div class="card" data-search="{html.escape((label + ' ' + domain).lower(), quote=True)}">
+          <a class="main-btn" href="{safe_url}" target="_blank" rel="noopener">
+            <span class="btn-title">{safe_label}</span>
+            <span class="btn-domain">{safe_domain} ↗</span>
+          </a>
+          <div class="card-meta">
+            <span>Added {safe_date}</span>
+            {short_btn}
+          </div>
+        </div>
+        """)
+
+    with open(BEACONS_FILE, "w", encoding="utf-8") as f:
+        f.write("\n".join(md_lines) + "\n")
+
+    page_template = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@DailyWebShortcuts — Free AI Tools & Websites</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #090d16; color: #f8fafc; min-height: 100vh; padding: 28px 16px 60px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 540px; }
+    .header { text-align: center; margin-bottom: 22px; }
+    .badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 10px; }
+    h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .bio { color: #94a3b8; font-size: 14px; line-height: 1.45; margin-bottom: 14px; }
+    .yt-btn { display: inline-block; background: #ef4444; color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; padding: 8px 16px; border-radius: 999px; }
+    .search-box { width: 100%; padding: 13px 16px; border-radius: 12px; border: 1px solid #1e293b; background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 18px; outline: none; }
+    .search-box:focus { border-color: #38bdf8; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; transition: transform 0.15s ease, border-color 0.15s ease; }
+    .card:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .main-btn { text-decoration: none; color: #f8fafc; display: block; }
+    .btn-title { display: block; font-size: 16px; font-weight: 700; line-height: 1.35; margin-bottom: 4px; }
+    .btn-domain { display: inline-block; font-size: 13px; color: #38bdf8; font-weight: 600; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid #1f2937; font-size: 12px; color: #64748b; }
+    .short-link { color: #facc15; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="badge">AUTO-UPDATED DAILY</div>
+      <h1>@DailyWebShortcuts</h1>
+      <p class="bio">Every free AI tool, hidden website &amp; productivity shortcut featured in my YouTube Shorts.</p>
+      <a class="yt-btn" href="https://www.youtube.com/@DailyWebShortcuts" target="_blank" rel="noopener">Subscribe on YouTube</a>
+    </div>
+    <input id="searchInput" class="search-box" type="text" placeholder="Search tools (e.g. PDF, image, OCR, math)..." onkeyup="filterCards()" />
+    <div id="cardsList">
+      __CARDS_HTML__
+    </div>
+  </div>
+  <script>
+    function filterCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.card').forEach(card => {
+        card.style.display = card.getAttribute('data-search').includes(q) ? 'block' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>"""
+
+    final_html = page_template.replace("__CARDS_HTML__", "\n".join(cards_html))
+    with open(HTML_PAGE_FILE, "w", encoding="utf-8") as f:
+        f.write(final_html)
+    print(f"Updated {BEACONS_FILE} and {HTML_PAGE_FILE} with {len(history_list)} tools.")
+
 def save_history(history_list, new_entry):
     history_list.append(new_entry)
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history_list[-500:], f, indent=2, ensure_ascii=False)
     print(f"Saved '{new_entry['tool_name']}' to {HISTORY_FILE}.")
-
-# 2. Generazione Script + Dati Reali da Inserire nel Sito
+    update_public_pages(history_list)
+# 2. Generazione Script + Dati Reali + Pulsante Link-in-Bio
 def generate_script(style, history, extra_banned=None):
     chosen_niche = random.choice(NICHES)
     past_tools = [item.get("tool_name", "") for item in history[-150:] if item.get("tool_name")]
@@ -117,7 +219,8 @@ def generate_script(style, history, extra_banned=None):
     1. The website MUST work directly on its public homepage WITHOUT forcing a login/signup wall first (e.g., an interactive editor, calculator, converter, generator, or live sandbox).
     2. "tool_url" MUST be the exact root homepage URL ONLY (e.g., "https://squoosh.app", "https://excalidraw.com", "https://diffchecker.com").
     3. Provide "demo_text_input": a realistic, concise string or code/data snippet (max 60 chars) that our browser bot will actually type into the site's visible input box or search bar during the live screen recording!
-    4. Write a crisp 27-to-33-second voiceover script (75-88 words) narrating the live demo and ending with: "Save this shortcut before you lose it, and check the link in my bio for more daily tools!"
+    4. Provide "beacons_label": a clean button title with 1 relevant emoji for our link-in-bio page (e.g. "🎨 Coolors — Instant Color Palette Generator").
+    5. Write a crisp 27-to-33-second voiceover script (75-88 words) narrating the live demo and ending with: "Save this shortcut before you lose it, and check the link in my bio for more daily tools!"
     
     Format strictly as a valid JSON object:
     {{
@@ -125,6 +228,7 @@ def generate_script(style, history, extra_banned=None):
       "tool_domain": "example.com",
       "tool_url": "https://example.com",
       "topic_angle": "4-word specific use case",
+      "beacons_label": "⚡ Tool Name — Short Clear Benefit",
       "cover_line_1": "FIRST LINE MAX 15 CHARS",
       "cover_line_2": "SECOND LINE MAX 15 CHARS",
       "demo_text_input": "Realistic text/formula/URL to type into the site",
@@ -283,8 +387,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write(header + "\n".join(events) + "\n")
-    return ass_path   
-# 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Google Chrome + FFmpeg x11grab)
+    return ass_path
+        # 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Google Chrome + FFmpeg x11grab)
 def attempt_live_browser_capture(url, demo_text):
     raw_recording = "live_browser_raw.mp4"
     first_frame_img = "live_hero.png"
@@ -460,7 +564,7 @@ def attempt_live_browser_capture(url, demo_text):
                 except Exception:
                     continue
 
-            # Azione 3: Interazione su canvas se presente (es. lavagne / grafici)
+            # Azione 3: Interazione su canvas se presente
             canvases = driver.find_elements(By.TAG_NAME, "canvas")
             if canvases and canvases[0].is_displayed():
                 try:
@@ -518,7 +622,6 @@ def build_final_clips(has_live_video, raw_recording, first_frame_img, data, styl
     domain_text = clean_ffmpeg_text(data.get("tool_domain", ""), 26).lower()
     badge_bg = style["badge_color"]
 
-    # Copertina da 1.8s per agganciare sempre la miniatura nella griglia del profilo YouTube
     cover_file = "scene_1_cover.mp4"
     if os.path.exists(first_frame_img) and os.path.getsize(first_frame_img) > 15000:
         subprocess.run(
@@ -667,7 +770,7 @@ def upload_to_youtube(video_path, metadata):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v7.3 (Smart File Format Upload + 1.8s Cover + Live Browser)...")
+    print("Starting video creation v7.5 (Auto-Updating GitHub Pages + Smart Upload + Live Browser)...")
     history = load_history()
     chosen_style = random.choice(SCRIPT_STYLES)
     
@@ -690,4 +793,23 @@ if __name__ == "__main__":
 
     audio_file, vtt_file = generate_voice_and_subs(data["script_text"], chosen_style["voice"])
     cmd_dur = [
-        "ffprobe", "-v", "erro
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", audio_file
+    ]
+   duration = float(subprocess.check_output(cmd_dur).decode().strip())
+    ass_file = vtt_to_ass(vtt_file, chosen_style["accent_ass"])
+    
+    live_clips = build_final_clips(has_live_video, raw_recording, first_frame_img, data, chosen_style, duration)
+    final_video = render_final_video(audio_file, ass_file, live_clips, data, chosen_style, duration)
+    video_id = upload_to_youtube(final_video, data)
+
+    save_history(history, {
+        "date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+        "video_id": video_id,
+        "tool_name": data.get("tool_name", ""),
+        "tool_domain": data.get("tool_domain", ""),
+        "tool_url": data.get("tool_url", ""),
+        "topic_angle": data.get("topic_angle", ""),
+        "beacons_label": data.get("beacons_label", "")
+    })
+    print("Workflow completed!")
