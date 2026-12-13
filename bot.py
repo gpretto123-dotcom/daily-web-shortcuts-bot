@@ -768,9 +768,8 @@ def upload_to_youtube(video_path, metadata):
             print(f"Uploading... {int(status.progress() * 100)}%")
     print(f"Video uploaded successfully! Video ID: {response['id']}")
     return response["id"]
-
 if __name__ == "__main__":
-    print("Starting video creation v7.5 (Auto-Updating GitHub Pages + Smart Upload + Live Browser)...")
+    print("Starting video creation v7.5 (Auto-Updating Webpage + Smart Upload + Live Browser)...")
     history = load_history()
     chosen_style = random.choice(SCRIPT_STYLES)
     
@@ -796,7 +795,7 @@ if __name__ == "__main__":
         "ffprobe", "-v", "error", "-show_entries", "format=duration",
         "-of", "default=noprint_wrappers=1:nokey=1", audio_file
     ]
-   duration = float(subprocess.check_output(cmd_dur).decode().strip())
+    duration = float(subprocess.check_output(cmd_dur).decode().strip())
     ass_file = vtt_to_ass(vtt_file, chosen_style["accent_ass"])
     
     live_clips = build_final_clips(has_live_video, raw_recording, first_frame_img, data, chosen_style, duration)
