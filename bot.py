@@ -2,6 +2,8 @@ import os
 import re
 import time
 import random
+import signal
+import datetime
 import subprocess
 import json
 from google import genai
@@ -16,103 +18,114 @@ YT_CLIENT_SECRET = os.getenv("YT_CLIENT_SECRET")
 YT_REFRESH_TOKEN = os.getenv("YT_REFRESH_TOKEN")
 
 client = genai.Client(api_key=GEMINI_KEY)
+HISTORY_FILE = "history.json"
 
-CATEGORIES = [
-    "Excel and Google Sheets AI formula automation",
-    "Free PDF editing, merging, and AI summarization tools",
-    "AI audio cleanup and background noise removal websites",
-    "Free browser-based image upscalers and background removers",
-    "Academic research and instant article summarizer tools",
-    "Free screen recording and instant video trimming websites",
-    "AI email writing and inbox organization shortcuts",
-    "Free graphic design, mockup, and color palette generators",
-    "Temporary email, privacy protection, and file transfer tools",
-    "AI presentation and slide deck builders from text",
-    "Keyboard shortcuts and hidden browser productivity features",
-    "Free OCR tools to extract text from images and videos",
-    "AI mind-mapping and visual note-taking websites",
-    "Free audio transcription and subtitle generator tools",
-    "Website builders and no-code landing page tools",
-    "AI resume optimization and job interview prep tools",
-    "Free file format converters for video, audio, and docs",
-    "Focus timers, habit trackers, and distraction blockers",
-    "AI language learning and pronunciation coach websites",
-    "Data visualization and instant chart maker websites"
+NICHES = [
+    "Browser-based image compression and format conversion tools (like Squoosh.app)",
+    "Free online photo editors and object removers (like Photopea, Cleanup.pictures)",
+    "Interactive code snippet image generators (like Carbon.now.sh, Ray.so)",
+    "Online text comparison and diff checker tools (like Diffchecker.com)",
+    "AI paraphrasing and writing clarity tools with instant public editor (like QuillBot)",
+    "Interactive JSON, CSV, and data tree visualizers (like JSONCrack.com)",
+    "Free online whiteboard and diagramming tools with zero login (like Excalidraw.com)",
+    "Instant color palette generators with live interactive preview (like Coolors.co)",
+    "Browser-based QR code generators with instant live customization",
+    "Free PDF merging, splitting, and compression web tools (like PDF24.org, iLovePDF)",
+    "Online regex testers and SQL/code formatters with live output",
+    "Browser-based audio trimmers, vocal removers, and sound generators",
+    "Free online OCR and text-to-speech sandboxes",
+    "Interactive math, graphing, and unit conversion calculators (like Desmos.com)",
+    "Website speed, responsive viewport, and SEO meta preview tools",
+    "Markdown editors, resume builders, and instant invoice generators"
 ]
 
 SCRIPT_STYLES = [
     {
-        "name": "Hidden Gem",
-        "instruction": "Start with a direct curiosity hook like 'Almost nobody knows this free website exists, but it saves hours every week.' Keep it punchy and practical.",
+        "name": "Live Demo First",
+        "instruction": "Open immediately with what happens on screen: 'Watch how this free website transforms your work in three seconds.' Keep it punchy and visual.",
         "voice": "en-US-AndrewNeural",
-        "accent_ass": "&H0000FFFF&",   # Giallo
+        "accent_ass": "&H0000FFFF&",
         "badge_color": "yellow"
     },
     {
-        "name": "Paid vs Free Alternative",
-        "instruction": "Start by calling out expensive subscriptions: 'Stop paying $30 a month for software when this free website does it in seconds.' Contrast the problem with the free solution.",
+        "name": "Subscription Killer",
+        "instruction": "Open with: 'Stop paying monthly fees when this free website does it right in your browser.' Walk through the live demo.",
         "voice": "en-US-BrianNeural",
-        "accent_ass": "&H00FFFF00&",   # Ciano
+        "accent_ass": "&H00FFFF00&",
         "badge_color": "cyan"
     },
     {
         "name": "Unfair Advantage",
-        "instruction": "Start with a bold work/study hook: 'If you work on a computer all day, this website feels like an unfair advantage.' Show how fast the workflow is.",
+        "instruction": "Open with: 'If you work on a computer every day, bookmark this free site immediately.' Explain what the viewer is seeing on screen.",
         "voice": "en-US-EmmaNeural",
-        "accent_ass": "&H0066FF66&",   # Verde lime
+        "accent_ass": "&H0066FF66&",
         "badge_color": "0x66FF66"
-    },
-    {
-        "name": "3-Second Fix",
-        "instruction": "Start with a specific frustration: 'Next time you struggle with a repetitive task, open this site instead of doing it manually.' Explain the 2-click fix.",
-        "voice": "en-US-AndrewNeural",
-        "accent_ass": "&H0000FFFF&",   # Giallo
-        "badge_color": "yellow"
     }
 ]
 
 ERROR_INDICATORS = [
     "404", "page not found", "not found", "hit a snag",
     "access denied", "just a moment", "attention required",
-    "enable cookies", "403 forbidden", "502 bad gateway"
+    "403 forbidden", "502 bad gateway"
 ]
 
-def clean_ffmpeg_text(text, max_len=28):
-    cleaned = re.sub(r"[^A-Za-z0-9 ?!.\-/]", "", text).strip().upper()
+def clean_ffmpeg_text(text, max_len=30):
+    cleaned = re.sub(r"[^A-Za-z0-9 ?!.\-/+]", "", text).strip().upper()
     return cleaned[:max_len]
 
-# 2. Generazione Script + Schede Visive Sintetiche + Homepage Ufficiale con Gemini
-def generate_script(style):
-    chosen_category = random.choice(CATEGORIES)
-    print(f"Category: {chosen_category} | Style: {style['name']}")
+def load_history():
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    return data
+        except Exception:
+            pass
+    return []
+
+def save_history(history_list, new_entry):
+    history_list.append(new_entry)
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(history_list[-500:], f, indent=2, ensure_ascii=False)
+    print(f"Saved '{new_entry['tool_name']}' to {HISTORY_FILE}.")
+
+# 2. Generazione Script + Dati Reali da Inserire nel Sito
+def generate_script(style, history):
+    chosen_niche = random.choice(NICHES)
+    past_tools = [item.get("tool_name", "") for item in history[-150:] if item.get("tool_name")]
+    past_domains = [item.get("tool_domain", "") for item in history[-150:] if item.get("tool_domain")]
+
+    print(f"Niche: {chosen_niche} | Style: {style['name']} | Tracked history: {len(past_tools)}")
+
     prompt = f"""
-    You are a top tech YouTube Shorts creator known for ultra-clear, zero-fluff tutorials.
-    Category: {chosen_category}.
+    You are a top tech YouTube Shorts creator filming live screen-recorded demos of useful websites.
+    Target niche: {chosen_niche}.
     Narrative style: {style['instruction']}
     
-    Pick ONE real, genuinely useful, active free website or AI tool in this category.
-    CRITICAL URL RULE: "tool_url" MUST be the exact root homepage URL ONLY (e.g., "https://www.photopea.com" or "https://tinywow.com"), NEVER a deep subpath like "/tools/..." that might 404.
-    Write a crystal-clear, fast-paced 28-to-35-second voiceover script (approx. 75-90 words).
+    FORBIDDEN ALREADY-COVERED TOOLS:
+    {json.dumps(past_tools)}
     
-    Requirements:
-    - Name the website and its exact domain early so the viewer remembers it.
-    - Explain the single concrete problem it solves in plain words.
-    - Give a crisp 2-step walkthrough of what the user actually does on the site.
-    - End with: "Save this shortcut before you lose it, and check the link in my bio for more daily tools!"
-    - Provide ultra-short visual anchor labels (max 24 chars each) to display on screen:
-      - cover_line_1 & cover_line_2: 2-line thumbnail hook (max 15 chars per line)
-      - step_1_label: short summary of Step 1 (e.g. "1. UPLOAD YOUR PDF")
-      - step_2_label: short summary of Step 2 (e.g. "2. ASK ANY QUESTION")
+    FORBIDDEN ALREADY-COVERED DOMAINS:
+    {json.dumps(past_domains)}
+    
+    Task:
+    Pick ONE real, genuinely useful free web tool in the target niche NOT in the forbidden lists.
+    CRITICAL RULES:
+    1. The website MUST work directly on its public homepage WITHOUT forcing a login/signup wall first (e.g., an interactive editor, calculator, converter, generator, or live sandbox).
+    2. "tool_url" MUST be the exact root homepage URL ONLY (e.g., "https://squoosh.app", "https://excalidraw.com", "https://diffchecker.com").
+    3. Provide "demo_text_input": a realistic, concise string or code/data snippet (max 60 chars) that our browser bot will actually type into the site's visible input box or search bar during the live screen recording!
+    4. Write a crisp 27-to-33-second voiceover script (75-88 words) narrating the live demo and ending with: "Save this shortcut before you lose it, and check the link in my bio for more daily tools!"
     
     Format strictly as a valid JSON object:
     {{
       "tool_name": "Exact Tool Name",
       "tool_domain": "example.com",
       "tool_url": "https://example.com",
-      "cover_line_1": "FIRST LINE",
-      "cover_line_2": "SECOND LINE",
-      "step_1_label": "1. SHORT ACTION",
-      "step_2_label": "2. SHORT RESULT",
+      "topic_angle": "4-word specific use case",
+      "cover_line_1": "FIRST LINE MAX 15 CHARS",
+      "cover_line_2": "SECOND LINE MAX 15 CHARS",
+      "demo_text_input": "Realistic text/formula/URL to type into the site",
       "script_text": "Spoken voiceover script (clean plain text, no emojis, no asterisks)",
       "tags": ["tag1", "tag2", "tag3"],
       "title": "Curiosity-driven YouTube Shorts title under 75 characters",
@@ -139,7 +152,6 @@ def generate_script(style):
                 if raw_text.startswith("```"):
                     raw_text = raw_text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
                 data = json.loads(raw_text)
-                # Forza comunque il dominio radice se Gemini inserisce un percorso lungo
                 raw_url = data.get("tool_url", "").strip()
                 match = re.match(r"^(https?://[^/]+)", raw_url)
                 if match:
@@ -161,7 +173,7 @@ def generate_voice_and_subs(text, voice, output_wav="voice.wav", output_vtt="sub
         [
             "edge-tts",
             "--voice", voice,
-            "--rate=+8%",
+            "--rate=+9%",
             "--text", clean_speech,
             "--write-media", raw_mp3,
             "--write-subtitles", output_vtt
@@ -191,7 +203,6 @@ def seconds_to_ass_time(sec):
         cs = 99
     return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
 
-# Sottotitoli karaoke attivi fin da 0.0s con evidenziazione dinamica parola per parola
 def vtt_to_ass(vtt_path, accent_ass, ass_path="subs.ass"):
     header = """[Script Info]
 ScriptType: v4.00+
@@ -200,7 +211,7 @@ PlayResY: 1920
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Liberation Sans,74,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,5,60,60,60,1
+Style: Default,Liberation Sans,72,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,60,60,420,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -272,242 +283,181 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(header + "\n".join(events) + "\n")
     return ass_path
 
-# 4. Cattura Pagina Intera Reale del Sito (copertina lampo 0.4s + anti-404 + scorrimento continuo)
-def build_focused_website_clips(url, data, style, total_duration):
-    screenshot_path = "site_full.png"
-    has_valid_screenshot = False
+# 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Selenium + FFmpeg x11grab)
+def record_live_browser_session(url, data, style, total_duration):
+    raw_recording = "live_browser_raw.mp4"
+    first_frame_img = "live_hero.png"
+    demo_text = data.get("demo_text_input", "Hello World AI Productivity Demo")
+    has_live_video = False
 
-    if url and url.startswith("http"):
-        print(f"Capturing verified full-page screenshot of {url}...")
-        try:
-            from selenium import webdriver
-            from selenium.webdriver.chrome.options import Options
+    xvfb_proc = None
+    rec_proc = None
+    driver = None
 
-            opts = Options()
-            opts.add_argument("--headless=new")
-            opts.add_argument("--no-sandbox")
-            opts.add_argument("--disable-gpu")
-            opts.add_argument("--disable-dev-shm-usage")
-            opts.add_argument("--hide-scrollbars")
-            opts.add_argument("--window-size=1080,3800")
-            opts.add_argument(
-                "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    try:
+        from selenium import webdriver
+        from selenium.webdriver.chrome.options import Options
+        from selenium.webdriver.common.by import By
+        from selenium.webdriver.common.keys import Keys
+        from selenium.webdriver.common.action_chains import ActionChains
+
+        display_num = ":99"
+        xvfb_proc = subprocess.Popen(
+            ["Xvfb", display_num, "-screen", "0", "1080x1920x24", "-ac"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
+        time.sleep(1.5)
+
+        env = os.environ.copy()
+        env["DISPLAY"] = display_num
+
+        opts = Options()
+        opts.add_argument("--no-sandbox")
+        opts.add_argument("--disable-dev-shm-usage")
+        opts.add_argument("--window-size=1080,1920")
+        opts.add_argument("--window-position=0,0")
+        opts.add_argument("--start-maximized")
+        opts.add_argument("--disable-infobars")
+        opts.add_experimental_option("excludeSwitches", ["enable-automation"])
+        opts.add_argument(
+            "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        )
+
+        driver = webdriver.Chrome(options=opts)
+        driver.set_page_load_timeout(22)
+        print(f"Opening {url} in live 1080x1920 browser...")
+        driver.get(url)
+        time.sleep(3.5)
+
+        current_url = (driver.current_url or "").lower()
+        page_title = (driver.title or "").lower()
+        body_text = driver.execute_script("return (document.body.innerText || '').slice(0, 800);").lower()
+        has_password = driver.execute_script("return document.querySelectorAll('input[type=\"password\"]').length > 0;")
+
+        is_blocked = (
+            any(k in current_url for k in ["/login", "/signin", "/auth", "accounts."])
+            or has_password
+            or any(err in page_title or err in body_text for err in ERROR_INDICATORS)
+            or len(body_text.strip()) < 80
+        )
+
+        if not is_blocked:
+            # Rimuove eventuali banner cookie e mostra un cursore rosso visibile per far seguire le azioni
+            driver.execute_script("""
+                const selectors = [
+                    '[id*="cookie" i]', '[class*="cookie" i]',
+                    '[id*="consent" i]', '[class*="consent" i]',
+                    '[id*="gdpr" i]', '[class*="gdpr" i]',
+                    '[role="dialog"]', '[aria-modal="true"]'
+                ];
+                selectors.forEach(sel => document.querySelectorAll(sel).forEach(el => el.remove()));
+                document.body.style.overflow = 'auto';
+
+                const ptr = document.createElement('div');
+                ptr.id = 'bot-cursor';
+                ptr.style.cssText = 'position:fixed;width:28px;height:28px;border-radius:50%;background:rgba(250,204,21,0.85);border:4px solid #000;z-index:999999;pointer-events:none;transition:all 0.35s ease;top:400px;left:540px;';
+                document.body.appendChild(ptr);
+                window.moveBotCursor = (x, y) => { ptr.style.left = x + 'px'; ptr.style.top = y + 'px'; };
+            """)
+            time.sleep(0.5)
+            driver.save_screenshot(first_frame_img)
+
+            # Avvia registrazione schermo reale in diretta a 30fps!
+            print("Recording live browser interaction...")
+            rec_proc = subprocess.Popen(
+                [
+                    "ffmpeg", "-y", "-f", "x11grab", "-video_size", "1080x1920",
+                    "-framerate", "30", "-i", display_num,
+                    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", raw_recording
+                ],
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
             )
+            time.sleep(1.2)
 
-            driver = webdriver.Chrome(options=opts)
-            driver.set_page_load_timeout(20)
-            driver.get(url)
-            time.sleep(3.5)
+            # Azione 1: Cerca un campo di input/textarea visibile e digita davvero lettera per lettera
+            interacted = False
+            inputs = driver.find_elements(By.CSS_SELECTOR, "textarea, input[type='text'], input:not([type]), [contenteditable='true']")
+            for el in inputs:
+                try:
+                    if el.is_displayed() and el.size.get("width", 0) > 120 and el.size.get("height", 0) > 22:
+                        loc = el.location
+                        driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({loc['x'] + 40}, {loc['y'] + 20});")
+                        time.sleep(0.5)
+                        el.click()
+                        time.sleep(0.3)
+                        el.send_keys(Keys.CONTROL, "a")
+                        el.send_keys(Keys.BACKSPACE)
+                        for ch in demo_text[:55]:
+                            el.send_keys(ch)
+                            time.sleep(0.045)
+                        time.sleep(0.6)
+                        el.send_keys(Keys.RETURN)
+                        interacted = True
+                        print("Successfully typed live demo input into the website!")
+                        break
+                except Exception:
+                    continue
 
-            page_title = (driver.title or "").lower()
-            body_text = driver.execute_script("return (document.body.innerText || '').slice(0, 600);").lower()
+            # Azione 2: Se non c'è un input di testo, clicca su pulsanti demo/esempio o canvas
+            if not interacted:
+                buttons = driver.find_elements(By.CSS_SELECTOR, "button, a[role='button'], [class*='demo' i], [class*='try' i], [class*='sample' i]")
+                for btn in buttons[:8]:
+                    try:
+                        txt = (btn.text or "").lower()
+                        if btn.is_displayed() and any(k in txt for k in ["try", "demo", "sample", "example", "start", "generate", "create"]):
+                            loc = btn.location
+                            driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({loc['x'] + 30}, {loc['y'] + 15});")
+                            time.sleep(0.6)
+                            btn.click()
+                            interacted = True
+                            print(f"Clicked interactive demo button: {txt}")
+                            break
+                    except Exception:
+                        continue
 
-            if any(err in page_title or err in body_text for err in ERROR_INDICATORS) or len(body_text.strip()) < 40:
-                print(f"Detected error/404 or blocked page for {url} (title: '{page_title}'). Using clean card fallback.")
-            else:
-                driver.execute_script("""
-                    const selectors = [
-                        '[id*="cookie" i]', '[class*="cookie" i]',
-                        '[id*="consent" i]', '[class*="consent" i]',
-                        '[id*="gdpr" i]', '[class*="gdpr" i]',
-                        '[role="dialog"]', '[aria-modal="true"]'
-                    ];
-                    selectors.forEach(sel => {
-                        document.querySelectorAll(sel).forEach(el => el.remove());
-                    });
-                    document.querySelectorAll('*').forEach(el => {
-                        const st = window.getComputedStyle(el);
-                        if ((st.position === 'fixed' || st.position === 'sticky') && el.offsetHeight > 110) {
-                            el.remove();
-                        }
-                    });
-                    document.body.style.overflow = 'auto';
-                """)
-                time.sleep(0.5)
-                driver.save_screenshot(screenshot_path)
-                if os.path.exists(screenshot_path) and os.path.getsize(screenshot_path) > 15000:
-                    has_valid_screenshot = True
-            driver.quit()
-        except Exception as e:
-            print(f"Screenshot skipped due to error ({e}). Using clean card fallback.")
+            time.sleep(2.5)
 
-    line1 = clean_ffmpeg_text(data.get("cover_line_1", "SECRET AI TOOL"), 16) or "SECRET AI TOOL"
-    line2 = clean_ffmpeg_text(data.get("cover_line_2", "100% FREE"), 16) or "100% FREE"
+            # Azione 3: Scorrimento fluido per mostrare il risultato elaborato sulla pagina
+            for step in range(4):
+                driver.execute_script("window.scrollBy({top: 320, behavior: 'smooth'});")
+                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({320 + step * 90}, {650 + step * 60});")
+                time.sleep(1.3)
+
+            time.sleep(1.5)
+            rec_proc.send_signal(signal.SIGINT)
+            rec_proc.wait(timeout=10)
+            rec_proc = None
+
+            if os.path.exists(raw_recording) and os.path.getsize(raw_recording) > 100000:
+                has_live_video = True
+                print("Live browser video captured successfully!")
+        else:
+            print(f"Site blocked or login-walled ({url}).")
+
+    except Exception as e:
+        print(f"Live browser capture error ({e}).")
+    finally:
+        if rec_proc:
+            try:
+                rec_proc.terminate()
+            except Exception:
+                pass
+        if driver:
+            try:
+                driver.quit()
+            except Exception:
+                pass
+        if xvfb_proc:
+            try:
+                xvfb_proc.terminate()
+            except Exception:
+                pass
+
+    # Costruisci Copertina Lampo 0.4s + Corpo Video Reale adattato alla durata della voce
+    line1 = clean_ffmpeg_text(data.get("cover_line_1", "SECRET AI TOOL"), 18) or "SECRET AI TOOL"
+    line2 = clean_ffmpeg_text(data.get("cover_line_2", "100% FREE"), 18) or "100% FREE"
     tool_badge = clean_ffmpeg_text(data.get("tool_name", "WEB SHORTCUT"), 22)
-    domain_text = clean_ffmpeg_text(data.get("tool_domain", ""), 26)
-    badge_bg = style["badge_color"]
-
-    # A. Copertina Grafica Lampo (0.4s -> valida come thumbnail nella griglia del canale)
-    cover_file = "cover_clip.mp4"
-    if has_valid_screenshot:
-        subprocess.run(
-            ["ffmpeg", "-y", "-i", screenshot_path, "-vf", "crop=1080:1920:0:0,scale=1080:1920", "hero_card.png"],
-            check=True
-        )
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-loop", "1", "-i", "hero_card.png",
-                "-filter_complex",
-                f"[0:v]scale=1080:1920,boxblur=14:2,eq=brightness=-0.35[bg];"
-                f"[0:v]scale=880:-1[fg];"
-                f"[bg][fg]overlay=(W-w)/2:640,"
-                f"drawtext=text='{line1}':fontcolor={badge_bg}:fontsize=82:borderw=5:bordercolor=black:x=(w-text_w)/2:y=190,"
-                f"drawtext=text='{line2}':fontcolor=white:fontsize=76:borderw=5:bordercolor=black:x=(w-text_w)/2:y=295,"
-                f"drawtext=text='{tool_badge}':fontcolor=black:fontsize=42:box=1:boxcolor={badge_bg}:boxborderw=14:x=(w-text_w)/2:y=430,"
-                f"format=yuv420p[v]",
-                "-map", "[v]", "-t", "0.4", "-r", "30", "-an", "-c:v", "libx264", "-preset", "fast",
-                "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", cover_file
-            ],
-            check=True
-        )
-    else:
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x0f172a:s=1080x1920:r=30:d=0.4",
-                "-vf",
-                f"drawbox=x=90:y=520:w=900:h=540:color=0x1e293b@0.95:t=fill,"
-                f"drawtext=text='{line1}':fontcolor={badge_bg}:fontsize=84:borderw=5:bordercolor=black:x=(w-text_w)/2:y=600,"
-                f"drawtext=text='{line2}':fontcolor=white:fontsize=78:borderw=5:bordercolor=black:x=(w-text_w)/2:y=715,"
-                f"drawtext=text='{tool_badge}':fontcolor=black:fontsize=46:box=1:boxcolor={badge_bg}:boxborderw=16:x=(w-text_w)/2:y=880,"
-                f"format=yuv420p",
-                "-t", "0.4", "-an", "-c:v", "libx264", "-preset", "fast", "-video_track_timescale", "30000",
-                "-pix_fmt", "yuv420p", cover_file
-            ],
-            check=True
-        )
-
-    # B. Scorrimento Verticale sulla Pagina Reale subito dopo 0.4s
-    body_duration = max(10.0, total_duration - 0.3)
-    body_file = "website_walkthrough.mp4"
-
-    if has_valid_screenshot:
-        scroll_expr = f"min(1880, (t/{body_duration})*1880)"
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-loop", "1", "-i", screenshot_path,
-                "-vf",
-                f"crop=1080:1920:0:'{scroll_expr}',eq=brightness=-0.12:contrast=1.08,fps=30,setsar=1,format=yuv420p",
-                "-t", str(body_duration), "-an", "-c:v", "libx264", "-preset", "fast",
-                "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", body_file
-            ],
-            check=True
-        )
-    else:
-        subprocess.run(
-            [
-                "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x0b1120:s=1080x1920:r=30:d={body_duration}",
-                "-vf",
-                f"drawbox=x=70:y=380:w=940:h=1120:color=0x1e293b@0.95:t=fill,"
-                f"drawbox=x=70:y=380:w=940:h=85:color=0x334155@1.0:t=fill,"
-                f"drawtext=text='https\\://{domain_text.lower()}':fontcolor=white@0.9:fontsize=32:x=(w-text_w)/2:y=408,"
-                f"drawtext=text='{tool_badge}':fontcolor={badge_bg}:fontsize=64:x=(w-text_w)/2:y=560,"
-                f"format=yuv420p",
-                "-t", str(body_duration), "-an", "-c:v", "libx264", "-preset", "fast",
-                "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", body_file
-            ],
-            check=True
-        )
-
-    return [cover_file, body_file]
-
-# 5. Montaggio Finale 9:16 con Schede Riassuntive Fisse + Musica Lo-Fi Udibile
-def render_final_video(audio_file, ass_file, clip_files, data, style, duration, output_file="final_short.mp4"):
-    print("Rendering final Full HD 9:16 focused tutorial video...")
-    with open("inputs.txt", "w") as f:
-        for c in clip_files:
-            f.write(f"file '{c}'\n")
-
-    safe_tool = clean_ffmpeg_text(data.get("tool_name", "AI TOOL"), 22)
-    safe_domain = clean_ffmpeg_text(data.get("tool_domain", ""), 26)
-    step1 = clean_ffmpeg_text(data.get("step_1_label", "1. OPEN THE WEBSITE"), 28)
-    step2 = clean_ffmpeg_text(data.get("step_2_label", "2. GET INSTANT RESULTS"), 28)
-    badge_bg = style["badge_color"]
-
-    t_step1_start = round(duration * 0.34, 2)
-    t_step2_start = round(duration * 0.58, 2)
-    t_cta_start = round(duration * 0.82, 2)
-
-    bgm_expr = (
-        "0.042*sin(2*PI*261.63*t)*(0.6+0.4*sin(2*PI*2*t))+"
-        "0.032*sin(2*PI*329.63*t)+"
-        "0.032*sin(2*PI*392.00*t)*(0.5+0.5*cos(2*PI*1*t))+"
-        "0.022*sin(2*PI*493.88*t)*(0.5+0.5*sin(2*PI*0.5*t))"
-    )
-
-    filter_complex = (
-        f"[0:v]ass={ass_file},"
-        f"drawtext=text='{safe_tool}  ({safe_domain})':fontcolor={badge_bg}:fontsize=36:box=1:boxcolor=black@0.88:boxborderw=14:x=(w-text_w)/2:y=135:enable='gt(t,0.4)',"
-        f"drawtext=text='{step1}':fontcolor=white:fontsize=38:box=1:boxcolor=0x1e293b@0.92:boxborderw=14:x=(w-text_w)/2:y=235:enable='between(t,{t_step1_start},{t_step2_start})',"
-        f"drawtext=text='{step2}':fontcolor=white:fontsize=38:box=1:boxcolor=0x1e293b@0.92:boxborderw=14:x=(w-text_w)/2:y=235:enable='between(t,{t_step2_start},{t_cta_start})',"
-        f"drawtext=text='LINK IN BIO  @DailyWebShortcuts':fontcolor=black:fontsize=36:box=1:boxcolor={badge_bg}@0.95:boxborderw=14:x=(w-text_w)/2:y=235:enable='gt(t,{t_cta_start})',"
-        f"format=yuv420p[v];"
-        f"aevalsrc='{bgm_expr}':d={duration + 1}:s=44100,"
-        f"highpass=f=180,lowpass=f=1800,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
-        f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.15[voice];"
-        f"[voice][bgm]amix=inputs=2:duration=first:normalize=0[a]"
-    )
-
-    ffmpeg_cmd = [
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0",
-        "-i", "inputs.txt", "-i", audio_file,
-        "-filter_complex", filter_complex,
-        "-map", "[v]", "-map", "[a]", "-t", str(duration),
-        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", output_file
-    ]
-    subprocess.run(ffmpeg_cmd, check=True)
-    return output_file
-
-# 6. Caricamento Automatico su YouTube Shorts
-def upload_to_youtube(video_path, metadata):
-    creds = Credentials(
-        token=None,
-        refresh_token=YT_REFRESH_TOKEN,
-        token_uri="https://oauth2.googleapis.com/token",
-        client_id=YT_CLIENT_ID,
-        client_secret=YT_CLIENT_SECRET,
-        scopes=["https://www.googleapis.com/auth/youtube.upload"]
-    )
-
-    youtube = build("youtube", "v3", credentials=creds)
-    
-    body = {
-        "snippet": {
-            "title": f"{metadata['title'][:88]} #shorts",
-            "description": f"{metadata['description']}\n\nTool featured: {metadata['tool_name']} ({metadata.get('tool_domain', '')})\nMore daily tools in bio.\n#aitools #websites #shortcuts #productivity",
-            "categoryId": "28",
-            "tags": metadata.get("tags", []) + ["shorts", "ai tools", "useful websites", "productivity"]
-        },
-        "status": {
-            "privacyStatus": "public",
-            "selfDeclaredMadeForKids": False
-        }
-    }
-    
-    media = MediaFileUpload(video_path, chunksize=-1, resumable=True, mimetype="video/mp4")
-    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
-    
-    response = None
-    while response is None:
-        status, response = request.next_chunk()
-        if status:
-            print(f"Uploading... {int(status.progress() * 100)}%")
-    print(f"Video uploaded successfully! Video ID: {response['id']}")
-
-if __name__ == "__main__":
-    print("Starting video creation v5.2 (0.4s Cover + Instant Karaoke + Anti-404 + Real Site Scroll)...")
-    chosen_style = random.choice(SCRIPT_STYLES)
-    data = generate_script(chosen_style)
-    print(f"Selected tool: {data['tool_name']} ({data.get('tool_url', '')})")
-    
-    audio_file, vtt_file = generate_voice_and_subs(data["script_text"], chosen_style["voice"])
-    cmd_dur = [
-        "ffprobe", "-v", "error", "-show_entries", "format=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1", audio_file
-    ]
-    duration = float(subprocess.check_output(cmd_dur).decode().strip())
-    ass_file = vtt_to_ass(vtt_file, chosen_style["accent_ass"])
-    
-    focused_clips = build_focused_website_clips(data.get("tool_url", ""), data, chosen_style, duration)
-    final_video = render_final_video(audio_file, ass_file, focused_clips, data, chosen_style, duration)
-    upload_to_youtube(final_video, data)
-    print("Workflow completed!")
+    domain_text = clean_ffmpeg_text(data.get
