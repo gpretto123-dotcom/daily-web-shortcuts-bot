@@ -284,8 +284,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write(header + "\n".join(events) + "\n")
     return ass_path
-
-# 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Google Chrome + FFmpeg x11grab)
+    # 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Google Chrome + FFmpeg x11grab)
 def attempt_live_browser_capture(url, demo_text):
     raw_recording = "live_browser_raw.mp4"
     first_frame_img = "live_hero.png"
@@ -379,31 +378,51 @@ def attempt_live_browser_capture(url, demo_text):
             )
             time.sleep(1.2)
 
-            # Azione 1: Cerca un campo di input/textarea visibile e digita davvero
             interacted = False
-            inputs = driver.find_elements(By.CSS_SELECTOR, "textarea, input[type='text'], input:not([type]), [contenteditable='true']")
-            for el in inputs:
-                try:
-                    if el.is_displayed() and el.size.get("width", 0) > 100 and el.size.get("height", 0) > 20:
-                        loc = el.location
-                        driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({loc['x'] + 40}, {loc['y'] + 20});")
-                        time.sleep(0.5)
-                        el.click()
-                        time.sleep(0.3)
-                        el.send_keys(Keys.CONTROL, "a")
-                        el.send_keys(Keys.BACKSPACE)
-                        for ch in demo_text[:55]:
-                            el.send_keys(ch)
-                            time.sleep(0.04)
-                        time.sleep(0.6)
-                        el.send_keys(Keys.RETURN)
-                        interacted = True
-                        print("Successfully typed live demo input into the website!")
-                        break
-                except Exception:
-                    continue
 
-            # Azione 2: Se non c'è input testuale, clicca su pulsanti interattivi o disegna su canvas
+            # Azione 0: Se il sito ha un upload file (es. TinyPNG, PDF, immagini), crea e carica un file reale
+            file_inputs = driver.find_elements(By.CSS_SELECTOR, "input[type='file']")
+            if file_inputs:
+                try:
+                    sample_file = os.path.abspath("demo_sample_photo.png")
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=1", "-vframes", "1", sample_file],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        check=True
+                    )
+                    file_inputs[0].send_keys(sample_file)
+                    interacted = True
+                    print("Uploaded real sample file into the website!")
+                    time.sleep(3.5)
+                except Exception as e:
+                    print(f"File upload skipped: {e}")
+
+            # Azione 1: Se non c'è upload file, cerca un campo di testo/textarea visibile e digita davvero
+            if not interacted:
+                inputs = driver.find_elements(By.CSS_SELECTOR, "textarea, input[type='text'], input:not([type]), [contenteditable='true']")
+                for el in inputs:
+                    try:
+                        if el.is_displayed() and el.size.get("width", 0) > 100 and el.size.get("height", 0) > 20:
+                            loc = el.location
+                            driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({loc['x'] + 40}, {loc['y'] + 20});")
+                            time.sleep(0.5)
+                            el.click()
+                            time.sleep(0.3)
+                            el.send_keys(Keys.CONTROL, "a")
+                            el.send_keys(Keys.BACKSPACE)
+                            for ch in demo_text[:55]:
+                                el.send_keys(ch)
+                                time.sleep(0.04)
+                            time.sleep(0.6)
+                            el.send_keys(Keys.RETURN)
+                            interacted = True
+                            print("Successfully typed live demo input into the website!")
+                            break
+                    except Exception:
+                        continue
+
+            # Azione 2: Se non c'è input testuale, clicca su pulsanti interattivi
             if not interacted:
                 buttons = driver.find_elements(By.CSS_SELECTOR, "button, a[role='button'], a[href*='app'], a[href*='calc'], a[href*='editor']")
                 for btn in buttons[:10]:
@@ -479,6 +498,7 @@ def build_final_clips(has_live_video, raw_recording, first_frame_img, data, styl
     domain_text = clean_ffmpeg_text(data.get("tool_domain", ""), 26).lower()
     badge_bg = style["badge_color"]
 
+    # Copertina da 1.3s così YouTube la seleziona come miniatura ufficiale nella griglia del profilo
     cover_file = "scene_1_cover.mp4"
     if os.path.exists(first_frame_img) and os.path.getsize(first_frame_img) > 15000:
         subprocess.run(
@@ -492,7 +512,7 @@ def build_final_clips(has_live_video, raw_recording, first_frame_img, data, styl
                 f"drawtext=text='{line2}':fontcolor=white:fontsize=64:borderw=5:bordercolor=black:x=(w-text_w)/2:y=285,"
                 f"drawtext=text='{tool_badge}':fontcolor=black:fontsize=42:box=1:boxcolor={badge_bg}:boxborderw=14:x=(w-text_w)/2:y=415,"
                 f"format=yuv420p[v]",
-                "-map", "[v]", "-t", "0.4", "-r", "30", "-an", "-c:v", "libx264", "-preset", "fast",
+                "-map", "[v]", "-t", "1.3", "-r", "30", "-an", "-c:v", "libx264", "-preset", "fast",
                 "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", cover_file
             ],
             check=True
@@ -500,20 +520,20 @@ def build_final_clips(has_live_video, raw_recording, first_frame_img, data, styl
     else:
         subprocess.run(
             [
-                "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x0f172a:s=1080x1920:r=30:d=0.4",
+                "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x0f172a:s=1080x1920:r=30:d=1.3",
                 "-vf",
                 f"drawbox=x=80:y=500:w=920:h=560:color=0x1e293b@0.95:t=fill,"
                 f"drawtext=text='{line1}':fontcolor={badge_bg}:fontsize=68:borderw=5:bordercolor=black:x=(w-text_w)/2:y=590,"
                 f"drawtext=text='{line2}':fontcolor=white:fontsize=66:borderw=5:bordercolor=black:x=(w-text_w)/2:y=690,"
                 f"drawtext=text='{tool_badge}':fontcolor=black:fontsize=44:box=1:boxcolor={badge_bg}:boxborderw=16:x=(w-text_w)/2:y=850,"
                 f"format=yuv420p",
-                "-t", "0.4", "-an", "-c:v", "libx264", "-preset", "fast", "-video_track_timescale", "30000",
+                "-t", "1.3", "-an", "-c:v", "libx264", "-preset", "fast", "-video_track_timescale", "30000",
                 "-pix_fmt", "yuv420p", cover_file
             ],
             check=True
         )
 
-    body_duration = max(12.0, total_duration - 0.3)
+    body_duration = max(12.0, total_duration - 1.2)
     body_file = "scene_2_live_demo.mp4"
 
     if has_live_video:
@@ -570,8 +590,8 @@ def render_final_video(audio_file, ass_file, clip_files, data, style, duration, 
 
     filter_complex = (
         f"[0:v]ass={ass_file},"
-        f"drawtext=text='LIVE DEMO\\: {safe_tool} ({safe_domain})':fontcolor={badge_bg}:fontsize=32:box=1:boxcolor=black@0.88:boxborderw=12:x=(w-text_w)/2:y=135:enable='gt(t,0.5)',"
-        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.80:fontsize=28:x=(w-text_w)/2:y=220:enable='gt(t,0.5)',"
+        f"drawtext=text='LIVE DEMO\\: {safe_tool} ({safe_domain})':fontcolor={badge_bg}:fontsize=32:box=1:boxcolor=black@0.88:boxborderw=12:x=(w-text_w)/2:y=135:enable='gt(t,1.3)',"
+        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.80:fontsize=28:x=(w-text_w)/2:y=220:enable='gt(t,1.3)',"
         f"format=yuv420p[v];"
         f"aevalsrc='{bgm_expr}':d={duration + 1}:s=44100,"
         f"highpass=f=180,lowpass=f=1800,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
@@ -627,7 +647,7 @@ def upload_to_youtube(video_path, metadata):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v7.1 (Verified Chrome + Xvfb Live Recording + Retry)...")
+    print("Starting video creation v7.2 (Live File Upload + 1.3s Cover + Xvfb Browser Demo)...")
     history = load_history()
     chosen_style = random.choice(SCRIPT_STYLES)
     
@@ -637,7 +657,6 @@ if __name__ == "__main__":
     raw_recording = "live_browser_raw.mp4"
     first_frame_img = "live_hero.png"
 
-    # Prova fino a 2 siti diversi se il primo dovesse bloccare il browser automatizzato
     for site_try in range(2):
         data = generate_script(chosen_style, history, extra_banned=extra_banned)
         print(f"Attempt {site_try + 1} - Selected interactive tool: {data['tool_name']} ({data.get('tool_url', '')})")
@@ -669,3 +688,4 @@ if __name__ == "__main__":
         "topic_angle": data.get("topic_angle", "")
     })
     print("Workflow completed!")
+    
