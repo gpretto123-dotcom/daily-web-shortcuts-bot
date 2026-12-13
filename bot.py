@@ -283,8 +283,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write(header + "\n".join(events) + "\n")
-    return ass_path
-    # 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Google Chrome + FFmpeg x11grab)
+    return ass_path   
+# 4. Registrazione Video Reale in Diretta mentre il Bot Usa il Sito (Xvfb + Google Chrome + FFmpeg x11grab)
 def attempt_live_browser_capture(url, demo_text):
     raw_recording = "live_browser_raw.mp4"
     first_frame_img = "live_hero.png"
@@ -351,6 +351,8 @@ def attempt_live_browser_capture(url, demo_text):
                     '[id*="cookie" i]', '[class*="cookie" i]',
                     '[id*="consent" i]', '[class*="consent" i]',
                     '[id*="gdpr" i]', '[class*="gdpr" i]',
+                    '[id*="onetrust" i]', '[class*="onetrust" i]',
+                    'iframe[src*="consent" i]', 'iframe[src*="cookie" i]',
                     '[role="dialog"]', '[aria-modal="true"]'
                 ];
                 selectors.forEach(sel => document.querySelectorAll(sel).forEach(el => el.remove()));
@@ -380,21 +382,41 @@ def attempt_live_browser_capture(url, demo_text):
 
             interacted = False
 
-            # Azione 0: Se il sito ha un upload file (es. TinyPNG, PDF, immagini), crea e carica un file reale
+            # Azione 0: Upload file intelligente nel formato esatto accettato dal sito (PDF, JPG o PNG con testo reale)
             file_inputs = driver.find_elements(By.CSS_SELECTOR, "input[type='file']")
             if file_inputs:
                 try:
-                    sample_file = os.path.abspath("demo_sample_photo.png")
-                    subprocess.run(
-                        ["ffmpeg", "-y", "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=1", "-vframes", "1", sample_file],
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        check=True
-                    )
+                    accept_attr = (file_inputs[0].get_attribute("accept") or "").lower()
+                    if "pdf" in accept_attr and "image" not in accept_attr and "jpg" not in accept_attr and "png" not in accept_attr:
+                        sample_file = os.path.abspath("invoice_sample_2026.pdf")
+                        pdf_bytes = (
+                            b"%PDF-1.4\n1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n"
+                            b"2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n"
+                            b"3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj\n"
+                            b"4 0 obj<< /Length 68 >>stream\nBT /F1 24 Tf 72 700 Td (INVOICE #2026-089 - TOTAL $1,450.00) Tj ET\nendstream\nendobj\n"
+                            b"5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\n"
+                            b"xref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000359 00000 n \n"
+                            b"trailer<< /Size 6 /Root 1 0 R >>\nstartxref\n429\n%%EOF"
+                        )
+                        with open(sample_file, "wb") as pf:
+                            pf.write(pdf_bytes)
+                    else:
+                        sample_file = os.path.abspath("document_scan_sample.jpg")
+                        subprocess.run(
+                            [
+                                "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=white:s=1280x720:rate=1",
+                                "-vf", "drawtext=text='INVOICE #2026 - QUARTERLY REPORT SUMMARY':fontcolor=black:fontsize=44:x=120:y=320",
+                                "-vframes", "1", sample_file
+                            ],
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                            check=True
+                        )
+
                     file_inputs[0].send_keys(sample_file)
                     interacted = True
-                    print("Uploaded real sample file into the website!")
-                    time.sleep(3.5)
+                    print(f"Uploaded matching sample file ({os.path.basename(sample_file)}) into the website!")
+                    time.sleep(4.0)
                 except Exception as e:
                     print(f"File upload skipped: {e}")
 
@@ -422,23 +444,21 @@ def attempt_live_browser_capture(url, demo_text):
                     except Exception:
                         continue
 
-            # Azione 2: Se non c'è input testuale, clicca su pulsanti interattivi
-            if not interacted:
-                buttons = driver.find_elements(By.CSS_SELECTOR, "button, a[role='button'], a[href*='app'], a[href*='calc'], a[href*='editor']")
-                for btn in buttons[:10]:
-                    try:
-                        txt = (btn.text or "").lower()
-                        if btn.is_displayed() and any(k in txt for k in ["try", "demo", "sample", "start", "launch", "open", "create", "calculator", "editor"]):
-                            loc = btn.location
-                            driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({loc['x'] + 30}, {loc['y'] + 15});")
-                            time.sleep(0.6)
-                            btn.click()
-                            interacted = True
-                            print(f"Clicked interactive tool button: {txt}")
-                            time.sleep(2.5)
-                            break
-                    except Exception:
-                        continue
+            # Azione 2: Clicca su eventuali pulsanti Convert / Process / Start / Demo
+            buttons = driver.find_elements(By.CSS_SELECTOR, "button, a[role='button'], input[type='submit']")
+            for btn in buttons[:12]:
+                try:
+                    txt = (btn.text or btn.get_attribute("value") or "").lower()
+                    if btn.is_displayed() and any(k in txt for k in ["convert", "extract", "process", "try", "demo", "start", "generate", "create"]):
+                        loc = btn.location
+                        driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({loc['x'] + 30}, {loc['y'] + 15});")
+                        time.sleep(0.6)
+                        btn.click()
+                        print(f"Clicked action button: {txt}")
+                        time.sleep(2.5)
+                        break
+                except Exception:
+                    continue
 
             # Azione 3: Interazione su canvas se presente (es. lavagne / grafici)
             canvases = driver.find_elements(By.TAG_NAME, "canvas")
@@ -453,7 +473,7 @@ def attempt_live_browser_capture(url, demo_text):
 
             time.sleep(2.0)
 
-            # Azione 4: Scorrimento fluido per mostrare la risposta dell'interfaccia
+            # Azione 4: Scorrimento fluido per mostrare il risultato
             for step in range(4):
                 driver.execute_script("window.scrollBy({top: 280, behavior: 'smooth'});")
                 driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({300 + step * 95}, {620 + step * 55});")
@@ -498,7 +518,7 @@ def build_final_clips(has_live_video, raw_recording, first_frame_img, data, styl
     domain_text = clean_ffmpeg_text(data.get("tool_domain", ""), 26).lower()
     badge_bg = style["badge_color"]
 
-    # Copertina da 1.3s così YouTube la seleziona come miniatura ufficiale nella griglia del profilo
+    # Copertina da 1.8s per agganciare sempre la miniatura nella griglia del profilo YouTube
     cover_file = "scene_1_cover.mp4"
     if os.path.exists(first_frame_img) and os.path.getsize(first_frame_img) > 15000:
         subprocess.run(
@@ -512,7 +532,7 @@ def build_final_clips(has_live_video, raw_recording, first_frame_img, data, styl
                 f"drawtext=text='{line2}':fontcolor=white:fontsize=64:borderw=5:bordercolor=black:x=(w-text_w)/2:y=285,"
                 f"drawtext=text='{tool_badge}':fontcolor=black:fontsize=42:box=1:boxcolor={badge_bg}:boxborderw=14:x=(w-text_w)/2:y=415,"
                 f"format=yuv420p[v]",
-                "-map", "[v]", "-t", "1.3", "-r", "30", "-an", "-c:v", "libx264", "-preset", "fast",
+                "-map", "[v]", "-t", "1.8", "-r", "30", "-an", "-c:v", "libx264", "-preset", "fast",
                 "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", cover_file
             ],
             check=True
@@ -520,20 +540,20 @@ def build_final_clips(has_live_video, raw_recording, first_frame_img, data, styl
     else:
         subprocess.run(
             [
-                "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x0f172a:s=1080x1920:r=30:d=1.3",
+                "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x0f172a:s=1080x1920:r=30:d=1.8",
                 "-vf",
                 f"drawbox=x=80:y=500:w=920:h=560:color=0x1e293b@0.95:t=fill,"
                 f"drawtext=text='{line1}':fontcolor={badge_bg}:fontsize=68:borderw=5:bordercolor=black:x=(w-text_w)/2:y=590,"
                 f"drawtext=text='{line2}':fontcolor=white:fontsize=66:borderw=5:bordercolor=black:x=(w-text_w)/2:y=690,"
                 f"drawtext=text='{tool_badge}':fontcolor=black:fontsize=44:box=1:boxcolor={badge_bg}:boxborderw=16:x=(w-text_w)/2:y=850,"
                 f"format=yuv420p",
-                "-t", "1.3", "-an", "-c:v", "libx264", "-preset", "fast", "-video_track_timescale", "30000",
+                "-t", "1.8", "-an", "-c:v", "libx264", "-preset", "fast", "-video_track_timescale", "30000",
                 "-pix_fmt", "yuv420p", cover_file
             ],
             check=True
         )
 
-    body_duration = max(12.0, total_duration - 1.2)
+    body_duration = max(12.0, total_duration - 1.7)
     body_file = "scene_2_live_demo.mp4"
 
     if has_live_video:
@@ -590,8 +610,8 @@ def render_final_video(audio_file, ass_file, clip_files, data, style, duration, 
 
     filter_complex = (
         f"[0:v]ass={ass_file},"
-        f"drawtext=text='LIVE DEMO\\: {safe_tool} ({safe_domain})':fontcolor={badge_bg}:fontsize=32:box=1:boxcolor=black@0.88:boxborderw=12:x=(w-text_w)/2:y=135:enable='gt(t,1.3)',"
-        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.80:fontsize=28:x=(w-text_w)/2:y=220:enable='gt(t,1.3)',"
+        f"drawtext=text='LIVE DEMO\\: {safe_tool} ({safe_domain})':fontcolor={badge_bg}:fontsize=32:box=1:boxcolor=black@0.88:boxborderw=12:x=(w-text_w)/2:y=135:enable='gt(t,1.8)',"
+        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.80:fontsize=28:x=(w-text_w)/2:y=220:enable='gt(t,1.8)',"
         f"format=yuv420p[v];"
         f"aevalsrc='{bgm_expr}':d={duration + 1}:s=44100,"
         f"highpass=f=180,lowpass=f=1800,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
@@ -647,7 +667,7 @@ def upload_to_youtube(video_path, metadata):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v7.2 (Live File Upload + 1.3s Cover + Xvfb Browser Demo)...")
+    print("Starting video creation v7.3 (Smart File Format Upload + 1.8s Cover + Live Browser)...")
     history = load_history()
     chosen_style = random.choice(SCRIPT_STYLES)
     
@@ -670,22 +690,4 @@ if __name__ == "__main__":
 
     audio_file, vtt_file = generate_voice_and_subs(data["script_text"], chosen_style["voice"])
     cmd_dur = [
-        "ffprobe", "-v", "error", "-show_entries", "format=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1", audio_file
-    ]
-    duration = float(subprocess.check_output(cmd_dur).decode().strip())
-    ass_file = vtt_to_ass(vtt_file, chosen_style["accent_ass"])
-    
-    live_clips = build_final_clips(has_live_video, raw_recording, first_frame_img, data, chosen_style, duration)
-    final_video = render_final_video(audio_file, ass_file, live_clips, data, chosen_style, duration)
-    video_id = upload_to_youtube(final_video, data)
-
-    save_history(history, {
-        "date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
-        "video_id": video_id,
-        "tool_name": data.get("tool_name", ""),
-        "tool_domain": data.get("tool_domain", ""),
-        "topic_angle": data.get("topic_angle", "")
-    })
-    print("Workflow completed!")
-    
+        "ffprobe", "-v", "erro
