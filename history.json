@@ -19,5 +19,14 @@
     "tool_name": "Free OCR",
     "tool_domain": "free-ocr.com",
     "topic_angle": "Extract text from images"
+  },
+  {
+    "date": "2026-12-13",
+    "video_id": "qD68KLwWnpg",
+    "tool_name": "Cleanup.pictures",
+    "tool_domain": "cleanup.pictures",
+    "tool_url": "https://cleanup.pictures",
+    "topic_angle": "Remove objects from photos",
+    "beacons_label": "🪄 Cleanup.pictures — Remove Objects From Photos"
   }
 ]
