@@ -460,4 +460,181 @@ def record_live_browser_session(url, data, style, total_duration):
     line1 = clean_ffmpeg_text(data.get("cover_line_1", "SECRET AI TOOL"), 18) or "SECRET AI TOOL"
     line2 = clean_ffmpeg_text(data.get("cover_line_2", "100% FREE"), 18) or "100% FREE"
     tool_badge = clean_ffmpeg_text(data.get("tool_name", "WEB SHORTCUT"), 22)
-    domain_text = clean_ffmpeg_text(data.get
+    domain_text = clean_ffmpeg_text(data.get("tool_domain", ""), 26).lower()
+    badge_bg = style["badge_color"]
+
+    cover_file = "scene_1_cover.mp4"
+    if os.path.exists(first_frame_img) and os.path.getsize(first_frame_img) > 15000:
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-loop", "1", "-i", first_frame_img,
+                "-filter_complex",
+                f"[0:v]scale=1080:1920,boxblur=14:2,eq=brightness=-0.35[bg];"
+                f"[0:v]scale=880:-1[fg];"
+                f"[bg][fg]overlay=(W-w)/2:640,"
+                f"drawtext=text='{line1}':fontcolor={badge_bg}:fontsize=66:borderw=5:bordercolor=black:x=(w-text_w)/2:y=195,"
+                f"drawtext=text='{line2}':fontcolor=white:fontsize=64:borderw=5:bordercolor=black:x=(w-text_w)/2:y=285,"
+                f"drawtext=text='{tool_badge}':fontcolor=black:fontsize=42:box=1:boxcolor={badge_bg}:boxborderw=14:x=(w-text_w)/2:y=415,"
+                f"format=yuv420p[v]",
+                "-map", "[v]", "-t", "0.4", "-r", "30", "-an", "-c:v", "libx264", "-preset", "fast",
+                "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", cover_file
+            ],
+            check=True
+        )
+    else:
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-f", "lavfi", "-i", "color=c=0x0f172a:s=1080x1920:r=30:d=0.4",
+                "-vf",
+                f"drawbox=x=80:y=500:w=920:h=560:color=0x1e293b@0.95:t=fill,"
+                f"drawtext=text='{line1}':fontcolor={badge_bg}:fontsize=68:borderw=5:bordercolor=black:x=(w-text_w)/2:y=590,"
+                f"drawtext=text='{line2}':fontcolor=white:fontsize=66:borderw=5:bordercolor=black:x=(w-text_w)/2:y=690,"
+                f"drawtext=text='{tool_badge}':fontcolor=black:fontsize=44:box=1:boxcolor={badge_bg}:boxborderw=16:x=(w-text_w)/2:y=850,"
+                f"format=yuv420p",
+                "-t", "0.4", "-an", "-c:v", "libx264", "-preset", "fast", "-video_track_timescale", "30000",
+                "-pix_fmt", "yuv420p", cover_file
+            ],
+            check=True
+        )
+
+    body_duration = max(12.0, total_duration - 0.3)
+    body_file = "scene_2_live_demo.mp4"
+
+    if has_live_video:
+        # Adatta la velocità della registrazione reale affinché copra esattamente l'intero parlato senza tagli
+        cmd_r = [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", raw_recording
+        ]
+        rec_dur = max(2.0, float(subprocess.check_output(cmd_r).decode().strip()))
+        pts_factor = round(body_duration / rec_dur, 4)
+
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-i", raw_recording,
+                "-vf", f"setpts={pts_factor}*PTS,scale=1080:1920,eq=brightness=-0.06:contrast=1.06,fps=30,setsar=1,format=yuv420p",
+                "-t", str(body_duration), "-an", "-c:v", "libx264", "-preset", "fast",
+                "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", body_file
+            ],
+            check=True
+        )
+    else:
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x0b1120:s=1080x1920:r=30:d={body_duration}",
+                "-vf",
+                f"drawbox=x=80:y=440:w=920:h=380:color=0x1e293b@0.96:t=fill,"
+                f"drawtext=text='https\\://{domain_text}':fontcolor=white:fontsize=34:x=(w-text_w)/2:y=510,"
+                f"drawtext=text='{tool_badge}':fontcolor={badge_bg}:fontsize=62:x=(w-text_w)/2:y=610,"
+                f"format=yuv420p",
+                "-t", str(body_duration), "-an", "-c:v", "libx264", "-preset", "fast",
+                "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", body_file
+            ],
+            check=True
+        )
+
+    return [cover_file, body_file]
+
+# 5. Montaggio Finale 9:16 + Sottotitoli Karaoke + Musica Lo-Fi Udibile
+def render_final_video(audio_file, ass_file, clip_files, data, style, duration, output_file="final_short.mp4"):
+    print("Rendering final Full HD 9:16 live-demo video...")
+    with open("inputs.txt", "w") as f:
+        for c in clip_files:
+            f.write(f"file '{c}'\n")
+
+    safe_tool = clean_ffmpeg_text(data.get("tool_name", "AI TOOL"), 22)
+    safe_domain = clean_ffmpeg_text(data.get("tool_domain", ""), 26)
+    badge_bg = style["badge_color"]
+
+    bgm_expr = (
+        "0.042*sin(2*PI*261.63*t)*(0.6+0.4*sin(2*PI*2*t))+"
+        "0.032*sin(2*PI*329.63*t)+"
+        "0.032*sin(2*PI*392.00*t)*(0.5+0.5*cos(2*PI*1*t))+"
+        "0.022*sin(2*PI*493.88*t)*(0.5+0.5*sin(2*PI*0.5*t))"
+    )
+
+    filter_complex = (
+        f"[0:v]ass={ass_file},"
+        f"drawtext=text='LIVE DEMO\\: {safe_tool} ({safe_domain})':fontcolor={badge_bg}:fontsize=32:box=1:boxcolor=black@0.88:boxborderw=12:x=(w-text_w)/2:y=135:enable='gt(t,0.5)',"
+        f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.80:fontsize=28:x=(w-text_w)/2:y=220:enable='gt(t,0.5)',"
+        f"format=yuv420p[v];"
+        f"aevalsrc='{bgm_expr}':d={duration + 1}:s=44100,"
+        f"highpass=f=180,lowpass=f=1800,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
+        f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.15[voice];"
+        f"[voice][bgm]amix=inputs=2:duration=first:normalize=0[a]"
+    )
+
+    ffmpeg_cmd = [
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0",
+        "-i", "inputs.txt", "-i", audio_file,
+        "-filter_complex", filter_complex,
+        "-map", "[v]", "-map", "[a]", "-t", str(duration),
+        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", output_file
+    ]
+    subprocess.run(ffmpeg_cmd, check=True)
+    return output_file
+
+# 6. Caricamento Automatico su YouTube Shorts
+def upload_to_youtube(video_path, metadata):
+    creds = Credentials(
+        token=None,
+        refresh_token=YT_REFRESH_TOKEN,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=YT_CLIENT_ID,
+        client_secret=YT_CLIENT_SECRET,
+        scopes=["https://www.googleapis.com/auth/youtube.upload"]
+    )
+
+    youtube = build("youtube", "v3", credentials=creds)
+    
+    body = {
+        "snippet": {
+            "title": f"{metadata['title'][:88]} #shorts",
+            "description": f"{metadata['description']}\n\nTool featured: {metadata['tool_name']} ({metadata.get('tool_domain', '')})\nMore daily tools in bio.\n#aitools #websites #shortcuts #productivity",
+            "categoryId": "28",
+            "tags": metadata.get("tags", []) + ["shorts", "ai tools", "useful websites", "productivity"]
+        },
+        "status": {
+            "privacyStatus": "public",
+            "selfDeclaredMadeForKids": False
+        }
+    }
+    
+    media = MediaFileUpload(video_path, chunksize=-1, resumable=True, mimetype="video/mp4")
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+    
+    response = None
+    while response is None:
+        status, response = request.next_chunk()
+        if status:
+            print(f"Uploading... {int(status.progress() * 100)}%")
+    print(f"Video uploaded successfully! Video ID: {response['id']}")
+    return response["id"]
+
+if __name__ == "__main__":
+    print("Starting video creation v7.0 (Live Xvfb Screen Recording + Real Browser Interaction)...")
+    history = load_history()
+    chosen_style = random.choice(SCRIPT_STYLES)
+    data = generate_script(chosen_style, history)
+    print(f"Selected interactive tool: {data['tool_name']} ({data.get('tool_url', '')})")
+    
+    audio_file, vtt_file = generate_voice_and_subs(data["script_text"], chosen_style["voice"])
+    cmd_dur = [
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", audio_file
+    ]
+    duration = float(subprocess.check_output(cmd_dur).decode().strip())
+    ass_file = vtt_to_ass(vtt_file, chosen_style["accent_ass"])
+    
+    live_clips = record_live_browser_session(data.get("tool_url", ""), data, chosen_style, duration)
+    final_video = render_final_video(audio_file, ass_file, live_clips, data, chosen_style, duration)
+    video_id = upload_to_youtube(final_video, data)
+
+    save_history(history, {
+        "date": datetime.datetime.utcnow().strftime("%Y-%m-%d"),
+        "video_id": video_id,
+        "tool_name": data.get("tool_name", ""),
+        "tool_domain": data.get("tool_domain", ""),
+        "topic_angle": data.get("topic_angle", "")
+    })
+    print("Workflow completed!")
