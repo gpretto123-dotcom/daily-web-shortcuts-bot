@@ -422,8 +422,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for idx, line in enumerate(lines):
             if "-->" in line:
                 times = line.split("-->")
-                start_sec = vtt_time_to_seconds(times[0])
-                end_sec = vtt_time_to_seconds(times[1].split()[0])
+                start_sec = max(0.0, vtt_time_to_seconds(times[0]) - 0.22)
+                end_sec = max(start_sec + 0.25, vtt_time_to_seconds(times[1].split()[0]) - 0.22)
                 duration = max(0.25, end_sec - start_sec)
 
                 caption_lines = lines[idx + 1:]
