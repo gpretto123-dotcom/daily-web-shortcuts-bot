@@ -829,7 +829,7 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
     return output_file
 
 def upload_to_youtube(video_path, metadata, tools_list):
-    youtube = build("youtube", "v3", credentials=get_youtube_service())
+   youtube = get_youtube_service()
     tools_desc = "\n".join([f"- {t['tool_name']} ({t['tool_domain']})" for t in tools_list])
 
     body = {
