@@ -724,7 +724,7 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
 
 def build_video_sequence(captured_items, style, total_duration):
     clips = []
-    badge_bg = style["badge_color"]
+    badge_bg = style.get("badge", "yellow")
     n = max(1, len(captured_items))
 
     # Se demo singola con foto BEFORE, mostra prima 2.0s di foto originale
