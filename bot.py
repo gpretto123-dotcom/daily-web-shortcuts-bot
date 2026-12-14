@@ -829,7 +829,7 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
     return output_file
 
 def upload_to_youtube(video_path, metadata, tools_list):
-   youtube = get_youtube_service()
+    youtube = get_youtube_service()
     tools_desc = "\n".join([f"- {t['tool_name']} ({t['tool_domain']})" for t in tools_list])
 
     body = {
@@ -868,7 +868,6 @@ if __name__ == "__main__":
         ok, raw_v, before_p = capture_single_tool_demo(t, idx=idx, quick_mode=is_top3)
         captured.append({"tool": t, "success": ok, "raw_video": raw_v, "before_photo": before_p})
 
-    # Se in modalità singola il sito scelto era bloccato, ritenta con 1 altro sito
     if not is_top3 and captured and not captured[0]["success"]:
         banned = [tools[0].get("tool_domain", "")]
         plan = generate_content_plan("single", chosen_angle, winning_hooks, history, extra_banned=banned)
