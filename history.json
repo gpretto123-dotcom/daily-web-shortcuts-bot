@@ -1,24 +1,21 @@
 [
   {
     "date": "2026-12-13",
-    "video_id": "4cLlPW200fI",
-    "tool_name": "GeoGebra",
-    "tool_domain": "geogebra.org",
-    "topic_angle": "Instant 3D graphing calculator"
-  },
-  {
-    "date": "2026-12-13",
     "video_id": "HX9LQXB_--Q",
     "tool_name": "TinyPNG",
     "tool_domain": "tinypng.com",
-    "topic_angle": "Smart image compression online"
+    "topic_angle": "Smart image compression online",
+    "views": 158,
+    "likes": 2
   },
   {
     "date": "2026-12-13",
     "video_id": "GrzwsGWRrl8",
     "tool_name": "Free OCR",
     "tool_domain": "free-ocr.com",
-    "topic_angle": "Extract text from images"
+    "topic_angle": "Extract text from images",
+    "views": 65,
+    "likes": 1
   },
   {
     "date": "2026-12-13",
@@ -27,21 +24,8 @@
     "tool_domain": "cleanup.pictures",
     "tool_url": "https://cleanup.pictures",
     "topic_angle": "Remove objects from photos",
-    "beacons_label": "🪄 Cleanup.pictures — Remove Objects From Photos"
-  },
-  {
-    "date": "2026-12-14",
-    "video_id": "-WaPKkdEMx4",
-    "format_type": "single",
-    "hook_angle_id": "before_after",
-    "hook_line": "Watch this insane 3D math surface explode to life!",
-    "title": "Turn boring math formulas into stunning 3D models instantly!",
-    "tool_name": "Desmos 3D",
-    "tool_domain": "desmos.com",
-    "tool_url": "https://www.desmos.com/calculator",
-    "topic_angle": "Interactive 3D math graphing",
-    "beacons_label": "⚡ Desmos 3D — Instant 3D Math Grapher",
-    "views": 0,
+    "beacons_label": "🪄 Cleanup.pictures — Remove Objects From Photos",
+    "views": 52,
     "likes": 0
   },
   {
@@ -56,8 +40,8 @@
     "tool_url": "https://eraser.io",
     "topic_angle": "Diagrams from text prompts",
     "beacons_label": "⚡ Eraser.io — AI Flowchart Diagrams",
-    "views": 0,
-    "likes": 0
+    "views": 151,
+    "likes": 2
   },
   {
     "date": "2026-12-14",
@@ -71,8 +55,8 @@
     "tool_url": "https://coggle.it",
     "topic_angle": "Collaborative mind map maker",
     "beacons_label": "⚡ Coggle — Mind Mapping Made Simple",
-    "views": 0,
-    "likes": 0
+    "views": 151,
+    "likes": 2
   },
   {
     "date": "2026-12-14",
@@ -86,6 +70,36 @@
     "tool_url": "https://www.lalal.ai",
     "topic_angle": "Instant AI vocal removal",
     "beacons_label": "⚡ LALAL.AI — Instant AI Vocal Remover",
+    "views": 4,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-14",
+    "video_id": "2FlSeYMlZc4",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Stop sharing ugly code screenshots right now!",
+    "title": "Make Your Code Screenshots Look Insane!",
+    "tool_name": "Carbon",
+    "tool_domain": "carbon.now.sh",
+    "tool_url": "https://carbon.now.sh",
+    "topic_angle": "Create code screenshots fast",
+    "beacons_label": "⚡ Carbon — Beautiful Code Snippets",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-14",
+    "video_id": "2FlSeYMlZc4",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Stop sharing ugly code screenshots right now!",
+    "title": "Make Your Code Screenshots Look Insane!",
+    "tool_name": "CodeKeep",
+    "tool_domain": "codekeep.io",
+    "tool_url": "https://codekeep.io",
+    "topic_angle": "Format snippets for sharing",
+    "beacons_label": "⚡ CodeKeep — Snippet Image Maker",
     "views": 0,
     "likes": 0
   }
