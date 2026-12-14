@@ -1,5 +1,8 @@
 # 🔗 DailyWebShortcuts — All Tools
 
+- **⚡ XMind — Quick Mind Mapping**: https://xmind.app
+- **⚡ Lucidchart — Instant Flowchart Builder**: https://lucidchart.com
+- **⚡ Miro — Infinite Visual Whiteboard**: https://miro.com
 - **⚡ CodeKeep — Snippet Image Maker**: https://codekeep.io
 - **⚡ Carbon — Beautiful Code Snippets**: https://carbon.now.sh
 - **⚡ LALAL.AI — Instant AI Vocal Remover**: https://www.lalal.ai
