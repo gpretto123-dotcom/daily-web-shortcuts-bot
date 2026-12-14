@@ -721,19 +721,21 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 pass
 
     return success, raw_recording, before_photo
-
 def build_video_sequence(captured_items, style, total_duration):
+    valid_items = [it for it in captured_items if it.get("success") and os.path.exists(it.get("raw_video", ""))]
+    if not valid_items:
+        raise RuntimeError("Nessuna registrazione reale riuscita: caricamento annullato per evitare video vuoti.")
+
     clips = []
     badge_bg = style.get("badge", "yellow")
-    n = max(1, len(captured_items))
+    n = len(valid_items)
 
-    # Se demo singola con foto BEFORE, mostra prima 2.0s di foto originale
     used_time = 0.0
-    if n == 1 and captured_items[0]["before_photo"] and os.path.exists(captured_items[0]["before_photo"]):
+    if n == 1 and valid_items[0].get("before_photo") and os.path.exists(valid_items[0]["before_photo"]):
         before_clip = "clip_before.mp4"
         subprocess.run(
             [
-                "ffmpeg", "-y", "-loop", "1", "-i", captured_items[0]["before_photo"],
+                "ffmpeg", "-y", "-loop", "1", "-i", valid_items[0]["before_photo"],
                 "-filter_complex",
                 "[0:v]scale=1080:1920,boxblur=16:2,eq=brightness=-0.32[bg];"
                 "[0:v]scale=900:900[fg];"
@@ -751,48 +753,35 @@ def build_video_sequence(captured_items, style, total_duration):
     remaining = max(8.0, total_duration - used_time + 0.1)
     seg_dur = round(remaining / n, 3)
 
-    for idx, item in enumerate(captured_items):
+    for idx, item in enumerate(valid_items):
         tool = item["tool"]
         raw_vid = item["raw_video"]
         out_seg = f"seg_{idx}.mp4"
         prefix = f"#{idx + 1} " if n > 1 else ""
         label_txt = clean_ffmpeg_text(f"{prefix}{tool['tool_name']} ({tool['tool_domain']})", 32)
 
-        if item["success"] and os.path.exists(raw_vid):
-            cmd_r = [
-                "ffprobe", "-v", "error", "-show_entries", "format=duration",
-                "-of", "default=noprint_wrappers=1:nokey=1", raw_vid
-            ]
-            rec_dur = max(2.0, float(subprocess.check_output(cmd_r).decode().strip()))
-            trim_start = 0.8 if rec_dur > 4.0 else 0.0
-            usable = max(1.5, rec_dur - trim_start)
-            pts = round(seg_dur / usable, 4)
+        cmd_r = [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", raw_vid
+        ]
+        rec_dur = max(2.0, float(subprocess.check_output(cmd_r).decode().strip()))
+        trim_start = 0.8 if rec_dur > 4.0 else 0.0
+        usable = max(1.5, rec_dur - trim_start)
+        pts = round(seg_dur / usable, 4)
 
-            subprocess.run(
-                [
-                    "ffmpeg", "-y", "-ss", str(trim_start), "-i", raw_vid,
-                    "-vf",
-                    f"setpts={pts}*PTS,crop=1080:1880:0:40,scale=1080:1920:flags=lanczos,"
-                    f"drawtext=text='{label_txt}':fontcolor={badge_bg}:fontsize=34:box=1:boxcolor=black@0.88:boxborderw=14:x=(w-text_w)/2:y=115,"
-                    f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.85:fontsize=26:x=(w-text_w)/2:y=192,"
-                    f"fps=30,setsar=1,format=yuv420p",
-                    "-t", str(seg_dur), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "18",
-                    "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", out_seg
-                ],
-                check=True
-            )
-        else:
-            subprocess.run(
-                [
-                    "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x0b1120:s=1080x1920:r=30:d={seg_dur}",
-                    "-vf",
-                    f"drawtext=text='{label_txt}':fontcolor={badge_bg}:fontsize=48:x=(w-text_w)/2:y=620,"
-                    f"format=yuv420p",
-                    "-t", str(seg_dur), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "18",
-                    "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", out_seg
-                ],
-                check=True
-            )
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-ss", str(trim_start), "-i", raw_vid,
+                "-vf",
+                f"setpts={pts}*PTS,crop=1080:1880:0:40,scale=1080:1920:flags=lanczos,"
+                f"drawtext=text='{label_txt}':fontcolor={badge_bg}:fontsize=34:box=1:boxcolor=black@0.88:boxborderw=14:x=(w-text_w)/2:y=115,"
+                f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.85:fontsize=26:x=(w-text_w)/2:y=192,"
+                f"fps=30,setsar=1,format=yuv420p",
+                "-t", str(seg_dur), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+                "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", out_seg
+            ],
+            check=True
+        )
         clips.append(out_seg)
 
     return clips
@@ -811,7 +800,7 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
     filter_complex = (
         f"[0:v]ass={ass_file},format=yuv420p[v];"
         f"aevalsrc='{bgm_expr}':d={duration + 1}:s=44100,"
-                f"highpass=f=200,lowpass=f=2000,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
+        f"highpass=f=200,lowpass=f=2000,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
         f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.20[voice];"
         f"[voice][bgm]amix=inputs=2:duration=first:normalize=0[a]"
     )
@@ -854,26 +843,39 @@ def upload_to_youtube(video_path, metadata, tools_list):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v9.0 (Self-Learning + Top 3 & Single + Energetic Voice)...")
+    print("Starting video creation v9.1 (Strict Real-Screen Check + Synced Captions)...")
     history = load_history()
     chosen_format, chosen_angle, winning_hooks = analyze_performance_and_pick_strategy(history)
     chosen_voice = random.choice(VOICES)
 
-    plan = generate_content_plan(chosen_format, chosen_angle, winning_hooks, history)
-    tools = plan.get("tools", [])[:3]
-    is_top3 = len(tools) > 1
-
+    banned_domains = []
+    plan = None
     captured = []
-    for idx, t in enumerate(tools):
-        ok, raw_v, before_p = capture_single_tool_demo(t, idx=idx, quick_mode=is_top3)
-        captured.append({"tool": t, "success": ok, "raw_video": raw_v, "before_photo": before_p})
+    active_tools = []
 
-    if not is_top3 and captured and not captured[0]["success"]:
-        banned = [tools[0].get("tool_domain", "")]
-        plan = generate_content_plan("single", chosen_angle, winning_hooks, history, extra_banned=banned)
-        tools = plan.get("tools", [])[:1]
-        ok, raw_v, before_p = capture_single_tool_demo(tools[0], idx=0, quick_mode=False)
-        captured = [{"tool": tools[0], "success": ok, "raw_video": raw_v, "before_photo": before_p}]
+    for attempt in range(4):
+        fmt_try = chosen_format if attempt == 0 else "single"
+        plan = generate_content_plan(fmt_try, chosen_angle, winning_hooks, history, extra_banned=banned_domains)
+        tools_try = plan.get("tools", [])[:3]
+        is_top3 = len(tools_try) > 1
+
+        temp_captured = []
+        for idx, t in enumerate(tools_try):
+            ok, raw_v, before_p = capture_single_tool_demo(t, idx=(attempt * 3 + idx), quick_mode=is_top3)
+            if ok:
+                temp_captured.append({"tool": t, "success": True, "raw_video": raw_v, "before_photo": before_p})
+            else:
+                banned_domains.append(t.get("tool_domain", ""))
+
+        if (is_top3 and len(temp_captured) >= 2) or (not is_top3 and len(temp_captured) == 1):
+            captured = temp_captured
+            active_tools = [c["tool"] for c in temp_captured]
+            chosen_format = "top3" if len(active_tools) > 1 else "single"
+            break
+        print(f"Attempt {attempt + 1} did not capture a valid screen. Retrying with another tool...")
+
+    if not captured:
+        raise RuntimeError("Nessun sito ha superato il controllo video reale: nessun video pubblicato.")
 
     audio_file, vtt_file = generate_voice_and_subs(plan["script_text"], chosen_voice["voice"])
     cmd_dur = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", audio_file]
@@ -882,10 +884,10 @@ if __name__ == "__main__":
 
     clips = build_video_sequence(captured, chosen_voice, duration)
     final_video = render_final_video(audio_file, ass_file, clips, duration)
-    video_id = upload_to_youtube(final_video, plan, tools)
+    video_id = upload_to_youtube(final_video, plan, active_tools)
 
     today_str = datetime.datetime.utcnow().strftime("%Y-%m-%d")
-    for t in tools:
+    for t in active_tools:
         history.append({
             "date": today_str,
             "video_id": video_id,
@@ -905,5 +907,4 @@ if __name__ == "__main__":
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history[-500:], f, indent=2, ensure_ascii=False)
     update_public_pages(history)
-    print("Workflow v9.0 completed!")
-        
+    print("Workflow v9.1 completed!")
