@@ -354,7 +354,7 @@ def generate_content_plan(format_type, angle, winning_hooks, history, extra_bann
                 last_err = e
                 time.sleep(8)
     raise RuntimeError(f"Gemini generation failed: {last_err}")
-        def generate_voice_and_subs(text, voice, output_wav="voice.wav", output_vtt="subs.vtt"):
+    def generate_voice_and_subs(text, voice, output_wav="voice.wav", output_vtt="subs.vtt"):
     print(f"Generating energetic voice ({voice}, +15% rate, +4Hz pitch)...")
     clean_speech = re.sub(r"\s+", " ", text).strip()
     raw_mp3 = "raw_voice.mp3"
