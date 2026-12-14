@@ -163,6 +163,95 @@ def analyze_performance_and_pick_strategy(history):
 
     # 75% sfrutta i formati/hook con più views al giorno, 25% esplora nuove combinazioni
     exploit = random.random() < 0.75 and any(angle_scores.values())
+def get_youtube_service():
+    creds = Credentials(
+        token=None,
+        refresh_token=YT_REFRESH_TOKEN,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=YT_CLIENT_ID,
+        client_secret=YT_CLIENT_SECRET,
+        scopes=[
+            "https://www.googleapis.com/auth/youtube.upload",
+            "https://www.googleapis.com/auth/youtube.readonly"
+        ]
+    )
+    return build("youtube", "v3", credentials=creds)
+
+def clean_ffmpeg_text(text, max_len=32):
+    cleaned = re.sub(r"[^A-Za-z0-9 ?!.\-/+]", "", text).strip().upper()
+    return cleaned[:max_len]
+
+def load_history():
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    return data
+        except Exception:
+            pass
+    return []
+
+def analyze_performance_and_pick_strategy(history):
+    all_vids = list(dict.fromkeys([item["video_id"] for item in history if item.get("video_id")]))
+    if all_vids:
+        try:
+            yt = get_youtube_service()
+            found_ids = set()
+            stats_map = {}
+            for i in range(0, len(all_vids), 50):
+                batch = all_vids[i:i + 50]
+                resp = yt.videos().list(part="statistics", id=",".join(batch)).execute()
+                for v in resp.get("items", []):
+                    found_ids.add(v["id"])
+                    stats_map[v["id"]] = v.get("statistics", {})
+
+            before_len = len(history)
+            history[:] = [it for it in history if not it.get("video_id") or it["video_id"] in found_ids]
+            removed_count = before_len - len(history)
+            if removed_count > 0:
+                print(f"Auto-cleanup: removed {removed_count} entries of deleted YouTube videos.")
+                with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+                    json.dump(history[-500:], f, indent=2, ensure_ascii=False)
+                update_public_pages(history)
+
+            for item in history:
+                vid = item.get("video_id")
+                if vid in stats_map:
+                    item["views"] = int(stats_map[vid].get("viewCount", item.get("views", 0)))
+                    item["likes"] = int(stats_map[vid].get("likeCount", item.get("likes", 0)))
+            print(f"Synced real YouTube metrics for {len(stats_map)} active videos.")
+        except Exception as e:
+            print(f"Metrics/cleanup sync skipped: {e}")
+
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    angle_scores = {a["id"]: [] for a in HOOK_ANGLES}
+    format_scores = {"single": [], "top3": []}
+    top_examples = []
+
+    for item in history:
+        views = item.get("views", 0)
+        if views <= 0:
+            continue
+        try:
+            pub_date = datetime.datetime.strptime(item.get("date", ""), "%Y-%m-%d").date()
+            age_days = max(1, (today - pub_date).days)
+        except Exception:
+            age_days = 1
+        velocity = (views + item.get("likes", 0) * 5) / age_days
+        aid = item.get("hook_angle_id")
+        if aid in angle_scores:
+            angle_scores[aid].append(velocity)
+        fmt = item.get("format_type", "single")
+        if fmt in format_scores:
+            format_scores[fmt].append(velocity)
+        if item.get("hook_line"):
+            top_examples.append((velocity, item["hook_line"], item.get("title", "")))
+
+    top_examples.sort(reverse=True, key=lambda x: x[0])
+    winning_hooks = [f"Hook: '{h}' | Title: '{t}'" for _, h, t in top_examples[:3]]
+
+    exploit = random.random() < 0.75 and any(angle_scores.values())
     if exploit:
         best_angle_id = max(
             HOOK_ANGLES,
