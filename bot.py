@@ -810,6 +810,54 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 pass
 
     return success, raw_recording, before_photo
+def generate_verified_script(active_tools, angle, winning_hooks, history):
+    past_hooks = [item.get("hook_line", "") for item in history[-20:] if item.get("hook_line")]
+    win_hint = f"Top performing hooks on our channel:\n{chr(10).join(winning_hooks)}" if winning_hooks else ""
+    tools_summary = json.dumps([
+        {"tool_name": t["tool_name"], "tool_domain": t["tool_domain"], "topic_angle": t.get("topic_angle", "")}
+        for t in active_tools
+    ])
+    n = len(active_tools)
+
+    prompt = f"""
+    You are a viral tech YouTube Shorts creator.
+    Write a punchy, high-energy voiceover script (70-85 words) covering ONLY these exact {n} verified website(s):
+    {tools_summary}
+
+    Hook angle: {angle['prompt']}
+    {win_hint}
+    FORBIDDEN OPENING HOOKS: {json.dumps(past_hooks)}
+
+    RULES:
+    1. Mention ONLY the {n} website(s) listed above in exact order. Do NOT mention any extra websites.
+    2. Use short, dynamic sentences (5-9 words each) and exclamation marks.
+    3. End with: "Save this before you lose it, and grab all links in my bio!"
+
+    Return strictly valid JSON:
+    {{
+      "hook_line": "Exact first sentence of the script",
+      "script_text": "Full spoken script (clean plain text, no emojis, no asterisks)",
+      "tags": ["ai tools", "useful websites", "productivity", "tech tips"],
+      "title": "Curiosity-driven YouTube Shorts title matching the {n} tool(s), under 72 characters",
+      "description": "2-sentence description of the featured tool(s) #shorts #aitools #websites #productivity"
+    }}
+    """
+    models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
+    for m in models:
+        try:
+            resp = client.models.generate_content(
+                model=m,
+                contents=prompt,
+                config={"response_mime_type": "application/json"}
+            )
+            raw = resp.text.strip()
+            if raw.startswith("```"):
+                raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+            return json.loads(raw)
+        except Exception:
+            time.sleep(5)
+    return None
+
 def build_video_sequence(captured_items, style, total_duration):
     valid_items = [it for it in captured_items if it.get("success") and os.path.exists(it.get("raw_video", ""))]
     if not valid_items:
@@ -847,7 +895,13 @@ def build_video_sequence(captured_items, style, total_duration):
         raw_vid = item["raw_video"]
         out_seg = f"seg_{idx}.mp4"
         prefix = f"#{idx + 1} " if n > 1 else ""
-        label_txt = clean_ffmpeg_text(f"{prefix}{tool['tool_name']} ({tool['tool_domain']})", 32)
+
+        t_name = tool.get("tool_name", "").strip()
+        t_dom = tool.get("tool_domain", "").strip()
+        norm_name = re.sub(r"[^a-z0-9]", "", t_name.lower())
+        norm_dom = re.sub(r"[^a-z0-9]", "", t_dom.split(".")[0].lower())
+        raw_label = f"{prefix}{t_dom}" if (not t_name or norm_name == norm_dom or norm_dom in norm_name) else f"{prefix}{t_name} - {t_dom}"
+        label_txt = clean_ffmpeg_text(raw_label, 32)
 
         cmd_r = [
             "ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -906,9 +960,38 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
     )
     return output_file
 
+def get_next_publish_time_iso():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    candidates = []
+    for day_offset in (0, 1):
+        base_day = (now + datetime.timedelta(days=day_offset)).replace(minute=0, second=0, microsecond=0)
+        for hr in (13, 21):
+            dt = base_day.replace(hour=hr)
+            if dt > now:
+                candidates.append(dt)
+    next_slot = min(candidates)
+    diff_sec = (next_slot - now).total_seconds()
+    if 60 <= diff_sec <= 6600:
+        return next_slot.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return None
+
 def upload_to_youtube(video_path, metadata, tools_list):
     youtube = get_youtube_service()
     tools_desc = "\n".join([f"- {t['tool_name']} ({t['tool_domain']})" for t in tools_list])
+    publish_at = get_next_publish_time_iso()
+
+    if publish_at:
+        status_block = {
+            "privacyStatus": "private",
+            "publishAt": publish_at,
+            "selfDeclaredMadeForKids": False
+        }
+        print(f"Scheduling exact YouTube publishAt: {publish_at}")
+    else:
+        status_block = {
+            "privacyStatus": "public",
+            "selfDeclaredMadeForKids": False
+        }
 
     body = {
         "snippet": {
@@ -917,10 +1000,7 @@ def upload_to_youtube(video_path, metadata, tools_list):
             "categoryId": "28",
             "tags": metadata.get("tags", []) + ["shorts", "ai tools", "useful websites", "productivity"]
         },
-        "status": {
-            "privacyStatus": "public",
-            "selfDeclaredMadeForKids": False
-        }
+        "status": status_block
     }
 
     media = MediaFileUpload(video_path, chunksize=-1, resumable=True, mimetype="video/mp4")
@@ -932,7 +1012,7 @@ def upload_to_youtube(video_path, metadata, tools_list):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v9.1 (Strict Real-Screen Check + Synced Captions)...")
+    print("Starting video creation v9.2 (Auto-Cleanup + Exact Schedule + Verified Audio Sync)...")
     history = load_history()
     chosen_format, chosen_angle, winning_hooks = analyze_performance_and_pick_strategy(history)
     chosen_voice = random.choice(VOICES)
@@ -941,12 +1021,14 @@ if __name__ == "__main__":
     plan = None
     captured = []
     active_tools = []
+    planned_count = 1
 
     for attempt in range(4):
         fmt_try = chosen_format if attempt == 0 else "single"
         plan = generate_content_plan(fmt_try, chosen_angle, winning_hooks, history, extra_banned=banned_domains)
         tools_try = plan.get("tools", [])[:3]
-        is_top3 = len(tools_try) > 1
+        planned_count = len(tools_try)
+        is_top3 = planned_count > 1
 
         temp_captured = []
         for idx, t in enumerate(tools_try):
@@ -966,6 +1048,13 @@ if __name__ == "__main__":
     if not captured:
         raise RuntimeError("Nessun sito ha superato il controllo video reale: nessun video pubblicato.")
 
+    # Se in Top 3 sono passati solo 2 siti su 3, rigenera lo script solo per i 2 siti effettivi
+    if len(active_tools) != planned_count:
+        print(f"Re-syncing voice script to match {len(active_tools)} verified tools...")
+        synced_plan = generate_verified_script(active_tools, chosen_angle, winning_hooks, history)
+        if synced_plan:
+            plan.update(synced_plan)
+
     audio_file, vtt_file = generate_voice_and_subs(plan["script_text"], chosen_voice["voice"])
     cmd_dur = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", audio_file]
     duration = float(subprocess.check_output(cmd_dur).decode().strip())
@@ -975,7 +1064,7 @@ if __name__ == "__main__":
     final_video = render_final_video(audio_file, ass_file, clips, duration)
     video_id = upload_to_youtube(final_video, plan, active_tools)
 
-    today_str = datetime.datetime.utcnow().strftime("%Y-%m-%d")
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     for t in active_tools:
         history.append({
             "date": today_str,
@@ -996,4 +1085,5 @@ if __name__ == "__main__":
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history[-500:], f, indent=2, ensure_ascii=False)
     update_public_pages(history)
-    print("Workflow v9.1 completed!")
+    print("Workflow v9.2 completed!")
+    
