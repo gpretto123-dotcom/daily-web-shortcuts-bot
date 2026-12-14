@@ -28,5 +28,20 @@
     "tool_url": "https://cleanup.pictures",
     "topic_angle": "Remove objects from photos",
     "beacons_label": "🪄 Cleanup.pictures — Remove Objects From Photos"
+  },
+  {
+    "date": "2026-12-14",
+    "video_id": "-WaPKkdEMx4",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "Watch this insane 3D math surface explode to life!",
+    "title": "Turn boring math formulas into stunning 3D models instantly!",
+    "tool_name": "Desmos 3D",
+    "tool_domain": "desmos.com",
+    "tool_url": "https://www.desmos.com/calculator",
+    "topic_angle": "Interactive 3D math graphing",
+    "beacons_label": "⚡ Desmos 3D — Instant 3D Math Grapher",
+    "views": 0,
+    "likes": 0
   }
 ]
