@@ -414,7 +414,8 @@ def generate_content_plan(format_type, angle, winning_hooks, history, extra_bann
     }}
     """
 
-    models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
+    
     
     last_err = None
     for m in models:
@@ -843,7 +844,7 @@ def generate_verified_script(active_tools, angle, winning_hooks, history):
       "description": "2-sentence description of the featured tool(s) #shorts #aitools #websites #productivity"
     }}
     """
-    models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
     for m in models:
         try:
             resp = client.models.generate_content(
