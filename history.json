@@ -70,7 +70,7 @@
     "tool_url": "https://carbon.now.sh",
     "topic_angle": "Create code screenshots fast",
     "beacons_label": "⚡ Carbon — Beautiful Code Snippets",
-    "views": 57,
+    "views": 59,
     "likes": 0
   },
   {
@@ -85,7 +85,7 @@
     "tool_url": "https://codekeep.io",
     "topic_angle": "Format snippets for sharing",
     "beacons_label": "⚡ CodeKeep — Snippet Image Maker",
-    "views": 57,
+    "views": 59,
     "likes": 0
   },
   {
@@ -145,7 +145,7 @@
     "tool_url": "https://cssgradient.io",
     "topic_angle": "design smooth linear and radial gradients and copy ready-to-use CSS",
     "beacons_label": "CSS Gradient — Visual Gradient Background Builder",
-    "views": 31,
+    "views": 71,
     "likes": 1
   },
   {
@@ -160,7 +160,7 @@
     "tool_url": "https://www.photopea.com",
     "topic_angle": "edit PSD, PNG, and RAW photos with layers right inside your browser like Photoshop",
     "beacons_label": "Photopea — Free Browser Photo Editor With Layers",
-    "views": 31,
+    "views": 71,
     "likes": 1
   },
   {
@@ -175,7 +175,7 @@
     "tool_url": "https://neumorphism.io",
     "topic_angle": "generate soft UI shadows and clean CSS code visually with sliders",
     "beacons_label": "Neumorphism.io — Soft UI CSS Shadow Generator",
-    "views": 31,
+    "views": 71,
     "likes": 1
   },
   {
@@ -235,7 +235,7 @@
     "tool_url": "https://colorhunt.co",
     "topic_angle": "browse thousands of curated four-color palettes for websites and branding",
     "beacons_label": "Color Hunt — Curated Color Palettes for Designers",
-    "views": 0,
+    "views": 2,
     "likes": 0
   },
   {
@@ -250,6 +250,21 @@
     "tool_url": "https://www.wolframalpha.com",
     "topic_angle": "solve complex math, physics, and data questions step by step",
     "beacons_label": "WolframAlpha — Computational Knowledge & Math Engine",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-15",
+    "video_id": "o_x4OOD0Ewk",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "Watch how fast this free website gets the job done with zero sign up.",
+    "title": "Clean Up Messy SVG Code Instantly For Free!",
+    "tool_name": "SVGOMG",
+    "tool_domain": "jakearchibald.github.io/svgomg",
+    "tool_url": "https://jakearchibald.github.io/svgomg/",
+    "topic_angle": "clean up and optimize messy SVG vector code visually in real time",
+    "beacons_label": "SVGOMG — Visual SVG Vector Optimizer",
     "views": 0,
     "likes": 0
   }

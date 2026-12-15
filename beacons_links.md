@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **SVGOMG — Visual SVG Vector Optimizer**: https://jakearchibald.github.io/svgomg/
 - **WolframAlpha — Computational Knowledge & Math Engine**: https://www.wolframalpha.com
 - **Color Hunt — Curated Color Palettes for Designers**: https://colorhunt.co
 - **JSONLint — Fast JSON Syntax Validator**: https://jsonlint.com
