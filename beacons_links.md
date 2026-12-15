@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **Color Hunt — Curated Color Palettes for Designers**: https://colorhunt.co
 - **JSONLint — Fast JSON Syntax Validator**: https://jsonlint.com
 - **PatternPad — Seamless Geometric Pattern Generator**: https://patternpad.com/editor.html
 - **Smallpdf — Quick Browser PDF Compressor**: https://smallpdf.com/compress-pdf
