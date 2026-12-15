@@ -14,7 +14,7 @@
     "tool_name": "Free OCR",
     "tool_domain": "free-ocr.com",
     "topic_angle": "Extract text from images",
-    "views": 72,
+    "views": 71,
     "likes": 1
   },
   {
@@ -115,7 +115,7 @@
     "tool_url": "https://miro.com",
     "topic_angle": "Infinite canvas collaboration",
     "beacons_label": "⚡ Miro — Infinite Visual Whiteboard",
-    "views": 88,
+    "views": 99,
     "likes": 1
   },
   {
@@ -130,7 +130,7 @@
     "tool_url": "https://lucidchart.com",
     "topic_angle": "Professional flowchart diagrams",
     "beacons_label": "⚡ Lucidchart — Instant Flowchart Builder",
-    "views": 88,
+    "views": 99,
     "likes": 1
   },
   {
@@ -145,36 +145,21 @@
     "tool_url": "https://xmind.app",
     "topic_angle": "Fast mind map maker",
     "beacons_label": "⚡ XMind — Quick Mind Mapping",
-    "views": 88,
+    "views": 99,
     "likes": 1
   },
   {
     "date": "2026-12-15",
-    "video_id": "jzoXAiyiQLQ",
-    "format_type": "top3",
-    "hook_angle_id": "before_after",
-    "hook_line": "Watch what happens to this file in three seconds on this free website!",
-    "title": "2 Secret Free Websites You Need Right Now!",
-    "tool_name": "Detailed SEO",
-    "tool_domain": "detailed.com",
-    "tool_url": "https://detailed.com",
-    "topic_angle": "Quick SEO meta checker",
-    "beacons_label": "⚡ Detailed SEO — Check meta tags fast",
-    "views": 0,
-    "likes": 0
-  },
-  {
-    "date": "2026-12-15",
-    "video_id": "jzoXAiyiQLQ",
-    "format_type": "top3",
-    "hook_angle_id": "before_after",
-    "hook_line": "Watch what happens to this file in three seconds on this free website!",
-    "title": "2 Secret Free Websites You Need Right Now!",
-    "tool_name": "P이X",
-    "tool_domain": "sketchtoy.com",
-    "tool_url": "https://sketchtoy.com",
-    "topic_angle": "Online screen ruler tool",
-    "beacons_label": "⚡ SketchToy — Draw and measure pixels",
+    "video_id": "Kbokzmb1qrI",
+    "format_type": "single",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Most people still have no idea this free browser tool exists.",
+    "title": "Turn Boring JSON Into Interactive Maps For Free!",
+    "tool_name": "JSON Crack",
+    "tool_domain": "jsoncrack.com",
+    "tool_url": "https://jsoncrack.com/editor",
+    "topic_angle": "visualize complex JSON data structures into interactive mind-map graphs",
+    "beacons_label": "JSON Crack — Turn Raw Data Into Visual Mind Maps",
     "views": 0,
     "likes": 0
   }
