@@ -145,7 +145,7 @@
     "tool_url": "https://cssgradient.io",
     "topic_angle": "design smooth linear and radial gradients and copy ready-to-use CSS",
     "beacons_label": "CSS Gradient — Visual Gradient Background Builder",
-    "views": 0,
+    "views": 2,
     "likes": 0
   },
   {
@@ -160,7 +160,7 @@
     "tool_url": "https://www.photopea.com",
     "topic_angle": "edit PSD, PNG, and RAW photos with layers right inside your browser like Photoshop",
     "beacons_label": "Photopea — Free Browser Photo Editor With Layers",
-    "views": 0,
+    "views": 2,
     "likes": 0
   },
   {
@@ -175,6 +175,21 @@
     "tool_url": "https://neumorphism.io",
     "topic_angle": "generate soft UI shadows and clean CSS code visually with sliders",
     "beacons_label": "Neumorphism.io — Soft UI CSS Shadow Generator",
+    "views": 2,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-15",
+    "video_id": "e7rXCq5xiGE",
+    "format_type": "single",
+    "hook_angle_id": "money_saver",
+    "hook_line": "Stop paying monthly subscriptions when this free website does it right in your browser.",
+    "title": "The Free Browser Tool Nobody Is Talking About!",
+    "tool_name": "Dillinger",
+    "tool_domain": "dillinger.io",
+    "tool_url": "https://dillinger.io",
+    "topic_angle": "write Markdown with live HTML preview and export to PDF or HTML",
+    "beacons_label": "Dillinger — Live Cloud Markdown Editor",
     "views": 0,
     "likes": 0
   }

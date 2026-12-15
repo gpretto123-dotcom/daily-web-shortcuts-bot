@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **Dillinger — Live Cloud Markdown Editor**: https://dillinger.io
 - **Neumorphism.io — Soft UI CSS Shadow Generator**: https://neumorphism.io
 - **Photopea — Free Browser Photo Editor With Layers**: https://www.photopea.com
 - **CSS Gradient — Visual Gradient Background Builder**: https://cssgradient.io
