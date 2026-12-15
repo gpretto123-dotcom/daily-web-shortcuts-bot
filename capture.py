@@ -253,7 +253,7 @@ def is_recording_visually_valid(video_path):
     except Exception:
         return False
 
-  def capture_single_tool_demo(tool, idx=0, quick_mode=False):
+def capture_single_tool_demo(tool, idx=0, quick_mode=False):
     url = tool.get("tool_url", "")
     action_type = tool.get("action_type", "scroll_inspect")
     demo_input = tool.get("demo_input", "Productivity Demo")
