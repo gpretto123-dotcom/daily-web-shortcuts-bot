@@ -30,6 +30,7 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
+          pip install --upgrade pillow selenium edge-tts
 
       - name: Run Shorts Bot
         env:
@@ -46,4 +47,3 @@ jobs:
           git add history.json beacons_links.md index.html 2>/dev/null || true
           git commit -m "Update tools history and live link-in-bio page" || exit 0
           git push
-          
