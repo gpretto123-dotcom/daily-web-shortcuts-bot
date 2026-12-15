@@ -300,7 +300,7 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
 
     selected = random.sample(candidates, min(count_needed, len(candidates)))
     return [dict(t) for t in selected]
-        def call_gemini_json(prompt):
+def call_gemini_json(prompt):
     models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
     last_err = None
     for m in models:
