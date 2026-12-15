@@ -961,7 +961,7 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 pass
 
     return success, raw_recording, before_photo_img
-        def build_video_sequence(captured_items, style, total_duration):
+def build_video_sequence(captured_items, style, total_duration):
     valid_items = [it for it in captured_items if it.get("success") and os.path.exists(it.get("raw_video", ""))]
     if not valid_items:
         raise RuntimeError("Nessuna registrazione reale riuscita: caricamento annullato per evitare video vuoti.")
