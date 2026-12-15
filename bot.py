@@ -2,7 +2,6 @@ import os
 import re
 import html
 import time
-import math
 import random
 import signal
 import datetime
@@ -20,6 +19,7 @@ YT_CLIENT_SECRET = os.getenv("YT_CLIENT_SECRET")
 YT_REFRESH_TOKEN = os.getenv("YT_REFRESH_TOKEN")
 
 client = genai.Client(api_key=GEMINI_KEY)
+TOOLS_FILE = "tools.json"
 HISTORY_FILE = "history.json"
 BEACONS_FILE = "beacons_links.md"
 HTML_PAGE_FILE = "index.html"
@@ -47,79 +47,30 @@ HOOK_ANGLES = [
     }
 ]
 
-# Catalogo di 76 siti reali, gratuiti, senza login obbligatorio e con interazione vera
-VERIFIED_TOOLS = [
-    # --- PHOTO & IMAGE EDITING ---
-    {"tool_name": "Cleanup.pictures", "tool_domain": "cleanup.pictures", "tool_url": "https://cleanup.pictures", "real_use": "erase unwanted objects from any photo using a smart brush", "beacons_label": "Cleanup.pictures — Erase Unwanted Objects From Photos", "action_type": "photo_brush", "demo_input": ""},
-    {"tool_name": "Squoosh", "tool_domain": "squoosh.app", "tool_url": "https://squoosh.app", "real_use": "compress large images up to 80 percent smaller with a live before-and-after slider", "beacons_label": "Squoosh — Compress Photos Without Losing Quality", "action_type": "photo_compress", "demo_input": ""},
-    {"tool_name": "Photopea", "tool_domain": "photopea.com", "tool_url": "https://www.photopea.com", "real_use": "edit PSD, PNG, and RAW photos with layers right inside your browser like Photoshop", "beacons_label": "Photopea — Free Browser Photo Editor With Layers", "action_type": "photopea_canvas", "demo_input": ""},
-    {"tool_name": "iLoveIMG Resize", "tool_domain": "iloveimg.com", "tool_url": "https://www.iloveimg.com/resize-image", "real_use": "batch resize images by exact pixels or percentage in seconds", "beacons_label": "iLoveIMG — Fast Online Image Resizer", "action_type": "photo_upload", "demo_input": ""},
-    {"tool_name": "iLoveIMG Compress", "tool_domain": "iloveimg.com/compress-image", "tool_url": "https://www.iloveimg.com/compress-image", "real_use": "shrink JPG and PNG file sizes online while keeping visual sharpness", "beacons_label": "iLoveIMG Compress — Shrink Image File Sizes Fast", "action_type": "photo_upload", "demo_input": ""},
-    {"tool_name": "iLoveIMG Crop", "tool_domain": "iloveimg.com/crop-image", "tool_url": "https://www.iloveimg.com/crop-image", "real_use": "crop photos to exact aspect ratios right in your browser", "beacons_label": "iLoveIMG Crop — Precision Online Photo Cropper", "action_type": "photo_upload", "demo_input": ""},
-    {"tool_name": "TinyPNG", "tool_domain": "tinypng.com", "tool_url": "https://tinypng.com", "real_use": "smartly compress WebP, PNG, and JPEG images for faster websites", "beacons_label": "TinyPNG — Smart WebP, PNG & JPEG Compressor", "action_type": "photo_upload", "demo_input": ""},
-    {"tool_name": "Compressor.io", "tool_domain": "compressor.io", "tool_url": "https://compressor.io", "real_use": "reduce image weight dramatically with lossy or lossless browser compression", "beacons_label": "Compressor.io — High-Ratio Online Image Optimizer", "action_type": "photo_upload", "demo_input": ""},
-    {"tool_name": "ImageResize.org", "tool_domain": "imageresize.org", "tool_url": "https://imageresize.org", "real_use": "resize, flip, and convert photos online with zero software installs", "beacons_label": "ImageResize.org — Quick Online Photo Resizer", "action_type": "photo_upload", "demo_input": ""},
-    {"tool_name": "SVGOMG", "tool_domain": "jakearchibald.github.io/svgomg", "tool_url": "https://jakearchibald.github.io/svgomg/", "real_use": "clean up and optimize messy SVG vector code visually in real time", "beacons_label": "SVGOMG — Visual SVG Vector Optimizer", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "PatternPad", "tool_domain": "patternpad.com", "tool_url": "https://patternpad.com/editor.html", "real_use": "customize and export seamless geometric SVG patterns for backgrounds and branding", "beacons_label": "PatternPad — Seamless Geometric Pattern Generator", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "Haikei", "tool_domain": "app.haikei.app", "tool_url": "https://app.haikei.app", "real_use": "generate unique SVG waves, blobs, and layered backgrounds in one click", "beacons_label": "Haikei — Custom SVG Wave & Blob Generator", "action_type": "button_demo", "demo_input": ""},
+VOICES = [
+    {"voice": "en-US-AndrewMultilingualNeural", "accent_ass": "&H0000FFFF&", "badge": "yellow"},
+    {"voice": "en-US-BrianMultilingualNeural", "accent_ass": "&H00FFFF00&", "badge": "cyan"},
+    {"voice": "en-US-EmmaMultilingualNeural", "accent_ass": "&H0066FF66&", "badge": "0x66FF66"}
+]
 
-    # --- PDF & DOCUMENT UTILITIES ---
-    {"tool_name": "iLovePDF Merge", "tool_domain": "ilovepdf.com/merge_pdf", "tool_url": "https://www.ilovepdf.com/merge_pdf", "real_use": "combine multiple PDF files into one clean document in seconds", "beacons_label": "iLovePDF Merge — Combine PDF Files Online", "action_type": "pdf_upload", "demo_input": ""},
-    {"tool_name": "iLovePDF Split", "tool_domain": "ilovepdf.com/split_pdf", "tool_url": "https://www.ilovepdf.com/split_pdf", "real_use": "extract specific pages from any PDF document right in your browser", "beacons_label": "iLovePDF Split — Extract Pages From Any PDF", "action_type": "pdf_upload", "demo_input": ""},
-    {"tool_name": "iLovePDF Compress", "tool_domain": "ilovepdf.com/compress_pdf", "tool_url": "https://www.ilovepdf.com/compress_pdf", "real_use": "reduce heavy PDF file sizes so they fit easily inside email attachments", "beacons_label": "iLovePDF Compress — Shrink Heavy PDF Files", "action_type": "pdf_upload", "demo_input": ""},
-    {"tool_name": "iLovePDF to Word", "tool_domain": "ilovepdf.com/pdf_to_word", "tool_url": "https://www.ilovepdf.com/pdf_to_word", "real_use": "convert locked PDF documents into editable Word files quickly", "beacons_label": "iLovePDF to Word — Convert PDFs Into Editable Docs", "action_type": "pdf_upload", "demo_input": ""},
-    {"tool_name": "PDF24 Tools", "tool_domain": "tools.pdf24.org", "tool_url": "https://tools.pdf24.org/en/compress-pdf", "real_use": "compress and optimize PDF documents completely free with zero page limits", "beacons_label": "PDF24 — Free Unlimited PDF Compressor & Toolkit", "action_type": "pdf_upload", "demo_input": ""},
-    {"tool_name": "Smallpdf Compress", "tool_domain": "smallpdf.com", "tool_url": "https://smallpdf.com/compress-pdf", "real_use": "shrink large PDFs online while keeping text crisp and readable", "beacons_label": "Smallpdf — Quick Browser PDF Compressor", "action_type": "pdf_upload", "demo_input": ""},
-    {"tool_name": "Sejda PDF Editor", "tool_domain": "sejda.com", "tool_url": "https://www.sejda.com/pdf-editor", "real_use": "edit text, fill forms, and sign PDF documents directly in your browser", "beacons_label": "Sejda — Edit Text & Fill Forms Inside Any PDF", "action_type": "pdf_upload", "demo_input": ""},
-    {"tool_name": "PDFCandy", "tool_domain": "pdfcandy.com", "tool_url": "https://pdfcandy.com/compress-pdf.html", "real_use": "compress, convert, and rearrange PDF files with a clean drag-and-drop interface", "beacons_label": "PDFCandy — All-in-One Online PDF Toolkit", "action_type": "pdf_upload", "demo_input": ""},
-    {"tool_name": "Dillinger", "tool_domain": "dillinger.io", "tool_url": "https://dillinger.io", "real_use": "write Markdown with live HTML preview and export to PDF or HTML", "beacons_label": "Dillinger — Live Cloud Markdown Editor", "action_type": "text_type", "demo_input": "# Weekly Project Plan\n- Ship automated Shorts workflow\n- Review analytics every Sunday"},
-    {"tool_name": "StackEdit", "tool_domain": "stackedit.io", "tool_url": "https://stackedit.io/app", "real_use": "format technical notes and documentation with real-time Markdown rendering", "beacons_label": "StackEdit — In-Browser Markdown Writing Studio", "action_type": "scroll_inspect", "demo_input": ""},
+ERROR_INDICATORS = [
+    "404", "page not found", "not found", "hit a snag",
+    "access denied", "just a moment", "attention required",
+    "403 forbidden", "502 bad gateway"
+]
 
-    # --- WHITEBOARDS, DIAGRAMS & DRAWING ---
-    {"tool_name": "Excalidraw", "tool_domain": "excalidraw.com", "tool_url": "https://excalidraw.com", "real_use": "sketch clean hand-drawn diagrams and flowcharts on an infinite whiteboard", "beacons_label": "Excalidraw — Instant Whiteboard Diagrams & Flowcharts", "action_type": "canvas_draw", "demo_input": ""},
-    {"tool_name": "Sketchtoy", "tool_domain": "sketchtoy.com", "tool_url": "https://sketchtoy.com", "real_use": "draw animated vibrating sketches online and replay every stroke live", "beacons_label": "Sketchtoy — Draw & Replay Animated Sketches", "action_type": "sketch_replay", "demo_input": ""},
-    {"tool_name": "tldraw", "tool_domain": "tldraw.com", "tool_url": "https://www.tldraw.com", "real_use": "brainstorm on an ultra-fast infinite canvas with zero login required", "beacons_label": "tldraw — Fast Infinite Collaborative Whiteboard", "action_type": "canvas_draw", "demo_input": ""},
-    {"tool_name": "Mermaid Live", "tool_domain": "mermaid.live", "tool_url": "https://mermaid.live", "real_use": "turn simple text lines into clean architecture flowcharts automatically", "beacons_label": "Mermaid Live — Text-to-Flowchart Diagram Generator", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "JSON Crack", "tool_domain": "jsoncrack.com", "tool_url": "https://jsoncrack.com/editor", "real_use": "visualize complex JSON data structures into interactive mind-map graphs", "beacons_label": "JSON Crack — Turn Raw Data Into Visual Mind Maps", "action_type": "graph_explore", "demo_input": ""},
-    {"tool_name": "Diagrams.net", "tool_domain": "app.diagrams.net", "tool_url": "https://app.diagrams.net/?splash=0", "real_use": "build professional flowcharts, UML diagrams, and wireframes free in browser", "beacons_label": "Diagrams.net — Free Flowchart & Diagram Maker", "action_type": "canvas_draw", "demo_input": ""},
-    {"tool_name": "Kleki", "tool_domain": "kleki.com", "tool_url": "https://kleki.com", "real_use": "paint and sketch with pressure-style brushes and layers right in your browser", "beacons_label": "Kleki — Free Browser Digital Painting Studio", "action_type": "canvas_draw", "demo_input": ""},
-    {"tool_name": "AutoDraw", "tool_domain": "autodraw.com", "tool_url": "https://www.autodraw.com", "real_use": "turn rough mouse doodles into clean vector icons using Google AI", "beacons_label": "AutoDraw — Turn Rough Doodles Into Clean Icons", "action_type": "canvas_draw", "demo_input": ""},
-    {"tool_name": "Vectorpea", "tool_domain": "vectorpea.com", "tool_url": "https://www.vectorpea.com", "real_use": "edit SVG, AI, and vector graphics online without Illustrator", "beacons_label": "Vectorpea — Free Browser Vector Graphics Editor", "action_type": "photopea_canvas", "demo_input": ""},
+def load_verified_tools():
+    if not os.path.exists(TOOLS_FILE):
+        raise RuntimeError(f"Missing {TOOLS_FILE} in repository root.")
+    with open(TOOLS_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, list) or not data:
+        raise RuntimeError(f"{TOOLS_FILE} must be a non-empty JSON list.")
+    return data
 
-    # --- CODE, DEVELOPER & DATA TOOLS ---
-    {"tool_name": "Ray.so", "tool_domain": "ray.so", "tool_url": "https://ray.so", "real_use": "turn raw code snippets into clean, customizable images for social posts", "beacons_label": "Ray.so — Turn Code Snippets Into Clean Images", "action_type": "code_card", "demo_input": "const fetchTools = async () => {\n  const res = await fetch('/api/shortcuts');\n  return res.json();\n};"},
-    {"tool_name": "Carbon", "tool_domain": "carbon.now.sh", "tool_url": "https://carbon.now.sh", "real_use": "style source code with custom syntax themes and macOS window frames", "beacons_label": "Carbon — Create Syntax-Highlighted Code Graphics", "action_type": "code_card", "demo_input": "def automate_daily(tasks):\n    return [t for t in tasks if t.ready]"},
-    {"tool_name": "Regex101", "tool_domain": "regex101.com", "tool_url": "https://regex101.com", "real_use": "test and debug regular expressions with live match highlighting and explanations", "beacons_label": "Regex101 — Live Regular Expression Tester", "action_type": "text_type", "demo_input": "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"},
-    {"tool_name": "RegExr", "tool_domain": "regexr.com", "tool_url": "https://regexr.com", "real_use": "build and validate regex patterns visually with instant reference tooltips", "beacons_label": "RegExr — Visual Regex Pattern Builder", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "JSON Formatter", "tool_domain": "jsonformatter.curiousconcept.com", "tool_url": "https://jsonformatter.curiousconcept.com", "real_use": "validate, prettify, and fix broken JSON payloads in one click", "beacons_label": "JSON Formatter — Instant JSON Validator & Beautifier", "action_type": "text_type", "demo_input": "{\"channel\":\"DailyWebShortcuts\",\"tools\":76,\"active\":true}"},
-    {"tool_name": "JSONLint", "tool_domain": "jsonlint.com", "tool_url": "https://jsonlint.com", "real_use": "spot exact syntax errors and line numbers inside messy JSON files", "beacons_label": "JSONLint — Fast JSON Syntax Validator", "action_type": "text_type", "demo_input": "{\"status\":\"ok\",\"daily_uploads\":2,\"verified\":true}"},
-    {"tool_name": "Crontab Guru", "tool_domain": "crontab.guru", "tool_url": "https://crontab.guru", "real_use": "translate confusing cron schedule expressions into plain readable English", "beacons_label": "Crontab Guru — Instant Cron Schedule Translator", "action_type": "text_type", "demo_input": "0 13,21 * * *"},
-    {"tool_name": "JWT.io", "tool_domain": "jwt.io", "tool_url": "https://jwt.io", "real_use": "decode and inspect JSON Web Token headers and payloads safely in browser", "beacons_label": "JWT.io — Decode & Inspect JSON Web Tokens", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "CyberChef", "tool_domain": "gchq.github.io/CyberChef", "tool_url": "https://gchq.github.io/CyberChef/", "real_use": "encode, decode, hash, and transform data formats with a cyber swiss-army knife", "beacons_label": "CyberChef — Data Encoding & Decoding Swiss Army Knife", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "Transform.tools", "tool_domain": "transform.tools", "tool_url": "https://transform.tools/json-to-typescript", "real_use": "convert JSON objects into clean TypeScript interfaces automatically", "beacons_label": "Transform.tools — Convert JSON to TypeScript & More", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "Hoppscotch", "tool_domain": "hoppscotch.io", "tool_url": "https://hoppscotch.io", "real_use": "test REST and GraphQL APIs directly in your browser without desktop bloat", "beacons_label": "Hoppscotch — Lightweight Browser API Tester", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "PlayCode", "tool_domain": "playcode.io", "tool_url": "https://playcode.io/new", "real_use": "run JavaScript and TypeScript experiments with instant live console output", "beacons_label": "PlayCode — Instant Browser JavaScript Sandbox", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "CodePen", "tool_domain": "codepen.io", "tool_url": "https://codepen.io/pen/", "real_use": "prototype HTML, CSS, and JavaScript components with live side-by-side preview", "beacons_label": "CodePen — Live HTML, CSS & JS Playground", "action_type": "scroll_inspect", "demo_input": ""},
+VERIFIED_TOOLS = load_verified_tools()
 
-    # --- DESIGN, COLORS, CSS & UI ---
-    {"tool_name": "Coolors", "tool_domain": "coolors.co", "tool_url": "https://coolors.co/generate", "real_use": "generate matching designer color palettes instantly by pressing the spacebar", "beacons_label": "Coolors — Instant Color Palette Generator", "action_type": "spacebar_palette", "demo_input": ""},
-    {"tool_name": "Color Hunt", "tool_domain": "colorhunt.co", "tool_url": "https://colorhunt.co", "real_use": "browse thousands of curated four-color palettes for websites and branding", "beacons_label": "Color Hunt — Curated Color Palettes for Designers", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "Adobe Color", "tool_domain": "color.adobe.com", "tool_url": "https://color.adobe.com/create/color-wheel", "real_use": "build harmonious color schemes using interactive color wheel rules", "beacons_label": "Adobe Color — Interactive Color Wheel & Harmonies", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "CSS Gradient", "tool_domain": "cssgradient.io", "tool_url": "https://cssgradient.io", "real_use": "design smooth linear and radial gradients and copy ready-to-use CSS", "beacons_label": "CSS Gradient — Visual Gradient Background Builder", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "Neumorphism.io", "tool_domain": "neumorphism.io", "tool_url": "https://neumorphism.io", "real_use": "generate soft UI shadows and clean CSS code visually with sliders", "beacons_label": "Neumorphism.io — Soft UI CSS Shadow Generator", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "Glassmorphism", "tool_domain": "hype4.academy", "tool_url": "https://hype4.academy/tools/glassmorphism-generator", "real_use": "create frosted-glass UI blur effects and copy clean CSS in seconds", "beacons_label": "Glassmorphism — Frosted Glass CSS Effect Generator", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "Fancy Border Radius", "tool_domain": "9elements.github.io/fancy-border-radius", "tool_url": "https://9elements.github.io/fancy-border-radius/", "real_use": "sculpt organic blob shapes with 8-point CSS border-radius handles", "beacons_label": "Fancy Border Radius — Organic CSS Shape Builder", "action_type": "scroll_inspect", "demo_input": ""},
-    {"tool_name": "Animista", "tool_domain": "animista.net", "tool_url": "https://animista.net/play/basic", "real_use": "preview smooth CSS keyframe animations live and export only the code you need", "beacons_label": "Animista — On-Demand CSS Animation Playground", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "Fontjoy", "tool_domain": "fontjoy.com", "tool_url": "https://fontjoy.com", "real_use": "pair complementary heading and body fonts automatically with deep learning", "beacons_label": "Fontjoy — Smart Font Pairing Generator", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "Realtime Colors", "tool_domain": "realtimecolors.com", "tool_url": "https://www.realtimecolors.com", "real_use": "test your color palette and fonts directly on a real landing page layout", "beacons_label": "Realtime Colors — Preview Colors & Fonts on a Live Site", "action_type": "button_demo", "demo_input": ""},
-    {"tool_name": "Shots.so", "tool_domain": "shots.so", "tool_url": "https://shots.so", "real_use": "wrap plain screenshots inside sleek device frames and studio backgrounds", "beacons_label": "Shots.so — Turn Screenshots Into Studio Mockups", "action_type": "photo_upload", "demo_input": ""},
-    {"tool_name": "Screely", "tool_domain": "screely.com", "tool_url": "https://www.screely.com", "real_use": "instantly turn raw browser screenshots into clean minimalist mockups", "beacons_label": "Screely — Instant Browser Window Screenshot Mockups", "action_type": "photo_upload", "demo_input": ""},
-
-    # --- TEXT, WRITING & COMPARISON ---
-    {"tool_name": "Diffchecker", "tool_domain": "diffchecker.com", "tool_url": "https://www.diffchecker.com", "real_use": "compare two versions of a text or contract and highlight every single change", "beacons_label": "Diffchecker — Spot Differences Between Two Texts", "action_type": "diff_compare", "demo_input": ""},
-    
-
-     def get_youtube_service():
+def get_youtube_service():
     creds = Credentials(
         token=None,
         refresh_token=YT_REFRESH_TOKEN,
@@ -169,7 +120,8 @@ def update_public_pages(history_list):
         safe_domain = html.escape(domain or url.replace("https://", ""))
         safe_date = html.escape(date_str)
         short_btn = (
-            f'<a class="short-link" href="{html.escape(yt_link, quote=True)}" target="_blank" rel="noopener">Watch Short</a>'
+            f'<a class="short-link" href="{html.escape(yt_link, quote=True)}" '
+            f'target="_blank" rel="noopener">Watch Short</a>'
             if yt_link else ""
         )
 
@@ -348,8 +300,7 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
 
     selected = random.sample(candidates, min(count_needed, len(candidates)))
     return [dict(t) for t in selected]
-
-def call_gemini_json(prompt):
+        def call_gemini_json(prompt):
     models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
     last_err = None
     for m in models:
@@ -377,13 +328,23 @@ def generate_content_plan(format_type, angle, winning_hooks, history, extra_bann
     win_hint = f"Top performing hooks on our channel:\n{chr(10).join(winning_hooks)}" if winning_hooks else ""
 
     tools_brief = json.dumps([
-        {"tool_name": t["tool_name"], "tool_domain": t["tool_domain"], "what_it_actually_does": t["real_use"]}
+        {
+            "tool_name": t["tool_name"],
+            "tool_domain": t["tool_domain"],
+            "what_it_actually_does": t["real_use"]
+        }
         for t in chosen_tools
     ])
 
+    mode_desc = (
+        "TOP 3 USEFUL WEBSITES (cover all 3 tools rapidly in exact order)"
+        if len(chosen_tools) > 1
+        else "SINGLE LIVE SCREEN DEMO (1 website shown in action)"
+    )
+
     prompt = f"""
-    You are a sharp, authentic tech creator making a YouTube Short showing real screen recordings of free websites.
-    Format: {"TOP 3 USEFUL WEBSITES (cover all 3 tools rapidly in exact order)" if len(chosen_tools) > 1 else "SINGLE LIVE SCREEN DEMO (1 website shown in action)"}.
+    You are a sharp, authentic tech creator making a YouTube Short showing real screen demos of free websites.
+    Format: {mode_desc}.
     Selected verified website(s):
     {tools_brief}
 
@@ -392,9 +353,9 @@ def generate_content_plan(format_type, angle, winning_hooks, history, extra_bann
     FORBIDDEN OPENING HOOKS: {json.dumps(past_hooks)}
 
     STRICT RULES:
-    1. Cover ONLY the {len(chosen_tools)} website(s) listed above, in exact order, describing ONLY their true function ("what_it_actually_does"). Never invent features.
+    1. Cover ONLY the {len(chosen_tools)} website(s) listed above, in exact order, describing ONLY their true function.
     2. Match singular vs plural strictly (if 3 tools, never say "this file" or "this website" as if there is only one).
-    3. Write natural, conversational spoken English (72-86 words) with crisp sentences (6-10 words each) so it sounds like a real human creator, NOT a robotic ad.
+    3. Write natural spoken English (72-86 words) with crisp sentences (6-10 words each) like a real creator.
     4. Use standard English ASCII letters and numbers only.
     5. End with: "Save this before you lose it, and grab all links in my bio!"
 
@@ -404,7 +365,7 @@ def generate_content_plan(format_type, angle, winning_hooks, history, extra_bann
       "script_text": "Full spoken script (clean plain text, no emojis, no asterisks)",
       "tags": ["ai tools", "useful websites", "productivity", "tech tips"],
       "title": "Curiosity-driven YouTube Shorts title under 70 characters",
-      "description": "2-sentence accurate description of the featured tool(s) #shorts #aitools #websites #productivity"
+      "description": "2-sentence accurate description of the tool(s) #shorts #aitools #websites #productivity"
     }}
     """
 
@@ -418,7 +379,11 @@ def generate_verified_script(active_tools, angle, winning_hooks, history):
     past_hooks = [item.get("hook_line", "") for item in history[-25:] if item.get("hook_line")]
     win_hint = f"Top performing hooks on our channel:\n{chr(10).join(winning_hooks)}" if winning_hooks else ""
     tools_brief = json.dumps([
-        {"tool_name": t["tool_name"], "tool_domain": t["tool_domain"], "what_it_actually_does": t.get("real_use", "")}
+        {
+            "tool_name": t["tool_name"],
+            "tool_domain": t["tool_domain"],
+            "what_it_actually_does": t.get("real_use", "")
+        }
         for t in active_tools
     ])
     n = len(active_tools)
@@ -444,7 +409,7 @@ def generate_verified_script(active_tools, angle, winning_hooks, history):
       "script_text": "Full spoken script (clean plain text, no emojis, no asterisks)",
       "tags": ["ai tools", "useful websites", "productivity", "tech tips"],
       "title": "Curiosity-driven YouTube Shorts title under 70 characters",
-      "description": "2-sentence description of the featured tool(s) #shorts #aitools #websites #productivity"
+      "description": "2-sentence description of the tool(s) #shorts #aitools #websites #productivity"
     }}
     """
     try:
@@ -554,7 +519,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                             for j, w in enumerate(ch)
                         ]
                         events.append(
-                            f"Dialogue: 0,{seconds_to_ass_time(word_t)},{seconds_to_ass_time(w_end)},Default,,0,0,0,,{' '.join(styled_words)}"
+                            f"Dialogue: 0,{seconds_to_ass_time(word_t)},{seconds_to_ass_time(w_end)},"
+                            f"Default,,0,0,0,,{' '.join(styled_words)}"
                         )
                         word_t = w_end
 
@@ -564,8 +530,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write(header + "\n".join(events) + "\n")
     return ass_path
-
-def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=True):
+    def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=True):
     try:
         req = urllib.request.Request(
             "https://picsum.photos/id/1015/960/960.jpg",
@@ -578,31 +543,23 @@ def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=True):
             img = Image.open("base_photo.jpg").convert("RGB")
             if with_marker:
                 draw = ImageDraw.Draw(img)
-                draw.rounded_rectangle([395, 395, 565, 565], radius=24, fill=(239, 68, 68), outline=(255, 255, 255), width=5)
+                draw.rounded_rectangle(
+                    [395, 395, 565, 565], radius=24,
+                    fill=(239, 68, 68), outline=(255, 255, 255), width=5
+                )
                 draw.text((432, 472), "REMOVE", fill=(255, 255, 255))
             img.save(out_path, "JPEG", quality=94)
             return os.path.abspath(out_path)
         except Exception:
-            if with_marker:
-                subprocess.run(
-                    [
-                        "ffmpeg", "-y", "-i", "base_photo.jpg",
-                        "-vf",
-                        "drawbox=x=400:y=400:w=160:h=160:color=0xef4444@0.95:t=fill,"
-                        "drawtext=text='REMOVE':fontcolor=white:fontsize=28:x=422:y=466",
-                        "-q:v", "2", out_path
-                    ],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    check=True
-                )
-            else:
-                subprocess.run(
-                    ["ffmpeg", "-y", "-i", "base_photo.jpg", "-q:v", "2", out_path],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    check=True
-                )
+            vf = (
+                "drawbox=x=400:y=400:w=160:h=160:color=0xef4444@0.95:t=fill,"
+                "drawtext=text='REMOVE':fontcolor=white:fontsize=28:x=422:y=466"
+                if with_marker else "null"
+            )
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", "base_photo.jpg", "-vf", vf, "-q:v", "2", out_path],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
+            )
             return os.path.abspath(out_path)
     except Exception:
         subprocess.run(
@@ -611,9 +568,7 @@ def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=True):
                 "-vf", "drawbox=x=400:y=400:w=160:h=160:color=0xef4444:t=fill",
                 "-vframes", "1", out_path
             ],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=True
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
         )
         return os.path.abspath(out_path)
 
@@ -621,9 +576,11 @@ def prepare_real_demo_pdf(out_path="sample_report_2026.pdf"):
     pdf_bytes = (
         b"%PDF-1.4\n1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n"
         b"2 0 obj<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>endobj\n"
-        b"3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 7 0 R >> >> >>endobj\n"
+        b"3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+        b"/Resources << /Font << /F1 7 0 R >> >> >>endobj\n"
         b"4 0 obj<< /Length 74 >>stream\nBT /F1 22 Tf 72 700 Td (QUARTERLY REPORT 2026 - PAGE 1 SUMMARY) Tj ET\nendstream\nendobj\n"
-        b"5 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << /Font << /F1 7 0 R >> >> >>endobj\n"
+        b"5 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R "
+        b"/Resources << /Font << /F1 7 0 R >> >> >>endobj\n"
         b"6 0 obj<< /Length 74 >>stream\nBT /F1 22 Tf 72 700 Td (QUARTERLY REPORT 2026 - PAGE 2 DETAILS) Tj ET\nendstream\nendobj\n"
         b"7 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\n"
         b"xref\n0 8\n"
@@ -666,7 +623,7 @@ def inject_clean_enlarged_arrow_cursor(driver):
         };
     """)
 
-    def move_and_click_element(driver, el, pause_after=1.5):
+def move_and_click_element(driver, el, pause_after=1.5):
     try:
         loc = el.location
         size = el.size
@@ -684,12 +641,16 @@ def inject_clean_enlarged_arrow_cursor(driver):
 def click_matching_buttons(driver, keywords, max_clicks=2, pause_after=1.6):
     from selenium.webdriver.common.by import By
     clicks = 0
-    buttons = driver.find_elements(By.CSS_SELECTOR, "button, a[role='button'], input[type='submit'], [role='menuitem']")
+    buttons = driver.find_elements(
+        By.CSS_SELECTOR, "button, a[role='button'], input[type='submit'], [role='menuitem']"
+    )
     for btn in buttons:
         if clicks >= max_clicks:
             break
         try:
-            txt = (btn.text or btn.get_attribute("value") or btn.get_attribute("aria-label") or "").strip().lower()
+            txt = (
+                btn.text or btn.get_attribute("value") or btn.get_attribute("aria-label") or ""
+            ).strip().lower()
             if btn.is_displayed() and txt and any(k in txt for k in keywords):
                 if move_and_click_element(driver, btn, pause_after=pause_after):
                     clicks += 1
@@ -743,7 +704,8 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
         opts.add_argument("--disable-infobars")
         opts.add_experimental_option("excludeSwitches", ["enable-automation"])
         opts.add_argument(
-            "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+            "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
         )
 
         driver = webdriver.Chrome(options=opts)
@@ -755,7 +717,9 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
         page_title = (driver.title or "").lower()
         body_text = driver.execute_script("return (document.body.innerText || '').slice(0, 800);").lower()
         has_password = driver.execute_script("return document.querySelectorAll('input[type=\"password\"]').length > 0;")
-        has_elements = driver.execute_script("return document.querySelectorAll('canvas, input, textarea, button, a').length;")
+        has_elements = driver.execute_script(
+            "return document.querySelectorAll('canvas, input, textarea, button, a').length;"
+        )
 
         is_blocked = (
             any(k in current_url for k in ["/login", "/signin", "/auth", "accounts."])
@@ -772,7 +736,9 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
         time.sleep(0.4)
 
         if action_type in ("photo_brush", "photo_compress", "photo_upload"):
-            before_photo_img = prepare_real_demo_photo(f"demo_before_{idx}.jpg", with_marker=(action_type == "photo_brush"))
+            before_photo_img = prepare_real_demo_photo(
+                f"demo_before_{idx}.jpg", with_marker=(action_type == "photo_brush")
+            )
 
         rec_proc = subprocess.Popen(
             [
@@ -796,10 +762,18 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 driver.execute_script("if(window.clickBotCursor) window.clickBotCursor();")
                 file_inputs[0].send_keys(before_photo_img)
                 time.sleep(2.4 * wait_scale)
-                click_matching_buttons(driver, ["continue with sd", "continue", "skip", "accept", "resize", "compress", "crop", "got it"], max_clicks=2, pause_after=1.4)
+                click_matching_buttons(
+                    driver,
+                    ["continue with sd", "continue", "skip", "accept", "resize", "compress", "crop", "got it"],
+                    max_clicks=2,
+                    pause_after=1.4
+                )
 
                 if action_type == "photo_brush":
-                    canvases = [c for c in driver.find_elements(By.TAG_NAME, "canvas") if c.is_displayed() and c.size.get("width", 0) > 180]
+                    canvases = [
+                        c for c in driver.find_elements(By.TAG_NAME, "canvas")
+                        if c.is_displayed() and c.size.get("width", 0) > 180
+                    ]
                     if canvases:
                         cv = canvases[0]
                         loc = cv.location
@@ -811,14 +785,17 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                         actions.move_to_element_with_offset(cv, 0, 0).click_and_hold()
                         for dx, dy in [(45, 0), (-90, 22), (90, 22), (-90, -44), (55, 0)]:
                             actions.move_by_offset(dx, dy)
-                            driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({cx + dx}, {cy + dy});")
+                            driver.execute_script(
+                                f"if(window.moveBotCursor) window.moveBotCursor({cx + dx}, {cy + dy});"
+                            )
                         actions.release().perform()
                         time.sleep(5.0 * wait_scale)
                 elif action_type == "photo_compress":
                     time.sleep(2.2 * wait_scale)
                     actions = ActionChains(driver)
                     driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(340, 880);")
-                    actions.move_by_offset(540, 880).click_and_hold().move_by_offset(-200, 0).move_by_offset(380, 0).move_by_offset(-180, 0).release().perform()
+                    actions.move_by_offset(540, 880).click_and_hold().move_by_offset(-200, 0)
+                    actions.move_by_offset(380, 0).move_by_offset(-180, 0).release().perform()
                     driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(680, 880);")
                     time.sleep(3.5 * wait_scale)
                 else:
@@ -833,7 +810,10 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 driver.execute_script("if(window.clickBotCursor) window.clickBotCursor();")
                 file_inputs[0].send_keys(sample_pdf)
                 time.sleep(2.6 * wait_scale)
-                click_matching_buttons(driver, ["merge", "split", "compress", "convert", "process", "continue"], max_clicks=1, pause_after=3.5 * wait_scale)
+                click_matching_buttons(
+                    driver, ["merge", "split", "compress", "convert", "process", "continue"],
+                    max_clicks=1, pause_after=3.5 * wait_scale
+                )
 
         elif action_type == "canvas_draw":
             canvases = [c for c in driver.find_elements(By.TAG_NAME, "canvas") if c.is_displayed()]
@@ -842,7 +822,8 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(420, 640);")
                 time.sleep(0.4)
                 actions = ActionChains(driver)
-                actions.move_to_element_with_offset(cv, -130, -90).click_and_hold().move_by_offset(260, 0).move_by_offset(0, 160).move_by_offset(-260, 0).move_by_offset(0, -160).release().perform()
+                actions.move_to_element_with_offset(cv, -130, -90).click_and_hold().move_by_offset(260, 0)
+                actions.move_by_offset(0, 160).move_by_offset(-260, 0).move_by_offset(0, -160).release().perform()
                 driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(660, 800);")
                 time.sleep(0.8)
                 actions.move_to_element_with_offset(cv, 0, 80).click_and_hold().move_by_offset(0, 150).release().perform()
@@ -855,7 +836,8 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 cv = canvases[0]
                 driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(440, 620);")
                 actions = ActionChains(driver)
-                actions.move_to_element_with_offset(cv, -110, 40).click_and_hold().move_by_offset(110, -140).move_by_offset(110, 140).move_by_offset(-220, 0).release().perform()
+                actions.move_to_element_with_offset(cv, -110, 40).click_and_hold().move_by_offset(110, -140)
+                actions.move_by_offset(110, 140).move_by_offset(-220, 0).release().perform()
                 driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(640, 740);")
                 time.sleep(0.8)
                 click_matching_buttons(driver, ["play", "replay"], max_clicks=1, pause_after=3.5 * wait_scale)
@@ -874,10 +856,18 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 textareas[0].send_keys("Delivery within 30 business days.\nStandard warranty: 12 months.\nFee: $49/month.")
                 move_and_click_element(driver, textareas[1], pause_after=0.3)
                 textareas[1].send_keys("Delivery within 5 business days.\nExtended warranty: 24 months.\nFee: $0/month.")
-                click_matching_buttons(driver, ["find difference", "compare", "diff"], max_clicks=1, pause_after=3.5 * wait_scale)
+                click_matching_buttons(
+                    driver, ["find difference", "compare", "diff"], max_clicks=1, pause_after=3.5 * wait_scale
+                )
 
         elif action_type in ("code_card", "math_plot", "qr_generate", "text_type"):
-            inputs = [el for el in driver.find_elements(By.CSS_SELECTOR, "textarea, input[type='text'], input[type='url'], input:not([type]), [contenteditable='true']") if el.is_displayed() and el.size.get("width", 0) > 80]
+            inputs = [
+                el for el in driver.find_elements(
+                    By.CSS_SELECTOR,
+                    "textarea, input[type='text'], input[type='url'], input:not([type]), [contenteditable='true']"
+                )
+                if el.is_displayed() and el.size.get("width", 0) > 80
+            ]
             if inputs:
                 target = inputs[0]
                 move_and_click_element(driver, target, pause_after=0.3)
@@ -889,11 +879,18 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 target.send_keys(Keys.RETURN)
                 time.sleep(0.9)
                 if action_type == "code_card":
-                    click_matching_buttons(driver, ["dark", "theme", "background", "padding"], max_clicks=1, pause_after=2.5 * wait_scale)
+                    click_matching_buttons(
+                        driver, ["dark", "theme", "background", "padding"], max_clicks=1, pause_after=2.5 * wait_scale
+                    )
                 elif action_type == "qr_generate":
-                    click_matching_buttons(driver, ["create", "generate", "qr"], max_clicks=1, pause_after=2.5 * wait_scale)
+                    click_matching_buttons(
+                        driver, ["create", "generate", "qr"], max_clicks=1, pause_after=2.5 * wait_scale
+                    )
                 elif action_type == "text_type":
-                    click_matching_buttons(driver, ["format", "validate", "check", "title case", "process", "solve"], max_clicks=1, pause_after=2.5 * wait_scale)
+                    click_matching_buttons(
+                        driver, ["format", "validate", "check", "title case", "process", "solve"],
+                        max_clicks=1, pause_after=2.5 * wait_scale
+                    )
                 else:
                     time.sleep(3.5 * wait_scale)
 
@@ -901,29 +898,38 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
             driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(540, 760);")
             time.sleep(1.1)
             actions = ActionChains(driver)
-            actions.move_by_offset(540, 760).click_and_hold().move_by_offset(-140, -90).move_by_offset(240, 120).release().perform()
+            actions.move_by_offset(540, 760).click_and_hold().move_by_offset(-140, -90)
+            actions.move_by_offset(240, 120).release().perform()
             driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(640, 820);")
             time.sleep(3.2 * wait_scale)
 
         elif action_type == "photopea_canvas":
-            click_matching_buttons(driver, ["start using photopea", "start using vectorpea", "new project", "create"], max_clicks=2, pause_after=1.4)
+            click_matching_buttons(
+                driver, ["start using photopea", "start using vectorpea", "new project", "create"],
+                max_clicks=2, pause_after=1.4
+            )
             canvases = [c for c in driver.find_elements(By.TAG_NAME, "canvas") if c.is_displayed()]
             if canvases:
                 actions = ActionChains(driver)
-                actions.move_to_element_with_offset(canvases[0], 0, 0).click_and_hold().move_by_offset(140, 60).move_by_offset(-90, 110).release().perform()
+                actions.move_to_element_with_offset(canvases[0], 0, 0).click_and_hold()
+                actions.move_by_offset(140, 60).move_by_offset(-90, 110).release().perform()
             time.sleep(3.0 * wait_scale)
 
         elif action_type == "button_demo":
-            clicked = click_matching_buttons(driver, ["generate", "random", "try", "preview", "start", "demo", "create", "play"], max_clicks=2, pause_after=1.8 * wait_scale)
+            clicked = click_matching_buttons(
+                driver, ["generate", "random", "try", "preview", "start", "demo", "create", "play"],
+                max_clicks=2, pause_after=1.8 * wait_scale
+            )
             if not clicked:
                 driver.execute_script("window.scrollBy({top: 320, behavior: 'smooth'});")
                 driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(520, 760);")
                 time.sleep(3.0 * wait_scale)
-
         else:
             for step in range(3):
                 driver.execute_script("window.scrollBy({top: 260, behavior: 'smooth'});")
-                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({360 + step * 110}, {620 + step * 80});")
+                driver.execute_script(
+                    f"if(window.moveBotCursor) window.moveBotCursor({360 + step * 110}, {620 + step * 80});"
+                )
                 time.sleep(1.4 * wait_scale)
 
         time.sleep(1.1)
@@ -955,8 +961,7 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 pass
 
     return success, raw_recording, before_photo_img
-
-def build_video_sequence(captured_items, style, total_duration):
+        def build_video_sequence(captured_items, style, total_duration):
     valid_items = [it for it in captured_items if it.get("success") and os.path.exists(it.get("raw_video", ""))]
     if not valid_items:
         raise RuntimeError("Nessuna registrazione reale riuscita: caricamento annullato per evitare video vuoti.")
@@ -975,7 +980,8 @@ def build_video_sequence(captured_items, style, total_duration):
                 "[0:v]scale=1080:1920,boxblur=16:2,eq=brightness=-0.30[bg];"
                 "[0:v]scale=900:900[fg];"
                 "[bg][fg]overlay=(W-w)/2:530,"
-                "drawtext=text='BEFORE':fontcolor=white:fontsize=46:box=1:boxcolor=0xef4444@0.92:boxborderw=14:x=(w-text_w)/2:y=430,"
+                "drawtext=text='BEFORE':fontcolor=white:fontsize=46:box=1:boxcolor=0xef4444@0.92:"
+                "boxborderw=14:x=(w-text_w)/2:y=430,"
                 "format=yuv420p[v]",
                 "-map", "[v]", "-t", "2.0", "-r", "30", "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
                 "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", before_clip
@@ -998,7 +1004,11 @@ def build_video_sequence(captured_items, style, total_duration):
         t_dom = tool.get("tool_domain", "").strip().split("/")[0]
         norm_name = re.sub(r"[^a-z0-9]", "", t_name.lower())
         norm_dom = re.sub(r"[^a-z0-9]", "", t_dom.split(".")[0].lower())
-        raw_label = f"{prefix}{t_dom}" if (not t_name or norm_name == norm_dom or norm_dom in norm_name) else f"{prefix}{t_name} - {t_dom}"
+        raw_label = (
+            f"{prefix}{t_dom}"
+            if (not t_name or norm_name == norm_dom or norm_dom in norm_name)
+            else f"{prefix}{t_name} - {t_dom}"
+        )
         label_txt = clean_ffmpeg_text(raw_label, 32)
 
         cmd_r = [
@@ -1015,7 +1025,8 @@ def build_video_sequence(captured_items, style, total_duration):
                 "ffmpeg", "-y", "-ss", str(trim_start), "-i", raw_vid,
                 "-vf",
                 f"setpts={pts}*PTS,crop=1080:1880:0:40,scale=1080:1920:flags=lanczos,"
-                f"drawtext=text='{label_txt}':fontcolor={badge_bg}:fontsize=34:box=1:boxcolor=black@0.88:boxborderw=14:x=(w-text_w)/2:y=115,"
+                f"drawtext=text='{label_txt}':fontcolor={badge_bg}:fontsize=34:box=1:boxcolor=black@0.88:"
+                f"boxborderw=14:x=(w-text_w)/2:y=115,"
                 f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.85:fontsize=26:x=(w-text_w)/2:y=192,"
                 f"fps=30,setsar=1,format=yuv420p",
                 "-t", str(seg_dur), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "17",
@@ -1027,7 +1038,7 @@ def build_video_sequence(captured_items, style, total_duration):
 
     return clips
 
-    def render_final_video(audio_file, ass_file, clip_files, duration, output_file="final_short.mp4"):
+def render_final_video(audio_file, ass_file, clip_files, duration, output_file="final_short.mp4"):
     with open("inputs.txt", "w") as f:
         for c in clip_files:
             f.write(f"file '{c}'\n")
@@ -1052,7 +1063,8 @@ def build_video_sequence(captured_items, style, total_duration):
             "-i", "inputs.txt", "-i", audio_file,
             "-filter_complex", filter_complex,
             "-map", "[v]", "-map", "[a]", "-t", str(duration),
-            "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", output_file
+            "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "192k", output_file
         ],
         check=True
     )
@@ -1094,7 +1106,10 @@ def upload_to_youtube(video_path, metadata, tools_list):
     body = {
         "snippet": {
             "title": f"{metadata['title'][:88]} #shorts",
-            "description": f"{metadata['description']}\n\nFeatured:\n{tools_desc}\nAll links in bio.\n#aitools #websites #shortcuts #productivity",
+            "description": (
+                f"{metadata['description']}\n\nFeatured:\n{tools_desc}\n"
+                f"All links in bio.\n#aitools #websites #shortcuts #productivity"
+            ),
             "categoryId": "28",
             "tags": metadata.get("tags", []) + ["shorts", "ai tools", "useful websites", "productivity"]
         },
@@ -1110,7 +1125,7 @@ def upload_to_youtube(video_path, metadata, tools_list):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v11.0 (76 Verified Interactive Tools + Crisp Arrow Pointer + 21-Day Rotation)...")
+    print("Starting video creation v11.1 (76 Verified Tools + Crisp Arrow Pointer + 21-Day Rotation)...")
     history = load_history()
     chosen_format, chosen_angle, winning_hooks = analyze_performance_and_pick_strategy(history)
     chosen_voice = random.choice(VOICES)
@@ -1153,7 +1168,10 @@ if __name__ == "__main__":
             plan.update(synced_plan)
 
     audio_file, vtt_file = generate_voice_and_subs(plan["script_text"], chosen_voice["voice"])
-    cmd_dur = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", audio_file]
+    cmd_dur = [
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", audio_file
+    ]
     duration = float(subprocess.check_output(cmd_dur).decode().strip())
     ass_file = vtt_to_ass(vtt_file, chosen_voice["accent_ass"])
 
@@ -1182,4 +1200,4 @@ if __name__ == "__main__":
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history[-500:], f, indent=2, ensure_ascii=False)
     update_public_pages(history)
-    print("Workflow v11.0 completed!")
+    print("Workflow v11.1 completed!")
