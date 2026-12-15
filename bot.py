@@ -607,7 +607,7 @@ def upload_to_youtube(video_path, metadata, tools_list):
         print(f"Scheduling exact YouTube publishAt: {publish_at}")
     else:
         status_block = {
-            "privacyStatus": "private",
+            "privacyStatus": "unlisted",
             "selfDeclaredMadeForKids": False
         }
 
