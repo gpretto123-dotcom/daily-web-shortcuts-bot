@@ -414,7 +414,8 @@ def generate_content_plan(format_type, angle, winning_hooks, history, extra_bann
     }}
     """
 
-    models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
+    models = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash"]
+    
     last_err = None
     for m in models:
         for _ in range(2):
