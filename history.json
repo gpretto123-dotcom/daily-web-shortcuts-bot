@@ -100,7 +100,7 @@
     "tool_url": "https://miro.com",
     "topic_angle": "Infinite canvas collaboration",
     "beacons_label": "⚡ Miro — Infinite Visual Whiteboard",
-    "views": 102,
+    "views": 111,
     "likes": 1
   },
   {
@@ -115,7 +115,7 @@
     "tool_url": "https://lucidchart.com",
     "topic_angle": "Professional flowchart diagrams",
     "beacons_label": "⚡ Lucidchart — Instant Flowchart Builder",
-    "views": 102,
+    "views": 111,
     "likes": 1
   },
   {
@@ -130,7 +130,7 @@
     "tool_url": "https://xmind.app",
     "topic_angle": "Fast mind map maker",
     "beacons_label": "⚡ XMind — Quick Mind Mapping",
-    "views": 102,
+    "views": 111,
     "likes": 1
   },
   {
@@ -145,7 +145,7 @@
     "tool_url": "https://cssgradient.io",
     "topic_angle": "design smooth linear and radial gradients and copy ready-to-use CSS",
     "beacons_label": "CSS Gradient — Visual Gradient Background Builder",
-    "views": 24,
+    "views": 31,
     "likes": 1
   },
   {
@@ -160,7 +160,7 @@
     "tool_url": "https://www.photopea.com",
     "topic_angle": "edit PSD, PNG, and RAW photos with layers right inside your browser like Photoshop",
     "beacons_label": "Photopea — Free Browser Photo Editor With Layers",
-    "views": 24,
+    "views": 31,
     "likes": 1
   },
   {
@@ -175,7 +175,7 @@
     "tool_url": "https://neumorphism.io",
     "topic_angle": "generate soft UI shadows and clean CSS code visually with sliders",
     "beacons_label": "Neumorphism.io — Soft UI CSS Shadow Generator",
-    "views": 24,
+    "views": 31,
     "likes": 1
   },
   {
@@ -235,6 +235,21 @@
     "tool_url": "https://colorhunt.co",
     "topic_angle": "browse thousands of curated four-color palettes for websites and branding",
     "beacons_label": "Color Hunt — Curated Color Palettes for Designers",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-15",
+    "video_id": "hFxGiwUPRaw",
+    "format_type": "single",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Struggling with a difficult math problem you just cannot solve?",
+    "title": "Solve Any Hard Math Problem Free Online!",
+    "tool_name": "WolframAlpha",
+    "tool_domain": "wolframalpha.com",
+    "tool_url": "https://www.wolframalpha.com",
+    "topic_angle": "solve complex math, physics, and data questions step by step",
+    "beacons_label": "WolframAlpha — Computational Knowledge & Math Engine",
     "views": 0,
     "likes": 0
   }
