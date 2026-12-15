@@ -46,6 +46,20 @@ HOOK_ANGLES = [
         "prompt": "Open with clear utility: 'If you use a computer every day, this free shortcut will save you serious time.' Keep it punchy and direct."
     }
 ]
+OUTRO_ANGLES = [
+    "End with a quick comment question: 'Which one are you trying first? Drop it in the comments.'",
+    "End with a practical save reminder: 'Hit save so you actually have this next time you need it.'",
+    "End with a casual bio mention: 'All direct links are waiting in my bio if you want to test them.'",
+    "DO NOT add any call-to-action at the end. Stop speaking immediately after the last feature so the video loops fast.",
+    "End with a smooth replay loop: 'And that is honestly why...' so it flows right back into the opening line.",
+    "End with a peer-to-peer share prompt: 'Send this to someone who still wastes hours doing this manually.'",
+    "End with a playful comment trigger: 'Be honest, did you already know this existed or is this brand new?'",
+    "End with a crisp punchline on cost: 'Zero downloads, zero subscriptions, right inside your browser.'",
+    "End with a short follow prompt: 'Follow for a new free browser shortcut every single day.'",
+    "End by repeating the exact website name clearly so viewers can type it straight into their browser.",
+    "End with a direct challenge: 'Try it once on your next project and tell me how much time it saved.'",
+    "End with a clean utility wrap-up: 'Bookmark this one, because you will definitely need it sooner than you think.'"
+]
 
 VOICES = [
     {"voice": "en-US-AndrewMultilingualNeural", "accent_ass": "&H0000FFFF&", "badge": "yellow"},
@@ -357,8 +371,8 @@ def generate_content_plan(format_type, angle, winning_hooks, history, extra_bann
     2. Match singular vs plural strictly (if 3 tools, never say "this file" or "this website" as if there is only one).
     3. Write natural spoken English (72-86 words) with crisp sentences (6-10 words each) like a real creator.
     4. Use standard English ASCII letters and numbers only.
-    5. End with: "Save this before you lose it, and grab all links in my bio!"
-
+    5. Closing style: {random.choice(OUTRO_ANGLES)}
+    
     Return strictly valid JSON:
     {{
       "hook_line": "Exact first sentence of the script",
