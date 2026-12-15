@@ -5,7 +5,7 @@
     "tool_name": "TinyPNG",
     "tool_domain": "tinypng.com",
     "topic_angle": "Smart image compression online",
-    "views": 159,
+    "views": 160,
     "likes": 2
   },
   {
@@ -14,7 +14,7 @@
     "tool_name": "Free OCR",
     "tool_domain": "free-ocr.com",
     "topic_angle": "Extract text from images",
-    "views": 66,
+    "views": 72,
     "likes": 1
   },
   {
@@ -25,7 +25,7 @@
     "tool_url": "https://cleanup.pictures",
     "topic_angle": "Remove objects from photos",
     "beacons_label": "🪄 Cleanup.pictures — Remove Objects From Photos",
-    "views": 56,
+    "views": 65,
     "likes": 0
   },
   {
@@ -40,7 +40,7 @@
     "tool_url": "https://eraser.io",
     "topic_angle": "Diagrams from text prompts",
     "beacons_label": "⚡ Eraser.io — AI Flowchart Diagrams",
-    "views": 156,
+    "views": 163,
     "likes": 2
   },
   {
@@ -55,7 +55,7 @@
     "tool_url": "https://coggle.it",
     "topic_angle": "Collaborative mind map maker",
     "beacons_label": "⚡ Coggle — Mind Mapping Made Simple",
-    "views": 156,
+    "views": 163,
     "likes": 2
   },
   {
@@ -70,7 +70,7 @@
     "tool_url": "https://www.lalal.ai",
     "topic_angle": "Instant AI vocal removal",
     "beacons_label": "⚡ LALAL.AI — Instant AI Vocal Remover",
-    "views": 4,
+    "views": 26,
     "likes": 0
   },
   {
@@ -85,7 +85,7 @@
     "tool_url": "https://carbon.now.sh",
     "topic_angle": "Create code screenshots fast",
     "beacons_label": "⚡ Carbon — Beautiful Code Snippets",
-    "views": 24,
+    "views": 57,
     "likes": 0
   },
   {
@@ -100,7 +100,7 @@
     "tool_url": "https://codekeep.io",
     "topic_angle": "Format snippets for sharing",
     "beacons_label": "⚡ CodeKeep — Snippet Image Maker",
-    "views": 24,
+    "views": 57,
     "likes": 0
   },
   {
@@ -115,8 +115,8 @@
     "tool_url": "https://miro.com",
     "topic_angle": "Infinite canvas collaboration",
     "beacons_label": "⚡ Miro — Infinite Visual Whiteboard",
-    "views": 0,
-    "likes": 0
+    "views": 88,
+    "likes": 1
   },
   {
     "date": "2026-12-14",
@@ -130,8 +130,8 @@
     "tool_url": "https://lucidchart.com",
     "topic_angle": "Professional flowchart diagrams",
     "beacons_label": "⚡ Lucidchart — Instant Flowchart Builder",
-    "views": 0,
-    "likes": 0
+    "views": 88,
+    "likes": 1
   },
   {
     "date": "2026-12-14",
@@ -145,6 +145,36 @@
     "tool_url": "https://xmind.app",
     "topic_angle": "Fast mind map maker",
     "beacons_label": "⚡ XMind — Quick Mind Mapping",
+    "views": 88,
+    "likes": 1
+  },
+  {
+    "date": "2026-12-15",
+    "video_id": "jzoXAiyiQLQ",
+    "format_type": "top3",
+    "hook_angle_id": "before_after",
+    "hook_line": "Watch what happens to this file in three seconds on this free website!",
+    "title": "2 Secret Free Websites You Need Right Now!",
+    "tool_name": "Detailed SEO",
+    "tool_domain": "detailed.com",
+    "tool_url": "https://detailed.com",
+    "topic_angle": "Quick SEO meta checker",
+    "beacons_label": "⚡ Detailed SEO — Check meta tags fast",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-15",
+    "video_id": "jzoXAiyiQLQ",
+    "format_type": "top3",
+    "hook_angle_id": "before_after",
+    "hook_line": "Watch what happens to this file in three seconds on this free website!",
+    "title": "2 Secret Free Websites You Need Right Now!",
+    "tool_name": "P이X",
+    "tool_domain": "sketchtoy.com",
+    "tool_url": "https://sketchtoy.com",
+    "topic_angle": "Online screen ruler tool",
+    "beacons_label": "⚡ SketchToy — Draw and measure pixels",
     "views": 0,
     "likes": 0
   }

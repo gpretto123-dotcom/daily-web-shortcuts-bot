@@ -1,5 +1,7 @@
 # 🔗 DailyWebShortcuts — All Tools
 
+- **⚡ SketchToy — Draw and measure pixels**: https://sketchtoy.com
+- **⚡ Detailed SEO — Check meta tags fast**: https://detailed.com
 - **⚡ XMind — Quick Mind Mapping**: https://xmind.app
 - **⚡ Lucidchart — Instant Flowchart Builder**: https://lucidchart.com
 - **⚡ Miro — Infinite Visual Whiteboard**: https://miro.com
