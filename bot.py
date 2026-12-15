@@ -530,7 +530,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write(header + "\n".join(events) + "\n")
     return ass_path
-    def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=True):
+def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=True):
     try:
         req = urllib.request.Request(
             "https://picsum.photos/id/1015/960/960.jpg",
