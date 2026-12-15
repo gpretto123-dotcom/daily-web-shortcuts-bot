@@ -116,7 +116,8 @@ VERIFIED_TOOLS = [
     {"tool_name": "Screely", "tool_domain": "screely.com", "tool_url": "https://www.screely.com", "real_use": "instantly turn raw browser screenshots into clean minimalist mockups", "beacons_label": "Screely — Instant Browser Window Screenshot Mockups", "action_type": "photo_upload", "demo_input": ""},
 
     # --- TEXT, WRITING & COMPARISON ---
-    {"tool_name": "Diffchecker", "tool_domain": "diffchecker.com", "tool_url": "https://www.diffchecker.com"
+    {"tool_name": "Diffchecker", "tool_domain": "diffchecker.com", "tool_url": "https://www.diffchecker.com", "real_use": "compare two versions of a text or contract and highlight every single change", "beacons_label": "Diffchecker — Spot Differences Between Two Texts", "action_type": "diff_compare", "demo_input": ""},
+    
 
      def get_youtube_service():
     creds = Credentials(
