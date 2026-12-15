@@ -603,6 +603,11 @@ def inject_clean_enlarged_arrow_cursor(driver):
         ];
         selectors.forEach(sel => document.querySelectorAll(sel).forEach(el => el.remove()));
         document.body.style.overflow = 'auto';
+        document.querySelectorAll('button, a').forEach(el => {
+        const t = (el.innerText || '').trim().toLowerCase();
+        if (['continue with json crack', 'got it', 'no thanks', 'dismiss', 'close'].includes(t)) el.click();
+        });
+        
 
         const old = document.getElementById('bot-cursor');
         if (old) old.remove();
