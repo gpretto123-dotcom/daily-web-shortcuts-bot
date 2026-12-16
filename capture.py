@@ -9,7 +9,9 @@ ERROR_INDICATORS = [
     "404", "page not found", "not found", "hit a snag",
     "access denied", "just a moment", "attention required",
     "403 forbidden", "502 bad gateway", "couldn't process your files",
-    "damaged/corrupted file"
+    "damaged/corrupted file", "temporarily offline", "down for maintenance",
+    "under maintenance", "codebase is aging", "service unavailable",
+    "we'll be back soon"
 ]
 
 def clean_ffmpeg_text(text, max_len=30):
@@ -90,7 +92,7 @@ def prepare_real_demo_pdf(out_path="sample_report_2026.pdf"):
 def inject_mobile_cursor_and_clean_ui(driver):
     driver.execute_script("""
         const selectors = [
-            '[id*="cookie" i]', '[class*="cookie" i]',
+            '[id*="cookie" i]', '[class*="cookie" i]', '[class*="cc-window" i]',
             '[id*="consent" i]', '[class*="consent" i]',
             '[id*="gdpr" i]', '[class*="gdpr" i]',
             '[id*="onetrust" i]', '[class*="onetrust" i]',
@@ -103,7 +105,7 @@ def inject_mobile_cursor_and_clean_ui(driver):
         const dismissWords = [
             'continue with sd', 'continue with json crack', 'start using photopea',
             'start using vectorpea', 'got it', 'no thanks', 'dismiss',
-            'close', 'accept all', 'accept', 'skip', 'demo'
+            'close', 'accept all', 'accept', 'i agree', 'agree', 'skip'
         ];
         document.querySelectorAll('button, a, [role="button"]').forEach(el => {
             const t = (el.innerText || el.getAttribute('aria-label') || '').trim().toLowerCase();
@@ -117,13 +119,13 @@ def inject_mobile_cursor_and_clean_ui(driver):
 
         const ptr = document.createElement('div');
         ptr.id = 'bot-cursor';
-        ptr.style.cssText = 'position:fixed;width:24px;height:24px;z-index:2147483647;pointer-events:none;transition:left 0.32s cubic-bezier(0.22,1,0.36,1),top 0.32s cubic-bezier(0.22,1,0.36,1),transform 0.14s ease;left:210px;top:310px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.55));';
+        ptr.style.cssText = 'position:fixed;width:24px;height:24px;z-index:2147483647;pointer-events:none;transition:left 0.30s cubic-bezier(0.22,1,0.36,1),top 0.30s cubic-bezier(0.22,1,0.36,1),transform 0.14s ease;left:210px;top:310px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.55));';
         ptr.innerHTML = '<svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 2L23 14.5L14.2 16.5L18.5 24.5L15.3 26.2L11 18.2L4 23V2Z" fill="white" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round"/></svg>';
         document.body.appendChild(ptr);
 
         window.moveBotCursor = (x, y) => {
-            ptr.style.left = Math.max(14, Math.min(392, Math.round(x))) + 'px';
-            ptr.style.top = Math.max(76, Math.min(585, Math.round(y))) + 'px';
+            ptr.style.left = Math.max(16, Math.min(390, Math.round(x))) + 'px';
+            ptr.style.top = Math.max(85, Math.min(580, Math.round(y))) + 'px';
         };
         window.clickBotCursor = () => {
             ptr.style.transform = 'scale(0.80)';
@@ -131,16 +133,17 @@ def inject_mobile_cursor_and_clean_ui(driver):
         };
     """)
 
-def move_and_click_element(driver, el, pause_after=0.8, click=True):
+def move_and_click_element(driver, el, pause_after=0.75, click=True, scroll=True):
     try:
-        driver.execute_script("arguments[0].scrollIntoView({block:'center', behavior:'smooth'});", el)
-        time.sleep(0.25)
+        if scroll:
+            driver.execute_script("arguments[0].scrollIntoView({block:'center', behavior:'smooth'});", el)
+            time.sleep(0.22)
         rect = driver.execute_script(
-            "const r = arguments[0].getBoundingClientRect(); return {x: r.left + Math.min(20, r.width/3), y: r.top + r.height/2};",
+            "const r = arguments[0].getBoundingClientRect(); return {x: r.left + Math.min(24, r.width/2), y: r.top + r.height/2};",
             el
         )
         driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({rect['x']}, {rect['y']});")
-        time.sleep(0.32)
+        time.sleep(0.30)
         if click:
             driver.execute_script("if(window.clickBotCursor) window.clickBotCursor();")
             try:
@@ -152,7 +155,7 @@ def move_and_click_element(driver, el, pause_after=0.8, click=True):
     except Exception:
         return False
 
-def click_matching_buttons(driver, keywords, max_clicks=2, pause_after=0.9):
+def click_matching_buttons(driver, keywords, max_clicks=1, pause_after=0.85, scroll=True):
     from selenium.webdriver.common.by import By
     clicked = 0
     for kw in keywords:
@@ -164,8 +167,8 @@ def click_matching_buttons(driver, keywords, max_clicks=2, pause_after=0.9):
                 if not el.is_displayed():
                     continue
                 txt = (el.text or el.get_attribute("value") or el.get_attribute("aria-label") or "").strip().lower()
-                if kw in txt and len(txt) < 42:
-                    if move_and_click_element(driver, el, pause_after=pause_after, click=True):
+                if kw in txt and 0 < len(txt) < 42:
+                    if move_and_click_element(driver, el, pause_after=pause_after, click=True, scroll=scroll):
                         clicked += 1
                         break
             except Exception:
@@ -198,10 +201,20 @@ def is_recording_visually_valid(video_path):
         return avg_std > 12.0 and 12.0 < avg_mean < 248.0
     except Exception:
         return False
-        
+
+def resolve_effective_action(url, action_type):
+    u = (url or "").lower()
+    if any(k in u for k in ("realtimecolors", "coolors", "colorhunt")):
+        return "spacebar_palette"
+    if any(k in u for k in ("tldraw", "excalidraw", "kleki", "autodraw")):
+        return "canvas_draw"
+    if any(k in u for k in ("quillbot", "convertcase", "jwt.io", "jsonformatter", "ray.so", "carbon.now", "charactercount")):
+        return "text_type"
+    return action_type
+
 def capture_single_tool_demo(tool, idx=0, quick_mode=False):
     url = tool.get("tool_url", "")
-    action_type = tool.get("action_type", "scroll_inspect")
+    action_type = resolve_effective_action(url, tool.get("action_type", "scroll_inspect"))
     demo_input = tool.get("demo_input", "Productivity Demo")
 
     raw_recording = f"live_raw_{idx}.mkv"
@@ -256,7 +269,7 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
 
         current_url = (driver.current_url or "").lower()
         page_title = (driver.title or "").lower()
-        body_text = driver.execute_script("return (document.body.innerText || '').slice(0, 900);").lower()
+        body_text = driver.execute_script("return (document.body.innerText || '').slice(0, 1200);").lower()
         has_password = driver.execute_script("return document.querySelectorAll('input[type=\"password\"]').length > 0;")
         has_elements = driver.execute_script(
             "return document.querySelectorAll('canvas, input, textarea, button, a, svg').length;"
@@ -269,7 +282,7 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
             or (len(body_text.strip()) < 20 and has_elements < 3)
         )
         if is_blocked:
-            print(f"Skipping blocked/login page: {url}")
+            print(f"Skipping blocked/offline page: {url}")
             return False, "", ""
 
         try:
@@ -301,6 +314,7 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
         target_dur = 10.8 if quick_mode else 17.5
         deadline = time.time() + target_dur
         step = 0
+        u_low = url.lower()
 
         if action_type in ("photo_brush", "photo_compress", "photo_upload"):
             file_inputs = driver.find_elements(By.CSS_SELECTOR, "input[type='file']")
@@ -332,12 +346,10 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                         actions.move_by_offset(70, 0).move_by_offset(-55, 16).move_by_offset(55, 0).release().perform()
                         driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({cx + 35}, {cy + offset + 16});")
                 else:
-                    driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(140, 360);")
-                    actions = ActionChains(driver)
-                    actions.move_by_offset(140, 360).click_and_hold().move_by_offset(140, 0).move_by_offset(-110, 0).release().perform()
-                    driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(280, 360);")
+                    driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({140 + (step % 3) * 65}, 360);")
+                    driver.execute_script("window.scrollBy({top: 110, behavior: 'smooth'});")
                 step += 1
-                time.sleep(0.75)
+                time.sleep(0.8)
 
         elif action_type == "pdf_upload":
             file_inputs = driver.find_elements(By.CSS_SELECTOR, "input[type='file']")
@@ -349,74 +361,114 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 file_inputs[0].send_keys(sample_pdf)
                 time.sleep(2.4)
                 click_matching_buttons(
-                    driver, ["convert", "merge", "split", "compress", "process", "start"],
-                    max_clicks=1, pause_after=2.5
+                    driver, ["compress", "convert", "merge", "split", "process", "start"],
+                    max_clicks=1, pause_after=2.6
                 )
             while time.time() < deadline:
                 body_now = driver.execute_script("return (document.body.innerText || '').toLowerCase();")
                 if "couldn't process" in body_now or "corrupted" in body_now:
                     return False, "", ""
-                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({160 + (step % 3) * 45}, 340);")
-                driver.execute_script("window.scrollBy({top: 90, behavior: 'smooth'});")
+                dl_btns = [
+                    b for b in driver.find_elements(By.CSS_SELECTOR, "a, button")
+                    if b.is_displayed() and "download" in (b.text or "").lower()
+                ]
+                if dl_btns:
+                    move_and_click_element(driver, dl_btns[0], pause_after=1.1, click=False, scroll=True)
+                else:
+                    driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({160 + (step % 3) * 45}, 340);")
                 step += 1
-                time.sleep(1.1)
+                time.sleep(1.0)
 
         elif action_type in ("canvas_draw", "sketch_replay"):
+            draw_tools = driver.find_elements(
+                By.CSS_SELECTOR,
+                "[aria-label*='draw' i], [aria-label*='pen' i], [aria-label*='pencil' i], "
+                "[aria-label*='brush' i], [aria-label*='rectangle' i], [aria-label*='geo' i], "
+                "[data-testid*='draw' i], [data-testid*='geo' i]"
+            )
+            activated = False
+            for dt in draw_tools:
+                if dt.is_displayed():
+                    if move_and_click_element(driver, dt, pause_after=0.35, click=True, scroll=False):
+                        activated = True
+                        break
+            if not activated:
+                try:
+                    driver.find_element(By.TAG_NAME, "body").send_keys("d")
+                    time.sleep(0.3)
+                except Exception:
+                    pass
             canvases = [c for c in driver.find_elements(By.TAG_NAME, "canvas") if c.is_displayed()]
             while time.time() < deadline:
                 if canvases:
                     cv = canvases[0]
-                    dx = ((step % 4) - 1.5) * 48
-                    dy = (((step // 2) % 3) - 1) * 42
-                    driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({210 + dx}, {330 + dy});")
+                    dx = ((step % 4) - 1.5) * 42
+                    dy = (((step // 2) % 3) - 1) * 38
+                    driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({210 + dx}, {320 + dy});")
                     actions = ActionChains(driver)
                     actions.move_to_element_with_offset(cv, int(dx), int(dy)).click_and_hold()
-                    actions.move_by_offset(65, 25).move_by_offset(-35, 45).release().perform()
+                    actions.move_by_offset(68, 22).move_by_offset(-28, 46).move_by_offset(-48, -24).release().perform()
                 else:
                     driver.execute_script("window.scrollBy({top: 120, behavior: 'smooth'});")
                 step += 1
-                time.sleep(0.85)
+                time.sleep(0.75)
 
         elif action_type == "spacebar_palette":
             body = driver.find_element(By.TAG_NAME, "body")
             while time.time() < deadline:
-                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({110 + (step % 4) * 65}, 360);")
+                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({115 + (step % 4) * 65}, 360);")
                 body.send_keys(Keys.SPACE)
-                time.sleep(1.15)
-                click_matching_buttons(driver, ["generate", "random", "next"], max_clicks=1, pause_after=0.6)
+                time.sleep(1.1)
+                click_matching_buttons(driver, ["colors", "fonts", "generate", "random", "next"], max_clicks=1, pause_after=0.7, scroll=False)
                 step += 1
 
         elif action_type in ("code_card", "math_plot", "qr_generate", "text_type"):
+            if "quillbot" in u_low and len(demo_input) < 25:
+                demo_input = "Me and my team uses this tool every single day to check our emails."
+            elif "convertcase" in u_low and len(demo_input) < 25:
+                demo_input = "ACCIDENTALLY TYPED EVERYTHING IN ALL CAPS LOCK!"
             editors = [
                 e for e in driver.find_elements(By.CSS_SELECTOR, "textarea, input[type='text'], [contenteditable='true']")
                 if e.is_displayed()
             ]
             if editors:
-                move_and_click_element(driver, editors[0], pause_after=0.35)
+                move_and_click_element(driver, editors[0], pause_after=0.30, scroll=False)
                 try:
                     editors[0].send_keys(Keys.CONTROL, "a")
                     editors[0].send_keys(Keys.BACKSPACE)
                 except Exception:
                     pass
-                for chunk in [demo_input[i:i + 14] for i in range(0, len(demo_input), 14)]:
-                    if time.time() >= deadline - 3.0:
+                for chunk in [demo_input[i:i + 16] for i in range(0, len(demo_input), 16)]:
+                    if time.time() >= deadline - 4.2:
                         break
                     editors[0].send_keys(chunk)
-                    time.sleep(0.45)
+                    time.sleep(0.32)
+            action_keywords = [
+                "check grammar", "fix all", "fix", "paraphrase",
+                "title case", "sentence case", "lower case", "alternating case",
+                "convert", "decode", "generate example", "generate",
+                "format", "beautify", "solve", "export", "copy"
+            ]
+            click_matching_buttons(driver, action_keywords, max_clicks=2, pause_after=1.0, scroll=False)
             while time.time() < deadline:
-                clicked = click_matching_buttons(
-                    driver, ["export", "theme", "dark", "format", "generate", "preview", "solve", "copy"],
-                    max_clicks=1, pause_after=0.9
-                )
-                if not clicked:
-                    driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({130 + (step % 3) * 75}, {280 + (step % 2) * 110});")
-                    driver.execute_script("window.scrollBy({top: 110, behavior: 'smooth'});")
+                if "jwt.io" in u_low:
+                    driver.execute_script("window.scrollBy({top: 150, behavior: 'smooth'});")
+                    driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({150 + (step % 3) * 60}, 340);")
+                    time.sleep(1.0)
+                else:
+                    clicked = click_matching_buttons(driver, action_keywords, max_clicks=1, pause_after=1.0, scroll=False)
+                    if not clicked:
+                        driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({130 + (step % 3) * 75}, {280 + (step % 2) * 110});")
+                        time.sleep(0.95)
                 step += 1
-                time.sleep(1.0)
 
         else:
-            driver.execute_script("window.scrollTo(0, 0);")
-            time.sleep(0.4)
+            if "haikei" in u_low:
+                driver.execute_script("window.scrollTo({top: 470, behavior: 'smooth'});")
+                time.sleep(0.7)
+            else:
+                driver.execute_script("window.scrollTo(0, 0);")
+                time.sleep(0.4)
             while time.time() < deadline:
                 toggles = [
                     el for el in driver.find_elements(
@@ -431,16 +483,16 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 else:
                     clicked = click_matching_buttons(
                         driver,
-                        ["demo", "random", "generate", "try", "preview", "start", "play", "copy", "next"],
-                        max_clicks=1, pause_after=0.85
+                        ["random", "generate", "demo", "try", "preview", "start", "play", "copy", "next"],
+                        max_clicks=1, pause_after=0.85, scroll=False
                     )
                     if not clicked:
-                        direction = 170 if (step % 5) < 4 else -450
+                        direction = 150 if (step % 4) < 3 else -360
                         driver.execute_script(f"window.scrollBy({{top: {direction}, behavior: 'smooth'}});")
                         driver.execute_script(
                             f"if(window.moveBotCursor) window.moveBotCursor({120 + (step % 3) * 85}, {250 + (step % 3) * 95});"
                         )
-                        time.sleep(1.05)
+                        time.sleep(1.0)
                 step += 1
 
         rec_proc.send_signal(signal.SIGINT)
@@ -540,4 +592,3 @@ def build_video_sequence(captured_items, style, total_duration):
         clips.append(out_seg)
 
     return clips
-                
