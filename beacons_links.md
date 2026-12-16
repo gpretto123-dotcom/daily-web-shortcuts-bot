@@ -1,5 +1,8 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **Animista — On-Demand CSS Animation Playground**: https://animista.net/play/basic
+- **JWT.io — Decode & Inspect JSON Web Tokens**: https://jwt.io
+- **PDF24 — Free Unlimited PDF Compressor & Toolkit**: https://tools.pdf24.org/en/compress-pdf
 - **RegExr — Visual Regex Pattern Builder**: https://regexr.com
 - **Haikei — Custom SVG Wave & Blob Generator**: https://app.haikei.app
 - **Character Count Online — Exact Social & SEO Limit Checker**: https://www.charactercountonline.com

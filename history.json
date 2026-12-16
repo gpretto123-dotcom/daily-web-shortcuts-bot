@@ -312,5 +312,50 @@
     "beacons_label": "RegExr — Visual Regex Pattern Builder",
     "views": 0,
     "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "c48Mnc4Zu0k",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Most people still have no idea these free browser tools exist.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "PDF24 Tools",
+    "tool_domain": "tools.pdf24.org",
+    "tool_url": "https://tools.pdf24.org/en/compress-pdf",
+    "topic_angle": "compress and optimize PDF documents completely free with zero page limits",
+    "beacons_label": "PDF24 — Free Unlimited PDF Compressor & Toolkit",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "c48Mnc4Zu0k",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Most people still have no idea these free browser tools exist.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "JWT.io",
+    "tool_domain": "jwt.io",
+    "tool_url": "https://jwt.io",
+    "topic_angle": "decode and inspect JSON Web Token headers and payloads safely in browser",
+    "beacons_label": "JWT.io — Decode & Inspect JSON Web Tokens",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "c48Mnc4Zu0k",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Most people still have no idea these free browser tools exist.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "Animista",
+    "tool_domain": "animista.net",
+    "tool_url": "https://animista.net/play/basic",
+    "topic_angle": "preview smooth CSS keyframe animations live and export only the code you need",
+    "beacons_label": "Animista — On-Demand CSS Animation Playground",
+    "views": 0,
+    "likes": 0
   }
 ]
