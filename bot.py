@@ -336,7 +336,7 @@ def call_gemini_json(prompt):
 
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     local_client = genai.Client(api_key=api_key)
-    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]
+    models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
     last_err = None
 
     for attempt in range(3):
@@ -357,6 +357,16 @@ def call_gemini_json(prompt):
                 last_err = e
                 print(f"Model {model_name} warning: {e}")
                 time.sleep(2)
+        try:
+            discovered = [
+                m.name.replace("models/", "")
+                for m in local_client.models.list()
+                if "gemini" in m.name and "flash" in m.name
+            ]
+            if discovered:
+                models = discovered[:3]
+        except Exception:
+            pass
         wait_sec = 5 * (attempt + 1)
         print(f"API busy, waiting {wait_sec}s before retry...")
         time.sleep(wait_sec)
