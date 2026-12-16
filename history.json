@@ -100,7 +100,7 @@
     "tool_url": "https://miro.com",
     "topic_angle": "Infinite canvas collaboration",
     "beacons_label": "⚡ Miro — Infinite Visual Whiteboard",
-    "views": 126,
+    "views": 124,
     "likes": 1
   },
   {
@@ -115,7 +115,7 @@
     "tool_url": "https://lucidchart.com",
     "topic_angle": "Professional flowchart diagrams",
     "beacons_label": "⚡ Lucidchart — Instant Flowchart Builder",
-    "views": 126,
+    "views": 124,
     "likes": 1
   },
   {
@@ -130,7 +130,7 @@
     "tool_url": "https://xmind.app",
     "topic_angle": "Fast mind map maker",
     "beacons_label": "⚡ XMind — Quick Mind Mapping",
-    "views": 126,
+    "views": 124,
     "likes": 1
   },
   {
@@ -280,6 +280,36 @@
     "tool_url": "https://www.charactercountonline.com",
     "topic_angle": "measure exact character and byte limits for social captions and SEO titles",
     "beacons_label": "Character Count Online — Exact Social & SEO Limit Checker",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "TEJGuVBBoRI",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Most people still have no idea this free browser tool exists.",
+    "title": "2 Free Web Tools You Need Right Now!",
+    "tool_name": "Haikei",
+    "tool_domain": "app.haikei.app",
+    "tool_url": "https://app.haikei.app",
+    "topic_angle": "generate unique SVG waves, blobs, and layered backgrounds in one click",
+    "beacons_label": "Haikei — Custom SVG Wave & Blob Generator",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "TEJGuVBBoRI",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Most people still have no idea this free browser tool exists.",
+    "title": "2 Free Web Tools You Need Right Now!",
+    "tool_name": "RegExr",
+    "tool_domain": "regexr.com",
+    "tool_url": "https://regexr.com",
+    "topic_angle": "build and validate regex patterns visually with instant reference tooltips",
+    "beacons_label": "RegExr — Visual Regex Pattern Builder",
     "views": 0,
     "likes": 0
   }

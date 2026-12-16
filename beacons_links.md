@@ -1,5 +1,7 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **RegExr — Visual Regex Pattern Builder**: https://regexr.com
+- **Haikei — Custom SVG Wave & Blob Generator**: https://app.haikei.app
 - **Character Count Online — Exact Social & SEO Limit Checker**: https://www.charactercountonline.com
 - **tldraw — Fast Infinite Collaborative Whiteboard**: https://www.tldraw.com
 - **Fancy Border Radius — Organic CSS Shape Builder**: https://9elements.github.io/fancy-border-radius/
