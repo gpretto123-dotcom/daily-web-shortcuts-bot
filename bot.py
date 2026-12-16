@@ -3,11 +3,9 @@ import re
 import html
 import time
 import random
-import signal
 import datetime
 import subprocess
 import json
-import urllib.request
 from google import genai
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -46,6 +44,7 @@ HOOK_ANGLES = [
         "prompt": "Open with clear utility: 'If you use a computer every day, this free shortcut will save you serious time.' Keep it punchy and direct."
     }
 ]
+
 OUTRO_ANGLES = [
     "End with a quick comment question: 'Which one are you trying first? Drop it in the comments.'",
     "End with a practical save reminder: 'Hit save so you actually have this next time you need it.'",
@@ -67,10 +66,31 @@ VOICES = [
     {"voice": "en-US-EmmaMultilingualNeural", "accent_ass": "&H0066FF66&", "badge": "0x66FF66"}
 ]
 
-ERROR_INDICATORS = [
-    "404", "page not found", "not found", "hit a snag",
-    "access denied", "just a moment", "attention required",
-    "403 forbidden", "502 bad gateway"
+BGM_TRACKS = [
+    (
+        "0.045*sin(2*PI*(220*(1-lt(mod(t,8),2)*0)+174.61*between(mod(t,8),2,4)+261.63*between(mod(t,8),4,6)+196.00*gte(mod(t,8),6))*t)*(0.65+0.35*sin(2*PI*2*t))+"
+        "0.028*sin(2*PI*523.25*t)*(0.5+0.5*cos(2*PI*4*t))"
+    ),
+    (
+        "0.045*sin(2*PI*(261.63*lt(mod(t,8),2)+220.00*between(mod(t,8),2,4)+174.61*between(mod(t,8),4,6)+196.00*gte(mod(t,8),6))*t)*(0.6+0.4*sin(2*PI*2.5*t))+"
+        "0.026*sin(2*PI*659.25*t)*(0.5+0.5*sin(2*PI*5*t))"
+    ),
+    (
+        "0.045*sin(2*PI*(293.66*lt(mod(t,8),2)+220.00*between(mod(t,8),2,4)+246.94*between(mod(t,8),4,6)+196.00*gte(mod(t,8),6))*t)*(0.65+0.35*cos(2*PI*2*t))+"
+        "0.026*sin(2*PI*587.33*t)*(0.5+0.5*sin(2*PI*3*t))"
+    ),
+    (
+        "0.045*sin(2*PI*(164.81*lt(mod(t,8),2)+130.81*between(mod(t,8),2,4)+196.00*between(mod(t,8),4,6)+146.83*gte(mod(t,8),6))*t)*(0.7+0.3*sin(2*PI*3*t))+"
+        "0.028*sin(2*PI*493.88*t)*(0.5+0.5*cos(2*PI*6*t))"
+    ),
+    (
+        "0.045*sin(2*PI*(246.94*lt(mod(t,8),2)+196.00*between(mod(t,8),2,4)+220.00*between(mod(t,8),4,6)+164.81*gte(mod(t,8),6))*t)*(0.6+0.4*sin(2*PI*2*t))+"
+        "0.026*sin(2*PI*739.99*t)*(0.5+0.5*sin(2*PI*4*t))"
+    ),
+    (
+        "0.045*sin(2*PI*(196.00*lt(mod(t,8),2)+164.81*between(mod(t,8),2,4)+146.83*between(mod(t,8),4,6)+174.61*gte(mod(t,8),6))*t)*(0.65+0.35*sin(2*PI*1.8*t))+"
+        "0.026*sin(2*PI*587.33*t)*(0.5+0.5*cos(2*PI*3.6*t))"
+    )
 ]
 
 def load_verified_tools():
@@ -97,10 +117,6 @@ def get_youtube_service():
         ]
     )
     return build("youtube", "v3", credentials=creds)
-
-def clean_ffmpeg_text(text, max_len=32):
-    cleaned = re.sub(r"[^A-Za-z0-9 ?!.\-/+]", "", text).strip().upper()
-    return cleaned[:max_len]
 
 def load_history():
     if os.path.exists(HISTORY_FILE):
@@ -314,21 +330,19 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
 
     selected = random.sample(candidates, min(count_needed, len(candidates)))
     return [dict(t) for t in selected]
+
 def call_gemini_json(prompt):
-def call_gemini_json(prompt):
-    import json
-    from google import genai
     from google.genai import types
 
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    client = genai.Client(api_key=api_key)
+    local_client = genai.Client(api_key=api_key)
     models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]
     last_err = None
 
     for attempt in range(3):
         for model_name in models:
             try:
-                resp = client.models.generate_content(
+                resp = local_client.models.generate_content(
                     model=model_name,
                     contents=prompt,
                     config=types.GenerateContentConfig(
@@ -384,9 +398,9 @@ def generate_content_plan(format_type, angle, winning_hooks, history, extra_bann
     1. Cover ONLY the {len(chosen_tools)} website(s) listed above, in exact order, describing ONLY their true function.
     2. Match singular vs plural strictly (if 3 tools, never say "this file" or "this website" as if there is only one).
     3. Write natural spoken English (72-86 words) with crisp sentences (6-10 words each) like a real creator.
-    4. Use standard English ASCII letters and numbers only.
+    4. Say clean spoken brand names (e.g. "Small PDF", "World Time Buddy") instead of raw URLs with slashes or underscores.
     5. Closing style: {random.choice(OUTRO_ANGLES)}
-    
+
     Return strictly valid JSON:
     {{
       "hook_line": "Exact first sentence of the script",
@@ -428,7 +442,7 @@ def generate_verified_script(active_tools, angle, winning_hooks, history):
     STRICT RULES:
     1. Mention ONLY these {n} website(s) in exact order and describe ONLY what they actually do.
     2. Match singular vs plural strictly ({n} tool(s)).
-    3. Sound like a real human creator (conversational, clear, energetic, zero robotic cliches).
+    3. Say clean spoken brand names instead of raw URLs with slashes or underscores.
     4. End with: "Save this before you lose it, and grab all links in my bio!"
 
     Return strictly valid JSON:
@@ -559,23 +573,20 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     with open(ass_path, "w", encoding="utf-8") as f:
         f.write(header + "\n".join(events) + "\n")
     return ass_path
+
 from capture import capture_single_tool_demo, build_video_sequence
-        
+
 def render_final_video(audio_file, ass_file, clip_files, duration, output_file="final_short.mp4"):
     with open("inputs.txt", "w") as f:
         for c in clip_files:
             f.write(f"file '{c}'\n")
 
-    bgm_expr = (
-        "0.042*sin(2*PI*293.66*t)*(0.6+0.4*sin(2*PI*3*t))+"
-        "0.030*sin(2*PI*369.99*t)+"
-        "0.030*sin(2*PI*440.00*t)*(0.5+0.5*cos(2*PI*1.5*t))"
-    )
+    bgm_expr = random.choice(BGM_TRACKS)
 
     filter_complex = (
         f"[0:v]ass={ass_file},format=yuv420p[v];"
         f"aevalsrc='{bgm_expr}':d={duration + 1}:s=44100,"
-        f"highpass=f=200,lowpass=f=2000,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
+        f"highpass=f=140,lowpass=f=1800,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
         f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.20[voice];"
         f"[voice][bgm]amix=inputs=2:duration=first:normalize=0[a]"
     )
@@ -594,31 +605,15 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
     )
     return output_file
 
-def get_next_publish_time_iso():
-    now = datetime.datetime.now(datetime.timezone.utc)
-    candidates = []
-    for day_offset in (0, 1):
-        base_day = (now + datetime.timedelta(days=day_offset)).replace(minute=0, second=0, microsecond=0)
-        for hr in (13, 21):
-            dt = base_day.replace(hour=hr)
-            if dt > now:
-                candidates.append(dt)
-    next_slot = min(candidates)
-    diff_sec = (next_slot - now).total_seconds()
-    if 60 <= diff_sec <= 6600:
-        return next_slot.strftime("%Y-%m-%dT%H:%M:%SZ")
-    return None
-
 def upload_to_youtube(video_path, metadata, tools_list):
     youtube = get_youtube_service()
     tools_desc = "\n".join([f"- {t['tool_name']} ({t['tool_domain']})" for t in tools_list])
-    publish_at = get_next_publish_time_iso()
-    
+
     status_block = {
         "privacyStatus": "unlisted",
         "selfDeclaredMadeForKids": False
     }
-    
+
     body = {
         "snippet": {
             "title": f"{metadata['title'][:88]} #shorts",
@@ -641,7 +636,7 @@ def upload_to_youtube(video_path, metadata, tools_list):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v11.1 (76 Verified Tools + Crisp Arrow Pointer + 21-Day Rotation)...")
+    print("Starting video creation v11.2 (Mobile Native + Varied BGM + Unlisted Test Mode)...")
     history = load_history()
     chosen_format, chosen_angle, winning_hooks = analyze_performance_and_pick_strategy(history)
     chosen_voice = random.choice(VOICES)
@@ -716,4 +711,4 @@ if __name__ == "__main__":
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history[-500:], f, indent=2, ensure_ascii=False)
     update_public_pages(history)
-    print("Workflow v11.1 completed!")
+    print("Workflow v11.2 completed!")
