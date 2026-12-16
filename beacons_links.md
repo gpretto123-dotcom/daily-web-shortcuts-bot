@@ -1,13 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **PDF24 Tools — Merge, Compress, Sign, And Convert Pdf Files Directly In Your Mobile Browser With No Watermarks Or File Size Limits.**: https://tools.pdf24.org
+- **PairDrop — Share Files And Text Directly Between Mobile Devices And Computers On The Same Network Like Airdrop, Without App Installation.**: https://pairdrop.net
 - **Squoosh — Compress, Resize, And Convert Images Directly In The Browser With Advanced Codecs Like Webp And Avif Without Losing Quality.**: https://squoosh.app
 - **TinyPNG — Smart WebP, PNG & JPEG Compressor**: https://tinypng.com
-- **iLoveIMG Crop — Precision Online Photo Cropper**: https://www.iloveimg.com/crop-image
-- **CyberChef — Data Encoding & Decoding Swiss Army Knife**: https://gchq.github.io/CyberChef/
-- **CSS Gradient — Visual Gradient Background Builder**: https://cssgradient.io
-- **Desmos — Free Interactive Graphing Calculator**: https://www.desmos.com/calculator
-- **SVGOMG — Visual SVG Vector Optimizer**: https://jakearchibald.github.io/svgomg/
-- **LanguageTool — Free Grammar & Style Proofreader**: https://languagetool.org
-- **Excalidraw Libraries — Free Diagram & Architecture Icon Packs**: https://libraries.excalidraw.com
-- **Cleanup.pictures — Erase Unwanted Objects From Photos**: https://cleanup.pictures
-- **iLovePDF Split — Extract Pages From Any PDF**: https://www.ilovepdf.com/split_pdf
