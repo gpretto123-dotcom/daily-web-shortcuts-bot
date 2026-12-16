@@ -524,6 +524,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     ch_chars = sum(len(w) for w in ch) or 1
                     ch_dur = duration * (ch_chars / total_chars)
                     word_t = curr_t
+                    ch = [part for w in ch for part in (re.findall(r".{1,18}(?:[/\-]|$)", w) if len(w) > 18 else [w]) if part]
 
                     for w_idx, word in enumerate(ch):
                         w_weight = max(1, len(word)) / ch_chars
@@ -571,7 +572,8 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
             "-i", "inputs.txt", "-i", audio_file,
             "-filter_complex", filter_complex,
             "-map", "[v]", "-map", "[a]", "-t", str(duration),
-            "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt",
+            "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", output_file
         ],
         check=True
