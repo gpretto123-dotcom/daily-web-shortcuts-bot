@@ -102,7 +102,7 @@ def prepare_smart_demo_file(accept_attr, idx):
         with open(p, "w") as f:
             f.write('{"project":"DailyWebShortcuts","active":true,"items":["AI","Design","Dev"]}')
         return p, False
-    return prepare_real_demo_photo(f"demo_before_{idx}.jpg", with_marker=True), True
+    return prepare_real_demo_photo(f"demo_before_{idx}.jpg", with_marker=False), True
 
 def inject_mobile_cursor_and_clean_ui(driver):
     driver.execute_script("""
@@ -263,7 +263,7 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
         )
         time.sleep(0.5)
 
-        deadline = time.time() + (10.8 if quick_mode else 17.5)
+        deadline = time.time() + (10.8 if quick_mode else 30.0)
         for act in plan_actions:
             if time.time() >= deadline - 1.5:
                 break
@@ -379,9 +379,18 @@ def build_video_sequence(captured_items, style, total_duration):
         prefix = f"#{idx + 1} " if n > 1 else ""
         t_dom = tool.get("tool_domain", "").strip().split("/")[0]
         label_txt = re.sub(r"[^A-Za-z0-9 ?!.\-/+]", "", f"{prefix}{tool.get('tool_name', '')} - {t_dom}").strip().upper()[:30]
+        # Se la registrazione è più corta del segmento, rallentala invece di lasciare un fermo immagine
+        raw_dur = float(subprocess.check_output([
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", item["raw_video"]
+        ]).decode().strip())
+        usable = max(0.1, raw_dur - 0.5)
+        stretch = max(1.0, seg_dur / usable)
+        if stretch > 1.5:
+            raise RuntimeError(f"Registrazione troppo corta: {usable:.1f}s per un segmento di {seg_dur:.1f}s")
         subprocess.run([
             "ffmpeg", "-y", "-ss", "0.5", "-i", item["raw_video"],
-            "-vf", f"scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x090d16,drawtext=text='{label_txt}':fontcolor={badge_bg}:fontsize=34:box=1:boxcolor=black@0.88:boxborderw=14:x=(w-text_w)/2:y=78,drawtext=text='@DailyWebShortcuts':fontcolor=white@0.88:fontsize=25:x=(w-text_w)/2:y=152,fps=30,setsar=1,format=yuv420p",
+            "-vf", f"setpts={stretch:.4f}*(PTS-STARTPTS),scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x090d16,drawtext=text='{label_txt}':fontcolor={badge_bg}:fontsize=34:box=1:boxcolor=black@0.88:boxborderw=14:x=(w-text_w)/2:y=78,drawtext=text='@DailyWebShortcuts':fontcolor=white@0.88:fontsize=25:x=(w-text_w)/2:y=152,fps=30,setsar=1,format=yuv420p",
             "-t", str(seg_dur), "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "14", "-video_track_timescale", "30000", "-pix_fmt", "yuv420p", out_seg
         ], check=True)
         clips.append(out_seg)
