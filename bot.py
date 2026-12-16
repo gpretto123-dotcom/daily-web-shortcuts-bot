@@ -583,7 +583,7 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
         f"aevalsrc='{bgm_expr}':d={duration + 1}:s=44100,"
         f"highpass=f=140,lowpass=f=1800,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
         f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.20[voice];"
-        f"[voice][bgm]amix=inputs=2:duration=first:normalize=0[a]"
+        f"[voice][bgm]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]"
     )
 
     subprocess.run(
@@ -598,6 +598,13 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
         ],
         check=True
     )
+    # Blocca la pubblicazione se il video finisce prima della voce
+    video_dur = float(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", output_file
+    ]).decode().strip())
+    if video_dur < duration - 0.5:
+        raise RuntimeError(f"Video troncato: {video_dur:.1f}s contro {duration:.1f}s di audio")
     return output_file
 
 def upload_to_youtube(video_path, metadata, tools_list):
