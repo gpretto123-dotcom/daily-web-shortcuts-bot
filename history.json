@@ -148,5 +148,50 @@
     "beacons_label": "Squoosh — Compress Photos Without Losing Quality",
     "views": 0,
     "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "YUX_Cl1r6Us",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Nobody told you these three free browser utilities actually exist.",
+    "title": "3 Free Web Tools You Need Right Now!",
+    "tool_name": "iLovePDF Split",
+    "tool_domain": "ilovepdf.com/split_pdf",
+    "tool_url": "https://www.ilovepdf.com/split_pdf",
+    "topic_angle": "extract specific pages from any PDF document right in your browser",
+    "beacons_label": "iLovePDF Split — Extract Pages From Any PDF",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "YUX_Cl1r6Us",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Nobody told you these three free browser utilities actually exist.",
+    "title": "3 Free Web Tools You Need Right Now!",
+    "tool_name": "Cleanup.pictures",
+    "tool_domain": "cleanup.pictures",
+    "tool_url": "https://cleanup.pictures",
+    "topic_angle": "erase unwanted objects from any photo using a smart brush",
+    "beacons_label": "Cleanup.pictures — Erase Unwanted Objects From Photos",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "YUX_Cl1r6Us",
+    "format_type": "top3",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Nobody told you these three free browser utilities actually exist.",
+    "title": "3 Free Web Tools You Need Right Now!",
+    "tool_name": "Excalidraw Libraries",
+    "tool_domain": "libraries.excalidraw.com",
+    "tool_url": "https://libraries.excalidraw.com",
+    "topic_angle": "grab hundreds of free hand-drawn UI, cloud, and flowchart icon packs",
+    "beacons_label": "Excalidraw Libraries — Free Diagram & Architecture Icon Packs",
+    "views": 0,
+    "likes": 0
   }
 ]

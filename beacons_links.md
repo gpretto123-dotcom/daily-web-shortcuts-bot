@@ -1,5 +1,8 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **Excalidraw Libraries — Free Diagram & Architecture Icon Packs**: https://libraries.excalidraw.com
+- **Cleanup.pictures — Erase Unwanted Objects From Photos**: https://cleanup.pictures
+- **iLovePDF Split — Extract Pages From Any PDF**: https://www.ilovepdf.com/split_pdf
 - **Squoosh — Compress Photos Without Losing Quality**: https://squoosh.app
 - **QuillBot — Free Online Grammar & Punctuation Checker**: https://quillbot.com/grammar-check
 - **Animista — On-Demand CSS Animation Playground**: https://animista.net/play/basic
