@@ -1,5 +1,8 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **iLoveIMG Crop — Precision Online Photo Cropper**: https://www.iloveimg.com/crop-image
+- **CyberChef — Data Encoding & Decoding Swiss Army Knife**: https://gchq.github.io/CyberChef/
+- **CSS Gradient — Visual Gradient Background Builder**: https://cssgradient.io
 - **Desmos — Free Interactive Graphing Calculator**: https://www.desmos.com/calculator
 - **SVGOMG — Visual SVG Vector Optimizer**: https://jakearchibald.github.io/svgomg/
 - **LanguageTool — Free Grammar & Style Proofreader**: https://languagetool.org
