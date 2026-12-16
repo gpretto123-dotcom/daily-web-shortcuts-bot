@@ -1,11 +1,9 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **World Time Buddy — Visual Global Time Zone Converter**: https://www.worldtimebuddy.com
+- **iLovePDF to Word — Convert PDFs Into Editable Docs**: https://www.ilovepdf.com/pdf_to_word
 - **SVGOMG — Visual SVG Vector Optimizer**: https://jakearchibald.github.io/svgomg/
-- **WolframAlpha — Computational Knowledge & Math Engine**: https://www.wolframalpha.com
 - **Color Hunt — Curated Color Palettes for Designers**: https://colorhunt.co
-- **JSONLint — Fast JSON Syntax Validator**: https://jsonlint.com
-- **PatternPad — Seamless Geometric Pattern Generator**: https://patternpad.com/editor.html
-- **Smallpdf — Quick Browser PDF Compressor**: https://smallpdf.com/compress-pdf
 - **Neumorphism.io — Soft UI CSS Shadow Generator**: https://neumorphism.io
 - **Photopea — Free Browser Photo Editor With Layers**: https://www.photopea.com
 - **CSS Gradient — Visual Gradient Background Builder**: https://cssgradient.io
