@@ -11,7 +11,7 @@
     "tool_url": "https://www.ilovepdf.com/split_pdf",
     "topic_angle": "extract specific pages from any PDF document right in your browser",
     "beacons_label": "iLovePDF Split — Extract Pages From Any PDF",
-    "views": 1,
+    "views": 0,
     "likes": 0
   },
   {
@@ -26,7 +26,7 @@
     "tool_url": "https://cleanup.pictures",
     "topic_angle": "erase unwanted objects from any photo using a smart brush",
     "beacons_label": "Cleanup.pictures — Erase Unwanted Objects From Photos",
-    "views": 1,
+    "views": 0,
     "likes": 0
   },
   {
@@ -41,7 +41,7 @@
     "tool_url": "https://libraries.excalidraw.com",
     "topic_angle": "grab hundreds of free hand-drawn UI, cloud, and flowchart icon packs",
     "beacons_label": "Excalidraw Libraries — Free Diagram & Architecture Icon Packs",
-    "views": 1,
+    "views": 0,
     "likes": 0
   },
   {
@@ -56,7 +56,7 @@
     "tool_url": "https://languagetool.org",
     "topic_angle": "catch grammar, spelling, and style mistakes across 30 languages free",
     "beacons_label": "LanguageTool — Free Grammar & Style Proofreader",
-    "views": 1,
+    "views": 4,
     "likes": 0
   },
   {
@@ -71,7 +71,7 @@
     "tool_url": "https://jakearchibald.github.io/svgomg/",
     "topic_angle": "clean up and optimize messy SVG vector code visually in real time",
     "beacons_label": "SVGOMG — Visual SVG Vector Optimizer",
-    "views": 1,
+    "views": 4,
     "likes": 0
   },
   {
@@ -86,7 +86,7 @@
     "tool_url": "https://www.desmos.com/calculator",
     "topic_angle": "plot interactive math equations and waves instantly in your browser",
     "beacons_label": "Desmos — Free Interactive Graphing Calculator",
-    "views": 1,
+    "views": 4,
     "likes": 0
   },
   {
@@ -101,7 +101,7 @@
     "tool_url": "https://cssgradient.io",
     "topic_angle": "design smooth linear and radial gradients and copy ready-to-use CSS",
     "beacons_label": "CSS Gradient — Visual Gradient Background Builder",
-    "views": 1,
+    "views": 3,
     "likes": 0
   },
   {
@@ -116,7 +116,7 @@
     "tool_url": "https://gchq.github.io/CyberChef/",
     "topic_angle": "encode, decode, hash, and transform data formats with a cyber swiss-army knife",
     "beacons_label": "CyberChef — Data Encoding & Decoding Swiss Army Knife",
-    "views": 1,
+    "views": 3,
     "likes": 0
   },
   {
@@ -131,7 +131,7 @@
     "tool_url": "https://www.iloveimg.com/crop-image",
     "topic_angle": "crop photos to exact aspect ratios right in your browser",
     "beacons_label": "iLoveIMG Crop — Precision Online Photo Cropper",
-    "views": 1,
+    "views": 3,
     "likes": 0
   },
   {
@@ -146,6 +146,21 @@
     "tool_url": "https://tinypng.com",
     "topic_angle": "smartly compress WebP, PNG, and JPEG images for faster websites",
     "beacons_label": "TinyPNG — Smart WebP, PNG & JPEG Compressor",
+    "views": 1,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "V0Hoq4hQIbQ",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "This free website shrinks huge image files instantly.",
+    "title": "Shrink Image Files Instantly With This Free Tool!",
+    "tool_name": "Squoosh",
+    "tool_domain": "squoosh.app",
+    "tool_url": "https://squoosh.app",
+    "topic_angle": "Compress, resize, and convert images directly in the browser with advanced codecs like WebP and AVIF without losing quality.",
+    "beacons_label": "",
     "views": 0,
     "likes": 0
   }

@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **Squoosh — Compress, Resize, And Convert Images Directly In The Browser With Advanced Codecs Like Webp And Avif Without Losing Quality.**: https://squoosh.app
 - **TinyPNG — Smart WebP, PNG & JPEG Compressor**: https://tinypng.com
 - **iLoveIMG Crop — Precision Online Photo Cropper**: https://www.iloveimg.com/crop-image
 - **CyberChef — Data Encoding & Decoding Swiss Army Knife**: https://gchq.github.io/CyberChef/
