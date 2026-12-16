@@ -40,7 +40,7 @@
     "tool_url": "https://eraser.io",
     "topic_angle": "Diagrams from text prompts",
     "beacons_label": "⚡ Eraser.io — AI Flowchart Diagrams",
-    "views": 163,
+    "views": 164,
     "likes": 2
   },
   {
@@ -55,7 +55,7 @@
     "tool_url": "https://coggle.it",
     "topic_angle": "Collaborative mind map maker",
     "beacons_label": "⚡ Coggle — Mind Mapping Made Simple",
-    "views": 163,
+    "views": 164,
     "likes": 2
   },
   {
@@ -70,7 +70,7 @@
     "tool_url": "https://carbon.now.sh",
     "topic_angle": "Create code screenshots fast",
     "beacons_label": "⚡ Carbon — Beautiful Code Snippets",
-    "views": 59,
+    "views": 60,
     "likes": 0
   },
   {
@@ -85,7 +85,7 @@
     "tool_url": "https://codekeep.io",
     "topic_angle": "Format snippets for sharing",
     "beacons_label": "⚡ CodeKeep — Snippet Image Maker",
-    "views": 59,
+    "views": 60,
     "likes": 0
   },
   {
@@ -100,7 +100,7 @@
     "tool_url": "https://miro.com",
     "topic_angle": "Infinite canvas collaboration",
     "beacons_label": "⚡ Miro — Infinite Visual Whiteboard",
-    "views": 124,
+    "views": 128,
     "likes": 1
   },
   {
@@ -115,7 +115,7 @@
     "tool_url": "https://lucidchart.com",
     "topic_angle": "Professional flowchart diagrams",
     "beacons_label": "⚡ Lucidchart — Instant Flowchart Builder",
-    "views": 124,
+    "views": 128,
     "likes": 1
   },
   {
@@ -130,7 +130,7 @@
     "tool_url": "https://xmind.app",
     "topic_angle": "Fast mind map maker",
     "beacons_label": "⚡ XMind — Quick Mind Mapping",
-    "views": 124,
+    "views": 128,
     "likes": 1
   },
   {
@@ -145,7 +145,7 @@
     "tool_url": "https://cssgradient.io",
     "topic_angle": "design smooth linear and radial gradients and copy ready-to-use CSS",
     "beacons_label": "CSS Gradient — Visual Gradient Background Builder",
-    "views": 148,
+    "views": 151,
     "likes": 1
   },
   {
@@ -160,7 +160,7 @@
     "tool_url": "https://www.photopea.com",
     "topic_angle": "edit PSD, PNG, and RAW photos with layers right inside your browser like Photoshop",
     "beacons_label": "Photopea — Free Browser Photo Editor With Layers",
-    "views": 148,
+    "views": 151,
     "likes": 1
   },
   {
@@ -175,7 +175,7 @@
     "tool_url": "https://neumorphism.io",
     "topic_angle": "generate soft UI shadows and clean CSS code visually with sliders",
     "beacons_label": "Neumorphism.io — Soft UI CSS Shadow Generator",
-    "views": 148,
+    "views": 151,
     "likes": 1
   },
   {
@@ -190,7 +190,7 @@
     "tool_url": "https://colorhunt.co",
     "topic_angle": "browse thousands of curated four-color palettes for websites and branding",
     "beacons_label": "Color Hunt — Curated Color Palettes for Designers",
-    "views": 37,
+    "views": 43,
     "likes": 0
   },
   {
@@ -220,7 +220,7 @@
     "tool_url": "https://www.ilovepdf.com/pdf_to_word",
     "topic_angle": "convert locked PDF documents into editable Word files quickly",
     "beacons_label": "iLovePDF to Word — Convert PDFs Into Editable Docs",
-    "views": 1,
+    "views": 4,
     "likes": 0
   },
   {
@@ -235,7 +235,7 @@
     "tool_url": "https://www.worldtimebuddy.com",
     "topic_angle": "compare multiple global time zones visually to schedule meetings effortlessly",
     "beacons_label": "World Time Buddy — Visual Global Time Zone Converter",
-    "views": 1,
+    "views": 4,
     "likes": 0
   },
   {
@@ -295,7 +295,7 @@
     "tool_url": "https://app.haikei.app",
     "topic_angle": "generate unique SVG waves, blobs, and layered backgrounds in one click",
     "beacons_label": "Haikei — Custom SVG Wave & Blob Generator",
-    "views": 0,
+    "views": 3,
     "likes": 0
   },
   {
@@ -310,7 +310,7 @@
     "tool_url": "https://regexr.com",
     "topic_angle": "build and validate regex patterns visually with instant reference tooltips",
     "beacons_label": "RegExr — Visual Regex Pattern Builder",
-    "views": 0,
+    "views": 3,
     "likes": 0
   },
   {
@@ -355,6 +355,21 @@
     "tool_url": "https://animista.net/play/basic",
     "topic_angle": "preview smooth CSS keyframe animations live and export only the code you need",
     "beacons_label": "Animista — On-Demand CSS Animation Playground",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "HNvj8OjePyY",
+    "format_type": "single",
+    "hook_angle_id": "money_saver",
+    "hook_line": "Stop paying monthly subscriptions when this free website does it right in your browser.",
+    "title": "Fix Your Writing Instantly With This Free Website!",
+    "tool_name": "QuillBot Grammar",
+    "tool_domain": "quillbot.com",
+    "tool_url": "https://quillbot.com/grammar-check",
+    "topic_angle": "polish awkward sentences and fix punctuation errors with one click",
+    "beacons_label": "QuillBot — Free Online Grammar & Punctuation Checker",
     "views": 0,
     "likes": 0
   }
