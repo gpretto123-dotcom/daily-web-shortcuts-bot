@@ -208,7 +208,9 @@ def resolve_effective_action(url, action_type):
         return "spacebar_palette"
     if any(k in u for k in ("tldraw", "excalidraw", "kleki", "autodraw")):
         return "canvas_draw"
-    if any(k in u for k in ("quillbot", "convertcase", "jwt.io", "jsonformatter", "ray.so", "carbon.now", "charactercount")):
+    if any(k in u for k in ("desmos", "geogebra")):
+        return "math_plot"
+    if any(k in u for k in ("quillbot", "convertcase", "jwt.io", "jsonformatter", "ray.so", "carbon.now", "charactercount", "languagetool", "cyberchef")):
         return "text_type"
     return action_type
 
@@ -256,6 +258,10 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
         opts.add_argument("--hide-scrollbars")
         opts.add_argument("--disable-infobars")
         opts.add_experimental_option("excludeSwitches", ["enable-automation"])
+        opts.add_experimental_option("prefs", {
+            "profile.default_content_setting_values.clipboard": 1,
+            "profile.default_content_setting_values.notifications": 2
+        })
         opts.add_argument(
             "user-agent=Mozilla/5.0 (Linux; Android 14; Pixel 8) "
             "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
@@ -327,7 +333,7 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 click_matching_buttons(
                     driver,
                     ["continue with sd", "continue", "skip", "accept", "got it", "compress", "resize"],
-                    max_clicks=3, pause_after=0.9
+                    max_clicks=3, pause_after=0.9, scroll=False
                 )
             while time.time() < deadline:
                 if action_type == "photo_brush":
@@ -335,21 +341,26 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                         c for c in driver.find_elements(By.TAG_NAME, "canvas")
                         if c.is_displayed() and c.size.get("width", 0) > 120
                     ]
-                    if canvases:
+                    if canvases and step < 2:
                         cv = canvases[0]
                         cx = cv.location["x"] + cv.size["width"] // 2
                         cy = cv.location["y"] + cv.size["height"] // 2
-                        offset = ((step % 3) - 1) * 26
+                        offset = (step - 0.5) * 24
                         driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({cx - 35}, {cy + offset});")
                         actions = ActionChains(driver)
-                        actions.move_to_element_with_offset(cv, -35, offset).click_and_hold()
+                        actions.move_to_element_with_offset(cv, -35, int(offset)).click_and_hold()
                         actions.move_by_offset(70, 0).move_by_offset(-55, 16).move_by_offset(55, 0).release().perform()
                         driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({cx + 35}, {cy + offset + 16});")
+                        time.sleep(0.5)
+                        click_matching_buttons(driver, ["clean", "erase", "remove"], max_clicks=1, pause_after=1.4, scroll=False)
+                    else:
+                        driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({160 + (step % 3) * 50}, 320);")
                 else:
-                    driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({140 + (step % 3) * 65}, 360);")
-                    driver.execute_script("window.scrollBy({top: 110, behavior: 'smooth'});")
+                    if step == 1:
+                        click_matching_buttons(driver, ["crop image", "compress", "resize", "download"], max_clicks=1, pause_after=1.2, scroll=False)
+                    driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({140 + (step % 3) * 65}, 340);")
                 step += 1
-                time.sleep(0.8)
+                time.sleep(0.9)
 
         elif action_type == "pdf_upload":
             file_inputs = driver.find_elements(By.CSS_SELECTOR, "input[type='file']")
@@ -415,20 +426,45 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
 
         elif action_type == "spacebar_palette":
             body = driver.find_element(By.TAG_NAME, "body")
+            try:
+                ActionChains(driver).move_to_element_with_offset(body, 210, 260).click().perform()
+            except Exception:
+                pass
             while time.time() < deadline:
-                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({115 + (step % 4) * 65}, 360);")
+                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({115 + (step % 4) * 65}, 280);")
                 body.send_keys(Keys.SPACE)
-                time.sleep(1.1)
-                click_matching_buttons(driver, ["colors", "fonts", "generate", "random", "next"], max_clicks=1, pause_after=0.7, scroll=False)
+                time.sleep(1.15)
                 step += 1
 
-        elif action_type in ("code_card", "math_plot", "qr_generate", "text_type"):
-            if "quillbot" in u_low and len(demo_input) < 25:
-                demo_input = "Me and my team uses this tool every single day to check our emails."
-            elif "convertcase" in u_low and len(demo_input) < 25:
+        elif action_type == "math_plot":
+            math_fields = driver.find_elements(By.CSS_SELECTOR, ".dcg-math-field, .mq-editable-field, textarea, input[type='text']")
+            target = next((f for f in math_fields if f.is_displayed()), None)
+            if target:
+                move_and_click_element(driver, target, pause_after=0.35, click=True, scroll=False)
+                ActionChains(driver).send_keys("y=sin(x)*x").send_keys(Keys.ENTER).perform()
+                time.sleep(1.2)
+                ActionChains(driver).send_keys("y=cos(2*x)*3").send_keys(Keys.ENTER).perform()
+            while time.time() < deadline:
+                driver.execute_script(f"if(window.moveBotCursor) window.moveBotCursor({240 + (step % 3) * 40}, {260 + (step % 2) * 80});")
+                step += 1
+                time.sleep(1.0)
+
+        elif action_type in ("code_card", "qr_generate", "text_type"):
+            if "quillbot" in u_low or "languagetool" in u_low:
+                demo_input = "Me and my team uses this tool every day to fix grammar mistakes."
+            elif "convertcase" in u_low:
                 demo_input = "ACCIDENTALLY TYPED EVERYTHING IN ALL CAPS LOCK!"
+            elif "cyberchef" in u_low:
+                demo_input = "SGVsbG8gV29ybGQhIERhaWx5IFdlYiBTaG9ydGN1dHM="
+
+            if "cyberchef" in u_low:
+                click_matching_buttons(driver, ["from base64", "magic", "to hex"], max_clicks=1, pause_after=0.6, scroll=False)
+
             editors = [
-                e for e in driver.find_elements(By.CSS_SELECTOR, "textarea, input[type='text'], [contenteditable='true']")
+                e for e in driver.find_elements(
+                    By.CSS_SELECTOR,
+                    "textarea, input[type='text'], [contenteditable='true'], .lt-textarea, #input-text"
+                )
                 if e.is_displayed()
             ]
             if editors:
@@ -439,15 +475,15 @@ def capture_single_tool_demo(tool, idx=0, quick_mode=False):
                 except Exception:
                     pass
                 for chunk in [demo_input[i:i + 16] for i in range(0, len(demo_input), 16)]:
-                    if time.time() >= deadline - 4.2:
+                    if time.time() >= deadline - 4.0:
                         break
                     editors[0].send_keys(chunk)
-                    time.sleep(0.32)
+                    time.sleep(0.30)
+
             action_keywords = [
-                "check grammar", "fix all", "fix", "paraphrase",
-                "title case", "sentence case", "lower case", "alternating case",
-                "convert", "decode", "generate example", "generate",
-                "format", "beautify", "solve", "export", "copy"
+                "check grammar", "fix all", "fix",
+                "title case", "sentence case", "lower case",
+                "bake", "convert", "decode", "format", "beautify", "solve"
             ]
             click_matching_buttons(driver, action_keywords, max_clicks=2, pause_after=1.0, scroll=False)
             while time.time() < deadline:
@@ -580,6 +616,8 @@ def build_video_sequence(captured_items, style, total_duration):
             [
                 "ffmpeg", "-y", "-ss", "0.5", "-i", raw_vid,
                 "-vf",
+                f"scale=1080:1920:force_original_aspect_ratio=decrease,"
+                f"pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x090d16,"
                 f"drawtext=text='{label_txt}':fontcolor={badge_bg}:fontsize=34:box=1:boxcolor=black@0.88:"
                 f"boxborderw=14:x=(w-text_w)/2:y=78,"
                 f"drawtext=text='@DailyWebShortcuts':fontcolor=white@0.88:fontsize=25:x=(w-text_w)/2:y=152,"
