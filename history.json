@@ -100,7 +100,7 @@
     "tool_url": "https://miro.com",
     "topic_angle": "Infinite canvas collaboration",
     "beacons_label": "⚡ Miro — Infinite Visual Whiteboard",
-    "views": 124,
+    "views": 126,
     "likes": 1
   },
   {
@@ -115,7 +115,7 @@
     "tool_url": "https://lucidchart.com",
     "topic_angle": "Professional flowchart diagrams",
     "beacons_label": "⚡ Lucidchart — Instant Flowchart Builder",
-    "views": 124,
+    "views": 126,
     "likes": 1
   },
   {
@@ -130,7 +130,7 @@
     "tool_url": "https://xmind.app",
     "topic_angle": "Fast mind map maker",
     "beacons_label": "⚡ XMind — Quick Mind Mapping",
-    "views": 124,
+    "views": 126,
     "likes": 1
   },
   {
@@ -145,7 +145,7 @@
     "tool_url": "https://cssgradient.io",
     "topic_angle": "design smooth linear and radial gradients and copy ready-to-use CSS",
     "beacons_label": "CSS Gradient — Visual Gradient Background Builder",
-    "views": 147,
+    "views": 148,
     "likes": 1
   },
   {
@@ -160,7 +160,7 @@
     "tool_url": "https://www.photopea.com",
     "topic_angle": "edit PSD, PNG, and RAW photos with layers right inside your browser like Photoshop",
     "beacons_label": "Photopea — Free Browser Photo Editor With Layers",
-    "views": 147,
+    "views": 148,
     "likes": 1
   },
   {
@@ -175,7 +175,7 @@
     "tool_url": "https://neumorphism.io",
     "topic_angle": "generate soft UI shadows and clean CSS code visually with sliders",
     "beacons_label": "Neumorphism.io — Soft UI CSS Shadow Generator",
-    "views": 147,
+    "views": 148,
     "likes": 1
   },
   {
@@ -190,7 +190,7 @@
     "tool_url": "https://colorhunt.co",
     "topic_angle": "browse thousands of curated four-color palettes for websites and branding",
     "beacons_label": "Color Hunt — Curated Color Palettes for Designers",
-    "views": 36,
+    "views": 37,
     "likes": 0
   },
   {
@@ -205,7 +205,7 @@
     "tool_url": "https://jakearchibald.github.io/svgomg/",
     "topic_angle": "clean up and optimize messy SVG vector code visually in real time",
     "beacons_label": "SVGOMG — Visual SVG Vector Optimizer",
-    "views": 0,
+    "views": 1,
     "likes": 0
   },
   {
@@ -220,7 +220,7 @@
     "tool_url": "https://www.ilovepdf.com/pdf_to_word",
     "topic_angle": "convert locked PDF documents into editable Word files quickly",
     "beacons_label": "iLovePDF to Word — Convert PDFs Into Editable Docs",
-    "views": 0,
+    "views": 1,
     "likes": 0
   },
   {
@@ -235,6 +235,51 @@
     "tool_url": "https://www.worldtimebuddy.com",
     "topic_angle": "compare multiple global time zones visually to schedule meetings effortlessly",
     "beacons_label": "World Time Buddy — Visual Global Time Zone Converter",
+    "views": 1,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "wqnIMwu5yko",
+    "format_type": "top3",
+    "hook_angle_id": "before_after",
+    "hook_line": "Stop wasting time searching for hidden web utilities.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "Fancy Border Radius",
+    "tool_domain": "9elements.github.io/fancy-border-radius",
+    "tool_url": "https://9elements.github.io/fancy-border-radius/",
+    "topic_angle": "sculpt organic blob shapes with 8-point CSS border-radius handles",
+    "beacons_label": "Fancy Border Radius — Organic CSS Shape Builder",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "wqnIMwu5yko",
+    "format_type": "top3",
+    "hook_angle_id": "before_after",
+    "hook_line": "Stop wasting time searching for hidden web utilities.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "tldraw",
+    "tool_domain": "tldraw.com",
+    "tool_url": "https://www.tldraw.com",
+    "topic_angle": "brainstorm on an ultra-fast infinite canvas with zero login required",
+    "beacons_label": "tldraw — Fast Infinite Collaborative Whiteboard",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "wqnIMwu5yko",
+    "format_type": "top3",
+    "hook_angle_id": "before_after",
+    "hook_line": "Stop wasting time searching for hidden web utilities.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "Character Count",
+    "tool_domain": "charactercountonline.com",
+    "tool_url": "https://www.charactercountonline.com",
+    "topic_angle": "measure exact character and byte limits for social captions and SEO titles",
+    "beacons_label": "Character Count Online — Exact Social & SEO Limit Checker",
     "views": 0,
     "likes": 0
   }

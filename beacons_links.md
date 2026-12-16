@@ -1,5 +1,8 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **Character Count Online — Exact Social & SEO Limit Checker**: https://www.charactercountonline.com
+- **tldraw — Fast Infinite Collaborative Whiteboard**: https://www.tldraw.com
+- **Fancy Border Radius — Organic CSS Shape Builder**: https://9elements.github.io/fancy-border-radius/
 - **World Time Buddy — Visual Global Time Zone Converter**: https://www.worldtimebuddy.com
 - **iLovePDF to Word — Convert PDFs Into Editable Docs**: https://www.ilovepdf.com/pdf_to_word
 - **SVGOMG — Visual SVG Vector Optimizer**: https://jakearchibald.github.io/svgomg/
