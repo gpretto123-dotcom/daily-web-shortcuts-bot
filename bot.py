@@ -572,8 +572,8 @@ def render_final_video(audio_file, ass_file, clip_files, duration, output_file="
             "-i", "inputs.txt", "-i", audio_file,
             "-filter_complex", filter_complex,
             "-map", "[v]", "-map", "[a]", "-t", str(duration),
-            "-c:v", "libx264", "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt",
-            "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "medium",
+            "-crf", "15", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", output_file
         ],
         check=True
