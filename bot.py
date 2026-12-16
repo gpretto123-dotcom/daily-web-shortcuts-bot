@@ -597,22 +597,12 @@ def upload_to_youtube(video_path, metadata, tools_list):
     youtube = get_youtube_service()
     tools_desc = "\n".join([f"- {t['tool_name']} ({t['tool_domain']})" for t in tools_list])
     publish_at = get_next_publish_time_iso()
-
-    if publish_at:
-                "status": {
-            "privacyStatus": "unlisted",
-            # "publishAt": publish_time,
-            "selfDeclaredMadeForKids": False,
-        },
-
-        }
-        print(f"Scheduling exact YouTube publishAt: {publish_at}")
-    else:
-        status_block = {
-            "privacyStatus": "unlisted",
-            "selfDeclaredMadeForKids": False
-        }
-
+    
+    status_block = {
+        "privacyStatus": "unlisted",
+        "selfDeclaredMadeForKids": False
+    }
+    
     body = {
         "snippet": {
             "title": f"{metadata['title'][:88]} #shorts",
