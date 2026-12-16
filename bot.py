@@ -305,31 +305,32 @@ def analyze_performance_and_pick_strategy(history):
     return chosen_format, chosen_angle, winning_hooks
 
 def select_fresh_verified_tools(history, count_needed, extra_banned=None):
-    today = datetime.datetime.now(datetime.timezone.utc).date()
-    blocked_21d = set()
-    for item in history:
-        dom = item.get("tool_domain", "").lower()
-        if not dom:
-            continue
-        try:
-            pub_date = datetime.datetime.strptime(item.get("date", ""), "%Y-%m-%d").date()
-            if (today - pub_date).days < 21:
-                blocked_21d.add(dom)
-        except Exception:
-            blocked_21d.add(dom)
-
+    used_domains = {item.get("tool_domain", "").lower() for item in history if item.get("tool_domain")}
     if extra_banned:
-        blocked_21d.update(d.lower() for d in extra_banned if d)
+        used_domains.update(d.lower() for d in extra_banned if d)
 
-    candidates = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in blocked_21d]
-    if len(candidates) < count_needed:
-        recent_6 = {item.get("tool_domain", "").lower() for item in history[-6:]}
-        if extra_banned:
-            recent_6.update(d.lower() for d in extra_banned if d)
-        candidates = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in recent_6] or VERIFIED_TOOLS
+    discovered = []
+    try:
+        res = call_gemini_json(
+            f"Suggest {count_needed + 2} real, genuinely useful, 100% free web apps/tools that work IMMEDIATELY in a mobile browser WITHOUT signup or login walls. "
+            f"FORBIDDEN DOMAINS (already used): {json.dumps(list(used_domains)[-120:])}. "
+            "Return strictly valid JSON: {\"tools\": [{\"tool_name\": \"...\", \"tool_domain\": \"example.com\", \"tool_url\": \"https://example.com\", \"real_use\": \"short accurate description\", \"demo_input\": \"sample text if needed\"}]}"
+        )
+        for t in res.get("tools", []):
+            dom = (t.get("tool_domain") or "").lower().strip()
+            url = (t.get("tool_url") or "").strip()
+            if dom and url.startswith("http") and dom not in used_domains:
+                discovered.append(t)
+    except Exception as e:
+        print(f"Live tool discovery fallback: {e}")
 
-    selected = random.sample(candidates, min(count_needed, len(candidates)))
-    return [dict(t) for t in selected]
+    if len(discovered) >= count_needed:
+        return discovered[:count_needed]
+
+    candidates = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in used_domains] or VERIFIED_TOOLS
+    needed = count_needed - len(discovered)
+    discovered.extend(dict(t) for t in random.sample(candidates, min(needed, len(candidates))))
+    return discovered[:count_needed]
 
 def call_gemini_json(prompt):
     from google.genai import types
@@ -345,31 +346,15 @@ def call_gemini_json(prompt):
                 resp = local_client.models.generate_content(
                     model=model_name,
                     contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        temperature=0.7,
-                    ),
+                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.7),
                 )
-                raw = (resp.text or "").strip()
-                raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
+                raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", (resp.text or "").strip(), flags=re.I).strip()
                 return json.loads(raw)
             except Exception as e:
                 last_err = e
                 print(f"Model {model_name} warning: {e}")
                 time.sleep(2)
-        try:
-            discovered = [
-                m.name.replace("models/", "")
-                for m in local_client.models.list()
-                if "gemini" in m.name and "flash" in m.name
-            ]
-            if discovered:
-                models = discovered[:3]
-        except Exception:
-            pass
-        wait_sec = 5 * (attempt + 1)
-        print(f"API busy, waiting {wait_sec}s before retry...")
-        time.sleep(wait_sec)
+        time.sleep(4 * (attempt + 1))
 
     raise RuntimeError(f"Gemini generation failed: {last_err}")
 
