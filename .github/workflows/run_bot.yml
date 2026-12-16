@@ -1,9 +1,9 @@
 name: Daily Shorts Bot
 
 on:
-  schedule:
-    - cron: '0 12 * * *'
-    - cron: '0 20 * * *'
+  #schedule:
+    #- cron: '0 12 * * *'
+    #- cron: '0 20 * * *'
   workflow_dispatch:
 
 permissions:
