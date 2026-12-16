@@ -1,21 +1,6 @@
 [
   {
     "date": "2026-12-16",
-    "video_id": "vQ_EZTb4Tl4",
-    "format_type": "single",
-    "hook_angle_id": "before_after",
-    "hook_line": "Watch how fast this free website gets the job done with zero sign up.",
-    "title": "This Free Website Compresses Any Image Instantly",
-    "tool_name": "TinyPNG",
-    "tool_domain": "tinypng.com",
-    "tool_url": "https://tinypng.com",
-    "topic_angle": "smartly compress WebP, PNG, and JPEG images for faster websites",
-    "beacons_label": "TinyPNG — Smart WebP, PNG & JPEG Compressor",
-    "views": 1,
-    "likes": 0
-  },
-  {
-    "date": "2026-12-16",
     "video_id": "V0Hoq4hQIbQ",
     "format_type": "single",
     "hook_angle_id": "before_after",
@@ -26,7 +11,7 @@
     "tool_url": "https://squoosh.app",
     "topic_angle": "Compress, resize, and convert images directly in the browser with advanced codecs like WebP and AVIF without losing quality.",
     "beacons_label": "",
-    "views": 0,
+    "views": 2,
     "likes": 0
   },
   {
@@ -55,6 +40,21 @@
     "tool_domain": "tools.pdf24.org",
     "tool_url": "https://tools.pdf24.org",
     "topic_angle": "Merge, compress, sign, and convert PDF files directly in your mobile browser with no watermarks or file size limits.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "-sXaiCx1Ces",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "Watch how fast this free website maps out ideas.",
+    "title": "Sketch Ideas Instantly With This Free Whiteboard Tool!",
+    "tool_name": "Excalidraw",
+    "tool_domain": "excalidraw.com",
+    "tool_url": "https://excalidraw.com",
+    "topic_angle": "A virtual whiteboarding tool that lets you easily sketch hand-drawn like diagrams, brainstorm ideas, and collaborate instantly.",
     "beacons_label": "",
     "views": 0,
     "likes": 0
