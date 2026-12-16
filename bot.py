@@ -315,24 +315,38 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
     selected = random.sample(candidates, min(count_needed, len(candidates)))
     return [dict(t) for t in selected]
 def call_gemini_json(prompt):
-    models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
+def call_gemini_json(prompt):
+    import json
+    from google import genai
+    from google.genai import types
+
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    client = genai.Client(api_key=api_key)
+    models = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]
     last_err = None
-    for m in models:
-        for _ in range(2):
+
+    for attempt in range(3):
+        for model_name in models:
             try:
                 resp = client.models.generate_content(
-                    model=m,
+                    model=model_name,
                     contents=prompt,
-                    config={"response_mime_type": "application/json"}
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.7,
+                    ),
                 )
-                raw = resp.text.strip()
-                if raw.startswith("```"):
-                    raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+                raw = (resp.text or "").strip()
+                raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
                 return json.loads(raw)
             except Exception as e:
-                print(f"Model {m} warning: {e}")
                 last_err = e
-                time.sleep(6)
+                print(f"Model {model_name} warning: {e}")
+                time.sleep(2)
+        wait_sec = 5 * (attempt + 1)
+        print(f"API busy, waiting {wait_sec}s before retry...")
+        time.sleep(wait_sec)
+
     raise RuntimeError(f"Gemini generation failed: {last_err}")
 
 def generate_content_plan(format_type, angle, winning_hooks, history, extra_banned=None):
