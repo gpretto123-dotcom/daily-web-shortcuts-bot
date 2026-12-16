@@ -11,7 +11,7 @@
     "tool_url": "https://9elements.github.io/fancy-border-radius/",
     "topic_angle": "sculpt organic blob shapes with 8-point CSS border-radius handles",
     "beacons_label": "Fancy Border Radius — Organic CSS Shape Builder",
-    "views": 0,
+    "views": 4,
     "likes": 0
   },
   {
@@ -26,7 +26,7 @@
     "tool_url": "https://www.tldraw.com",
     "topic_angle": "brainstorm on an ultra-fast infinite canvas with zero login required",
     "beacons_label": "tldraw — Fast Infinite Collaborative Whiteboard",
-    "views": 0,
+    "views": 4,
     "likes": 0
   },
   {
@@ -41,7 +41,7 @@
     "tool_url": "https://www.charactercountonline.com",
     "topic_angle": "measure exact character and byte limits for social captions and SEO titles",
     "beacons_label": "Character Count Online — Exact Social & SEO Limit Checker",
-    "views": 0,
+    "views": 4,
     "likes": 0
   },
   {
@@ -56,7 +56,7 @@
     "tool_url": "https://app.haikei.app",
     "topic_angle": "generate unique SVG waves, blobs, and layered backgrounds in one click",
     "beacons_label": "Haikei — Custom SVG Wave & Blob Generator",
-    "views": 3,
+    "views": 5,
     "likes": 0
   },
   {
@@ -71,7 +71,7 @@
     "tool_url": "https://regexr.com",
     "topic_angle": "build and validate regex patterns visually with instant reference tooltips",
     "beacons_label": "RegExr — Visual Regex Pattern Builder",
-    "views": 3,
+    "views": 5,
     "likes": 0
   },
   {
@@ -86,7 +86,7 @@
     "tool_url": "https://tools.pdf24.org/en/compress-pdf",
     "topic_angle": "compress and optimize PDF documents completely free with zero page limits",
     "beacons_label": "PDF24 — Free Unlimited PDF Compressor & Toolkit",
-    "views": 0,
+    "views": 1,
     "likes": 0
   },
   {
@@ -101,7 +101,7 @@
     "tool_url": "https://jwt.io",
     "topic_angle": "decode and inspect JSON Web Token headers and payloads safely in browser",
     "beacons_label": "JWT.io — Decode & Inspect JSON Web Tokens",
-    "views": 0,
+    "views": 1,
     "likes": 0
   },
   {
@@ -116,7 +116,7 @@
     "tool_url": "https://animista.net/play/basic",
     "topic_angle": "preview smooth CSS keyframe animations live and export only the code you need",
     "beacons_label": "Animista — On-Demand CSS Animation Playground",
-    "views": 0,
+    "views": 1,
     "likes": 0
   },
   {
@@ -191,6 +191,51 @@
     "tool_url": "https://libraries.excalidraw.com",
     "topic_angle": "grab hundreds of free hand-drawn UI, cloud, and flowchart icon packs",
     "beacons_label": "Excalidraw Libraries — Free Diagram & Architecture Icon Packs",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "85ps6sbC-Gc",
+    "format_type": "top3",
+    "hook_angle_id": "before_after",
+    "hook_line": "These three hidden websites solve annoying daily tech problems instantly.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "LanguageTool",
+    "tool_domain": "languagetool.org",
+    "tool_url": "https://languagetool.org",
+    "topic_angle": "catch grammar, spelling, and style mistakes across 30 languages free",
+    "beacons_label": "LanguageTool — Free Grammar & Style Proofreader",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "85ps6sbC-Gc",
+    "format_type": "top3",
+    "hook_angle_id": "before_after",
+    "hook_line": "These three hidden websites solve annoying daily tech problems instantly.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "SVGOMG",
+    "tool_domain": "jakearchibald.github.io/svgomg",
+    "tool_url": "https://jakearchibald.github.io/svgomg/",
+    "topic_angle": "clean up and optimize messy SVG vector code visually in real time",
+    "beacons_label": "SVGOMG — Visual SVG Vector Optimizer",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-16",
+    "video_id": "85ps6sbC-Gc",
+    "format_type": "top3",
+    "hook_angle_id": "before_after",
+    "hook_line": "These three hidden websites solve annoying daily tech problems instantly.",
+    "title": "3 Insanely Useful Websites You Need Right Now!",
+    "tool_name": "Desmos Graphing",
+    "tool_domain": "desmos.com",
+    "tool_url": "https://www.desmos.com/calculator",
+    "topic_angle": "plot interactive math equations and waves instantly in your browser",
+    "beacons_label": "Desmos — Free Interactive Graphing Calculator",
     "views": 0,
     "likes": 0
   }

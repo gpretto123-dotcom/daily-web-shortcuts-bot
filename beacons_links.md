@@ -1,5 +1,8 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **Desmos — Free Interactive Graphing Calculator**: https://www.desmos.com/calculator
+- **SVGOMG — Visual SVG Vector Optimizer**: https://jakearchibald.github.io/svgomg/
+- **LanguageTool — Free Grammar & Style Proofreader**: https://languagetool.org
 - **Excalidraw Libraries — Free Diagram & Architecture Icon Packs**: https://libraries.excalidraw.com
 - **Cleanup.pictures — Erase Unwanted Objects From Photos**: https://cleanup.pictures
 - **iLovePDF Split — Extract Pages From Any PDF**: https://www.ilovepdf.com/split_pdf
