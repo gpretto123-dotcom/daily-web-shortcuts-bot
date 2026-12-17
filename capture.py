@@ -57,6 +57,10 @@ def is_bg_removal_tool(tool):
     t = _tool_text(tool)
     return ("background" in t and any(k in t for k in ("remove", "erase", "cutout", "cut out", "transparent"))) or "remove.bg" in t
 
+def is_canvas_tool(tool):
+    t = _tool_text(tool)
+    return any(k in t for k in ("draw", "sketch", "whiteboard", "diagram", "paint", "canvas", "flowchart", "doodle"))
+
 def is_merge_tool(tool):
     return any(k in _tool_text(tool) for k in ("merge", "combine", "join "))
 
@@ -340,15 +344,19 @@ def verify_success_proof(video_path, tool):
         subprocess.run(["ffmpeg", "-y", "-ss", f"{max(0.0, dur - off):.2f}", "-i", video_path, "-frames:v", "1", "-vf", "scale=540:960", out],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         frames.append(out)
+    canvas_rule = (
+        "EXCEPTION for drawing/whiteboard/diagram tools: a clearly visible drawing or diagram created on the canvas (recognizable shapes, strokes or connected boxes, "
+        "tool UI still visible, no error) COUNTS as proof_visible=true with proof_type 'canvas'; an empty or barely touched canvas does not. "
+    ) if is_canvas_tool(tool) else ""
     res = _vision_json(
         f"These are the LAST frames of a demo of '{tool.get('tool_name')}' ({tool.get('real_use')}). "
         "proof_visible=true ONLY if the finished RESULT is visible: a ready download button/file name with size, a generated link, a QR code, "
         "or a real final number (e.g. size before/after, percentage saved, count, converted value) produced by the tool. "
-        "Input only (just uploaded file), empty states, spinners, 'processing', or untouched default screens are NOT proof. "
+        f"{canvas_rule}" "Input only (just uploaded file), empty states, spinners, 'processing', or untouched default screens are NOT proof. "
         "red_error_visible=true if any red error or failure message is on screen. main_button_disabled=true if the main action button is greyed out/disabled. "
         "blocking_popup=true if a cookie/login/paywall popup covers the tool. "
         "readable_numbers = numbers, percentages or file sizes literally readable in the frames, exactly as displayed (max 4, empty list if none). "
-        "Return JSON: {\"proof_visible\":bool,\"proof_type\":\"download|link|qr|number|other|none\",\"proof_text\":\"what is shown\","
+        "Return JSON: {\"proof_visible\":bool,\"proof_type\":\"download|link|qr|number|canvas|other|none\",\"proof_text\":\"what is shown\","
         "\"red_error_visible\":bool,\"main_button_disabled\":bool,\"blocking_popup\":bool,\"readable_numbers\":[\"...\"],\"reason\":\"short\"}",
         frames)
     for p in frames:
