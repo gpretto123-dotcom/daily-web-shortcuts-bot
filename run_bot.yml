@@ -1,0 +1,68 @@
+name: Daily Shorts Bot
+
+on:
+  schedule:
+    # un'ora dopo gli slot di pubblicazione (12:00 e 20:00 UTC): aggiorna la pagina link e rifornisce la coda
+    - cron: '15 13 * * *'
+    - cron: '15 21 * * *'
+  workflow_dispatch:
+    inputs:
+      max_videos:
+        description: 'Quanti video produrre al massimo in questo run (riempimento iniziale: 7)'
+        default: '2'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-bot
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation xvfb
+
+      - name: Install Python packages
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install --upgrade pillow selenium edge-tts
+
+      - name: Reconcile queue and produce videos
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          MAX_PER_RUN: ${{ inputs.max_videos || '2' }}
+          # avviso coda bassa: configura almeno uno di questi secrets (tutti opzionali)
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python bot.py
+
+      # always(): se un video è già stato caricato ma il run fallisce dopo, la coda deve comunque essere salvata
+      - name: Save queue, recipes, history and live webpage
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add queue.json recipes.json history.json beacons_links.md index.html 2>/dev/null || true
+          git commit -m "Update queue, recipes, history and link-in-bio page" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push
