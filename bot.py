@@ -49,7 +49,7 @@ OUTRO_ANGLES = [
     "End with a practical save reminder: 'Hit save so you actually have this next time you need it.'",
     "End with a casual bio mention: 'All direct links are waiting in my bio if you want to test them.'",
     "DO NOT add any call-to-action at the end. Stop speaking immediately after the last feature so the video loops fast.",
-    "End with a smooth replay loop: 'And that is honestly why...' so it flows right back into the opening line.",
+    "End with a specific comment question about the viewer's own use case.",
     "End with a peer-to-peer share prompt: 'Send this to someone who still wastes hours doing this manually.'",
     "End with a crisp punchline on cost: 'Zero downloads, zero subscriptions, right inside your browser.'",
     "End with a short follow prompt: 'Follow for a new free browser shortcut every single day.'",
@@ -63,14 +63,7 @@ VOICES = [
     {"voice": "en-US-EmmaMultilingualNeural", "accent_ass": "&H0066FF66&", "badge": "0x66FF66"}
 ]
 
-BGM_TRACKS = [
-    "0.045*sin(2*PI*(220*lt(mod(t,8),2)+174.61*between(mod(t,8),2,4)+261.63*between(mod(t,8),4,6)+196.00*gte(mod(t,8),6))*t)*(0.65+0.35*sin(2*PI*2*t))+0.028*sin(2*PI*523.25*t)*(0.5+0.5*cos(2*PI*4*t))",
-    "0.045*sin(2*PI*(261.63*lt(mod(t,8),2)+220.00*between(mod(t,8),2,4)+174.61*between(mod(t,8),4,6)+196.00*gte(mod(t,8),6))*t)*(0.6+0.4*sin(2*PI*2.5*t))+0.026*sin(2*PI*659.25*t)*(0.5+0.5*sin(2*PI*5*t))",
-    "0.045*sin(2*PI*(293.66*lt(mod(t,8),2)+220.00*between(mod(t,8),2,4)+246.94*between(mod(t,8),4,6)+196.00*gte(mod(t,8),6))*t)*(0.65+0.35*cos(2*PI*2*t))+0.026*sin(2*PI*587.33*t)*(0.5+0.5*sin(2*PI*3*t))",
-    "0.045*sin(2*PI*(164.81*lt(mod(t,8),2)+130.81*between(mod(t,8),2,4)+196.00*between(mod(t,8),4,6)+146.83*gte(mod(t,8),6))*t)*(0.7+0.3*sin(2*PI*3*t))+0.028*sin(2*PI*493.88*t)*(0.5+0.5*cos(2*PI*6*t))",
-    "0.045*sin(2*PI*(246.94*lt(mod(t,8),2)+196.00*between(mod(t,8),2,4)+220.00*between(mod(t,8),4,6)+164.81*gte(mod(t,8),6))*t)*(0.6+0.4*sin(2*PI*2*t))+0.026*sin(2*PI*739.99*t)*(0.5+0.5*sin(2*PI*4*t))",
-    "0.045*sin(2*PI*(196.00*lt(mod(t,8),2)+164.81*between(mod(t,8),2,4)+146.83*between(mod(t,8),4,6)+174.61*gte(mod(t,8),6))*t)*(0.65+0.35*sin(2*PI*1.8*t))+0.026*sin(2*PI*587.33*t)*(0.5+0.5*cos(2*PI*3.6*t))"
-]
+MUSIC_DIR = "music"  # metti qui brani con licenza che consente l'uso (mp3, wav, m4a)
 
 def load_verified_tools():
     if not os.path.exists(TOOLS_FILE):
@@ -300,47 +293,31 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
         discovered.extend(dict(t) for t in random.sample(candidates, min(needed, len(candidates))))
     return discovered[:count_needed]
 
-def generate_content_plan(format_type, angle, winning_hooks, history, extra_banned=None):
-    count_needed = 3 if format_type == "top3" else 1
-    chosen_tools = select_fresh_verified_tools(history, count_needed, extra_banned=extra_banned)
-    past_hooks = [item.get("hook_line", "") for item in history[-25:] if item.get("hook_line")]
-    win_hint = f"Top performing hooks:\n{chr(10).join(winning_hooks)}" if winning_hooks else ""
-    tools_brief = json.dumps([{"tool_name": t["tool_name"], "tool_domain": t["tool_domain"], "what_it_actually_does": t["real_use"]} for t in chosen_tools])
-    mode_desc = "TOP 3 USEFUL WEBSITES (cover all 3 rapidly in exact order)" if len(chosen_tools) > 1 else "SINGLE LIVE SCREEN DEMO"
-
+def write_script(demo, angle, history, max_words):
+    """Scrive la voce DOPO la registrazione, guardando ciò che è successo davvero."""
+    tool = demo["tool"]
+    past = [i.get("hook_line", "") for i in history[-25:] if i.get("hook_line")]
+    events = [{"second": round(e["t"], 1), "action": e["type"], "target": e["label"]} for e in demo["events"]]
+    take = tool.get("my_take", "")
     prompt = f"""
-    You are an authentic tech creator making a YouTube Short showing real screen demos of free websites.
-    Format: {mode_desc}. Website(s): {tools_brief}.
-    Hook angle: {angle['prompt']}
-    {win_hint}
-    FORBIDDEN OPENING HOOKS: {json.dumps(past_hooks)}
-    RULES:
-    1. Cover ONLY the {len(chosen_tools)} website(s) above in exact order, describing ONLY their true function.
-    2. Write natural spoken English (72-85 words) with crisp short sentences (6-10 words each) like a real creator.
-    3. Say clean spoken brand names (e.g. "Small PDF", "World Time Buddy") instead of URLs with slashes or underscores.
-    4. Closing style: {random.choice(OUTRO_ANGLES)}
-    Return strictly JSON: {{"hook_line":"...","script_text":"...","tags":["ai tools","useful websites","productivity"],"title":"...","description":"..."}}
+    Write the voiceover for a YouTube Short. The 3 images are the start, middle and END of the real screen recording.
+    Tool: {tool.get('tool_name')} ({tool.get('tool_domain')}). Claimed use: {tool.get('real_use')}.
+    Recorded actions in order: {json.dumps(events)}
+    Creator's own opinion (use it if present, never invent one): {json.dumps(take)}
+    Hook angle: {angle['prompt']}. Forbidden openings: {json.dumps(past)}
+    Rules:
+    - At most {max_words} words, plain spoken English, one concrete problem.
+    - First sentence: the problem or the visible result, under 10 words.
+    - Follow the order of the actions. Mention ONLY features and numbers visible in the images. No invented savings, no AI/codec names that are not on screen.
+    - No personal experiences you cannot know. No "99% don't know", no hype.
+    - Ending: {random.choice(OUTRO_ANGLES)}
+    Return JSON: {{"matches_tool": true/false, "hook_line":"first sentence","on_screen_hook":"max 5 words","script_text":"...","title":"under 70 chars","description":"2 sentences","tags":["..."]}}
+    Set matches_tool=false if the images do not show the tool producing a result.
     """
-    meta = call_gemini_json(prompt)
-    for t in chosen_tools:
-        t["topic_angle"] = t["real_use"]
-    meta["tools"] = chosen_tools
-    return meta
-
-def generate_verified_script(active_tools, angle, winning_hooks, history):
-    past_hooks = [item.get("hook_line", "") for item in history[-25:] if item.get("hook_line")]
-    tools_brief = json.dumps([{"tool_name": t["tool_name"], "tool_domain": t["tool_domain"], "what_it_actually_does": t.get("real_use", "")} for t in active_tools])
-    n = len(active_tools)
-    prompt = f"""
-    Write a natural spoken YouTube Short script (70-82 words) covering ONLY these {n} website(s) in exact order: {tools_brief}.
-    Hook angle: {angle['prompt']}. FORBIDDEN HOOKS: {json.dumps(past_hooks)}.
-    Say clean spoken brand names (never raw URLs with slashes/underscores) and end with: "Save this before you lose it, and grab all links in my bio!"
-    Return strictly JSON: {{"hook_line":"...","script_text":"...","tags":["ai tools","useful websites","productivity"],"title":"...","description":"..."}}
-    """
-    try:
-        return call_gemini_json(prompt)
-    except Exception:
+    meta = _vision_json(prompt, extract_keyframes(demo))
+    if not meta or not meta.get("matches_tool") or not meta.get("script_text"):
         return None
+    return meta
 
 def generate_voice_and_subs(text, voice, output_wav="voice.wav", output_vtt="subs.vtt"):
     clean_speech = re.sub(r"\s+", " ", text).strip()
@@ -435,32 +412,33 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         f.write(header + "\n".join(events) + "\n")
     return ass_path
 
-from capture import capture_single_tool_demo, build_video_sequence
+from capture import capture_single_tool_demo, build_video_sequence, extract_keyframes, media_duration, _vision_json
 
-def render_final_video(audio_file, ass_file, clip_files, duration, output_file="final_short.mp4"):
-    with open("inputs.txt", "w") as f:
-        for c in clip_files:
-            f.write(f"file '{c}'\n")
-
-    bgm_expr = random.choice(BGM_TRACKS)
-    filter_complex = (
-        f"[0:v]ass={ass_file},format=yuv420p[v];"
-        f"aevalsrc='{bgm_expr}':d={duration + 1}:s=44100,"
-        f"highpass=f=140,lowpass=f=1800,aformat=sample_rates=44100:channel_layouts=stereo[bgm];"
-        f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=1.20[voice];"
-        f"[voice][bgm]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]"
+def render_final_video(audio_file, ass_file, video_file, duration, domain, hook, output_file="final_short.mp4"):
+    for name, text in (("hook.txt", hook.upper()[:34]), ("domain.txt", domain)):
+        with open(name, "w", encoding="utf-8") as f:
+            f.write(text)
+    video = (
+        f"[0:v]ass={ass_file},"
+        "drawtext=textfile=hook.txt:expansion=none:fontcolor=white:fontsize=56:box=1:boxcolor=black@0.85:boxborderw=20:x=(w-text_w)/2:y=230:enable='lt(t,2.5)',"
+        "drawtext=textfile=domain.txt:expansion=none:fontcolor=white:fontsize=34:box=1:boxcolor=black@0.7:boxborderw=12:x=(w-text_w)/2:y=h-320,"
+        "format=yuv420p[v]"
     )
-    subprocess.run([
-        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "inputs.txt", "-i", audio_file,
-        "-filter_complex", filter_complex, "-map", "[v]", "-map", "[a]", "-t", str(duration),
-        "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", output_file
-    ], check=True)
-
-    video_dur = float(subprocess.check_output([
-        "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration",
-        "-of", "default=noprint_wrappers=1:nokey=1", output_file
-    ]).decode().strip())
+    inputs = ["-i", video_file, "-i", audio_file]
+    tracks = [os.path.join(MUSIC_DIR, f) for f in os.listdir(MUSIC_DIR) if f.lower().endswith((".mp3", ".wav", ".m4a"))] if os.path.isdir(MUSIC_DIR) else []
+    loud = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]"
+    if tracks:
+        inputs += ["-stream_loop", "-1", "-i", random.choice(tracks)]
+        audio = ("[1:a]aformat=sample_rates=44100:channel_layouts=stereo[vo];"
+                 "[2:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=0.10[m];"
+                 f"[vo][m]amix=inputs=2:duration=first:normalize=0,{loud}")
+    else:
+        audio = f"[1:a]aformat=sample_rates=44100:channel_layouts=stereo,{loud}"
+    subprocess.run(["ffmpeg", "-y", *inputs, "-filter_complex", f"{video};{audio}", "-map", "[v]", "-map", "[a]",
+                    "-t", str(duration), "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+                    "-c:a", "aac", "-b:a", "192k", output_file], check=True)
+    video_dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration",
+                                               "-of", "default=noprint_wrappers=1:nokey=1", output_file]).decode().strip())
     if video_dur < duration - 0.5:
         raise RuntimeError(f"Video troncato: {video_dur:.1f}s contro {duration:.1f}s di audio")
     return output_file
@@ -489,71 +467,56 @@ def upload_to_youtube(video_path, metadata, tools_list):
     return response["id"]
 
 if __name__ == "__main__":
-    print("Starting video creation v13.0 (Human-Editor Engine + Unlisted Test Mode)...")
+    print("Starting video creation v14 (registra, poi scrivi; unlisted)...")
     history = load_history()
-    chosen_format, chosen_angle, winning_hooks = analyze_performance_and_pick_strategy(history)
-    chosen_voice = random.choice(VOICES)
-
-    banned_domains = []
-    plan, captured, active_tools, planned_count = None, [], [], 1
+    _, angle, _ = analyze_performance_and_pick_strategy(history)
+    voice = random.choice(VOICES)
+    banned, result = [], None
 
     for attempt in range(4):
-        fmt_try = chosen_format if attempt == 0 else "single"
-        plan = generate_content_plan(fmt_try, chosen_angle, winning_hooks, history, extra_banned=banned_domains)
-        tools_try = plan.get("tools", [])[:3]
-        planned_count = len(tools_try)
-        is_top3 = planned_count > 1
-
-        temp_captured = []
-        for idx, t in enumerate(tools_try):
-            ok, raw_v, before_p = capture_single_tool_demo(t, idx=(attempt * 3 + idx), quick_mode=is_top3)
-            if ok:
-                temp_captured.append({"tool": t, "success": True, "raw_video": raw_v, "before_photo": before_p})
-            else:
-                banned_domains.append(t.get("tool_domain", ""))
-
-        if (is_top3 and len(temp_captured) >= 2) or (not is_top3 and len(temp_captured) == 1):
-            captured = temp_captured
-            active_tools = [c["tool"] for c in temp_captured]
-            chosen_format = "top3" if len(active_tools) > 1 else "single"
+        tools = select_fresh_verified_tools(history, 1, extra_banned=banned)
+        if not tools:
             break
-        print(f"Attempt {attempt + 1} incomplete. Retrying...")
+        tool = tools[0]
+        banned.append(tool.get("tool_domain", ""))
+        demo = capture_single_tool_demo(tool, idx=attempt)
+        if not demo:
+            continue
+        # Durata voce proporzionata alla demo (circa 2,6 parole al secondo), tra 8 e 22 secondi
+        max_words = int(min(55, max(22, demo["duration"] * 2.4)))
+        for _ in range(3):
+            plan = write_script(demo, angle, history, max_words)
+            if not plan:
+                break
+            audio, vtt = generate_voice_and_subs(plan["script_text"], voice["voice"])
+            length = media_duration(audio)
+            too_long = length > min(24.0, demo["duration"] / 0.8 + 2.5)
+            too_short = demo["duration"] / 1.8 + 1.2 > length + 0.4
+            if not too_long and not too_short:
+                result = (demo, plan, audio, vtt, length)
+                break
+            max_words = int(max_words * (0.82 if too_long else 1.2))
+        if result:
+            break
 
-    if not captured:
-        raise RuntimeError("Nessun sito ha superato la registrazione interattiva.")
+    if not result:
+        raise RuntimeError("Nessuna demo abbastanza buona: nessun video pubblicato.")
 
-    if len(active_tools) != planned_count:
-        synced_plan = generate_verified_script(active_tools, chosen_angle, winning_hooks, history)
-        if synced_plan:
-            plan.update(synced_plan)
-
-    audio_file, vtt_file = generate_voice_and_subs(plan["script_text"], chosen_voice["voice"])
-    duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", audio_file]).decode().strip())
-    ass_file = vtt_to_ass(vtt_file, chosen_voice["accent_ass"])
-
-    clips = build_video_sequence(captured, chosen_voice, duration)
-    final_video = render_final_video(audio_file, ass_file, clips, duration)
-    video_id = upload_to_youtube(final_video, plan, active_tools)
-
-    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
-    for t in active_tools:
-        history.append({
-            "date": today_str,
-            "video_id": video_id,
-            "format_type": chosen_format,
-            "hook_angle_id": chosen_angle["id"],
-            "hook_line": plan.get("hook_line", ""),
-            "title": plan.get("title", ""),
-            "tool_name": t.get("tool_name", ""),
-            "tool_domain": t.get("tool_domain", ""),
-            "tool_url": t.get("tool_url", ""),
-            "topic_angle": t.get("topic_angle", ""),
-            "beacons_label": t.get("beacons_label", ""),
-            "views": 0,
-            "likes": 0
-        })
-
+    demo, plan, audio, vtt, length = result
+    tool = demo["tool"]
+    sequence = build_video_sequence(demo, length + 0.4)
+    final = render_final_video(audio, vtt_to_ass(vtt, voice["accent_ass"]), sequence, length + 0.4,
+                               tool.get("tool_domain", ""), plan.get("on_screen_hook") or tool.get("tool_name", ""))
+    video_id = upload_to_youtube(final, plan, [tool])
+    history.append({
+        "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+        "video_id": video_id, "format_type": "single", "hook_angle_id": angle["id"],
+        "hook_line": plan.get("hook_line", ""), "title": plan.get("title", ""),
+        "tool_name": tool.get("tool_name", ""), "tool_domain": tool.get("tool_domain", ""),
+        "tool_url": tool.get("tool_url", ""), "topic_angle": tool.get("real_use", ""),
+        "beacons_label": tool.get("beacons_label", ""), "views": 0, "likes": 0,
+    })
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history[-500:], f, indent=2, ensure_ascii=False)
     update_public_pages(history)
-    print("Workflow v13.0 completed!")
+    print("Workflow completato.")
