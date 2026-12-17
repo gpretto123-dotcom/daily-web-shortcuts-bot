@@ -11,7 +11,7 @@
     "tool_url": "https://www.diffchecker.com/text-compare/",
     "topic_angle": "Compare two texts or pieces of code side-by-side to instantly find differences, additions, or deletions.",
     "beacons_label": "",
-    "views": 0,
+    "views": 3,
     "likes": 0
   },
   {
@@ -40,6 +40,21 @@
     "tool_domain": "remove.bg",
     "tool_url": "https://www.remove.bg",
     "topic_angle": "Instantly removes the background from any photo directly in your mobile browser without requiring an app download or account creation.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0
+  },
+  {
+    "date": "2026-12-17",
+    "video_id": "ATZTMABf0kg",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "Watch how fast this free website gets the job done with zero sign up.",
+    "title": "Share files instantly with Wormhole",
+    "tool_name": "Wormhole",
+    "tool_domain": "wormhole.app",
+    "tool_url": "https://wormhole.app",
+    "topic_angle": "End-to-end encrypted file sharing that lets you send files instantly via a link with automatic expiration.",
     "beacons_label": "",
     "views": 0,
     "likes": 0
