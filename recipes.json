@@ -1,0 +1,32 @@
+{
+  "sites": {
+    "calcuquote.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:05:02Z",
+      "last_reason": "demo scartata"
+    },
+    "regex101.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:06:21Z",
+      "last_reason": "demo scartata"
+    },
+    "excalidraw.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:07:05Z",
+      "last_reason": "demo scartata"
+    },
+    "percollate.org": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-17T23:07:21Z",
+      "last_reason": "demo scartata"
+    }
+  }
+}
