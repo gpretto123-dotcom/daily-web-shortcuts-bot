@@ -91,8 +91,8 @@
     "percollate.org": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-17T23:07:21Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-17T23:55:59Z",
       "last_reason": "demo scartata"
     },
     "calcuquote.org": {
@@ -241,6 +241,125 @@
       "suspended_until": null,
       "last_ok": "2026-12-17T23:33:30Z",
       "tool_url": "https://wave.webaim.org"
+    },
+    "squoosh.app": {
+      "successes": 2,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-17T23:54:40Z",
+      "tool_url": "https://squoosh.app"
+    },
+    "diffchecker.com": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "div",
+              "type": "textbox",
+              "text": "",
+              "accept": ""
+            },
+            "text": "The project budget for Q3 is estimated at $45,000 USD."
+          },
+          {
+            "type": "type",
+            "desc": {
+              "tag": "div",
+              "type": "textbox",
+              "text": "",
+              "accept": ""
+            },
+            "text": "The project budget for Q3 is estimated at $52,000 USD."
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "find difference",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-17T23:53:35Z",
+      "tool_url": "https://www.diffchecker.com"
+    },
+    "temp-mail.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:56:07Z",
+      "last_reason": "demo scartata"
+    },
+    "calmlywriter.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:57:12Z",
+      "last_reason": "demo scartata"
+    },
+    "photopea.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:57:23Z",
+      "last_reason": "demo scartata"
+    },
+    "justpaste.it": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:58:10Z",
+      "last_reason": "demo scartata"
+    },
+    "waverecorder.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:58:44Z",
+      "last_reason": "demo scartata"
     }
   }
 }
