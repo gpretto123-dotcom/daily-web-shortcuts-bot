@@ -520,7 +520,7 @@ def produce_one(history, q, recipes, base_angle):
     banned = [it["tool_domain"] for it in q["items"]] + rcp.suspended_domains(recipes)
     result = None
 
-    for attempt in range(4):
+    for attempt in range(7):
         tools = select_fresh_verified_tools(known, 1, extra_banned=banned)
         if not tools:
             break
