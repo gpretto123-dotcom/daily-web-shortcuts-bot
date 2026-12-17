@@ -9,10 +9,11 @@
     },
     "regex101.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-17T23:06:21Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-17T23:21:50Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-07T23:21:50Z"
     },
     "excalidraw.com": {
       "successes": 0,
@@ -26,6 +27,27 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-17T23:07:21Z",
+      "last_reason": "demo scartata"
+    },
+    "calcuquote.org": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-17T23:20:16Z",
+      "last_reason": "demo scartata"
+    },
+    "peridot.solar": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-17T23:21:55Z",
+      "last_reason": "demo scartata"
+    },
+    "resoomer.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-17T23:22:55Z",
       "last_reason": "demo scartata"
     }
   }
