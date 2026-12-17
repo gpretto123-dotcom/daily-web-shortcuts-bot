@@ -252,6 +252,8 @@ def plan_human_demo_steps(driver, tool, dom_map, done=None):
     When typing, use a realistic sentence from study or work (30 to 80 characters), never "Hello world" or "test". For text comparison, the two versions must differ in a meaningful detail such as a date or an amount.
     If the tool merges/combines files and the file input has multiple=false, plan TWO separate upload actions (the bot will send two different files); if multiple=true one upload is enough.
     Stop planning only when the FINAL RESULT is on screen: a download button ready, a generated link, a QR code, or a clear final number. An uploaded file alone is not a result.
+    For drawing/whiteboard/diagram tools: use several 'draw' actions (the bot draws a different larger shape each time) and type a short label, so at least 3 clear elements end up on the canvas. Never stop after a single shape.
+    When a URL or text is needed, use a real, well-known public one (e.g. https://www.wikipedia.org) or a realistic sentence, never a made-up address.
     Allowed actions:
     - {{"type":"upload","target_id":N}}
     - {{"type":"type","target_id":N,"text":"natural short demo text"}}
@@ -345,14 +347,15 @@ def verify_success_proof(video_path, tool):
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         frames.append(out)
     canvas_rule = (
-        "EXCEPTION for drawing/whiteboard/diagram tools: a clearly visible drawing or diagram created on the canvas (recognizable shapes, strokes or connected boxes, "
-        "tool UI still visible, no error) COUNTS as proof_visible=true with proof_type 'canvas'; an empty or barely touched canvas does not. "
+        "EXCEPTION for drawing/whiteboard/diagram tools: the drawing counts as proof_visible=true (proof_type 'canvas') ONLY if there are at least 3 distinct, "
+        "recognizable elements (e.g. shapes joined by arrows, or shapes with a text label) covering a good part of the canvas, tool UI still visible, no error. "
+        "One small shape, a few scribbles or an almost empty canvas do NOT count. "
     ) if is_canvas_tool(tool) else ""
     res = _vision_json(
         f"These are the LAST frames of a demo of '{tool.get('tool_name')}' ({tool.get('real_use')}). "
         "proof_visible=true ONLY if the finished RESULT is visible: a ready download button/file name with size, a generated link, a QR code, "
         "or a real final number (e.g. size before/after, percentage saved, count, converted value) produced by the tool. "
-        f"{canvas_rule}" "Input only (just uploaded file), empty states, spinners, 'processing', or untouched default screens are NOT proof. "
+        f"{canvas_rule}" "A value that was already on screen before the demo acted (defaults/prefilled fields) is NOT proof. Input only (just uploaded file), empty states, spinners, 'processing', or untouched default screens are NOT proof. "
         "red_error_visible=true if any red error or failure message is on screen. main_button_disabled=true if the main action button is greyed out/disabled. "
         "blocking_popup=true if a cookie/login/paywall popup covers the tool. "
         "readable_numbers = numbers, percentages or file sizes literally readable in the frames, exactly as displayed (max 4, empty list if none). "
@@ -485,6 +488,7 @@ def capture_single_tool_demo(tool, idx=0, recipes=None):
         time.sleep(0.6)
         cuts, events, done, rec_rounds, uploaded = [], [], [], [], set()
         upload_n = 0
+        draw_n = 0
 
         for round_num in range(3):
             if round_num:
@@ -548,7 +552,13 @@ def capture_single_tool_demo(tool, idx=0, recipes=None):
                         ActionChains(driver).click_and_hold(el).move_by_offset(int(act.get("dx", 80)), int(act.get("dy", 0))).release().perform()
                         time.sleep(1.0)
                     elif kind == "draw":
-                        ActionChains(driver).move_to_element(el).click_and_hold().move_by_offset(60, 30).move_by_offset(-20, 40).release().perform()
+                        sx, sy = [(-100, -120), (60, 40), (-80, 170)][draw_n % 3]
+                        path = [[(120, 0), (0, 90), (-120, 0), (0, -90)], [(70, -80), (70, 80), (-140, 0)], [(60, 40), (60, -40), (60, 40), (60, -40)]][draw_n % 3]
+                        chain = ActionChains(driver).move_to_element(el).move_by_offset(sx, sy).click_and_hold()
+                        for dx, dy in path:
+                            chain = chain.move_by_offset(dx, dy).pause(0.15)
+                        chain.release().perform()
+                        draw_n += 1
                         time.sleep(0.8)
                     elif kind == "spacebar":
                         for _ in range(3):
