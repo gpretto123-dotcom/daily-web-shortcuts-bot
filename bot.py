@@ -6,10 +6,15 @@ import random
 import datetime
 import subprocess
 import json
+import sys
+import traceback
 from google import genai
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
+import video_queue as vq
+import recipes as rcp
+import notify
 
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 YT_CLIENT_ID = os.getenv("YT_CLIENT_ID")
@@ -54,6 +59,14 @@ VOICES = [
     {"voice": "en-US-BrianMultilingualNeural", "accent_ass": "&H00FFFF00&", "badge": "cyan"},
     {"voice": "en-US-EmmaMultilingualNeural", "accent_ass": "&H0066FF66&", "badge": "0x66FF66"}
 ]
+
+MAX_PER_RUN = int(os.getenv("MAX_PER_RUN", "2"))
+MIN_FINAL, MAX_FINAL = 8.0, 25.0   # durata finale del video, dettata dalle azioni reali
+BLOCKED_DOMAINS = ["12ft.io", "12ft.dev", "12ft.ink"]   # bypass paywall e simili: mai
+
+def is_blocked(domain):
+    d = (domain or "").lower()
+    return any(b in d for b in BLOCKED_DOMAINS)
 
 MUSIC_DIR = "music"  # metti qui brani con licenza che consente l'uso (mp3, wav, m4a)
 
@@ -261,25 +274,27 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
     used_domains = {item.get("tool_domain", "").lower() for item in history if item.get("tool_domain")}
     if extra_banned:
         used_domains.update(d.lower() for d in extra_banned if d)
+    used_domains.update(BLOCKED_DOMAINS)
 
     discovered = []
     try:
         res = call_gemini_json(
             f"Suggest {count_needed + 2} real, genuinely useful, 100% free web apps/tools that work IMMEDIATELY in a mobile browser WITHOUT signup or login walls. "
             f"FORBIDDEN DOMAINS: {json.dumps(list(used_domains)[-120:])}. "
+            "Prefer lesser-known but reliable tools. NEVER paywall bypassers, piracy, downloaders of protected content, or adult/gambling sites. "
             "Return strictly valid JSON: {\"tools\": [{\"tool_name\": \"...\", \"tool_domain\": \"example.com\", \"tool_url\": \"https://example.com\", \"real_use\": \"short accurate description\", \"demo_input\": \"sample text if needed\"}]}"
         )
         for t in res.get("tools", []):
             dom = (t.get("tool_domain") or "").lower().strip()
             url = (t.get("tool_url") or "").strip()
-            if dom and url.startswith("http") and dom not in used_domains:
+            if dom and url.startswith("http") and dom not in used_domains and not is_blocked(dom):
                 discovered.append(t)
     except Exception as e:
         print(f"Discovery fallback: {e}")
 
     if len(discovered) >= count_needed:
         return discovered[:count_needed]
-    candidates = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in used_domains] or VERIFIED_TOOLS
+    candidates = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in used_domains and not is_blocked(t["tool_domain"])]
     needed = count_needed - len(discovered)
     if candidates:
         discovered.extend(dict(t) for t in random.sample(candidates, min(needed, len(candidates))))
@@ -295,13 +310,14 @@ def write_script(demo, angle, history, max_words):
     Write the voiceover for a YouTube Short. The 3 images are the start, middle and END of the real screen recording.
     Tool: {tool.get('tool_name')} ({tool.get('tool_domain')}). Claimed use: {tool.get('real_use')}.
     Recorded actions in order: {json.dumps(events)}
+    Numbers verified on the FINAL frame (the only numbers you may quote): {json.dumps(demo.get('proof', {}).get('readable_numbers', []))}
     Creator's own opinion (use it if present, never invent one): {json.dumps(take)}
     Hook angle: {angle['prompt']}. Forbidden openings: {json.dumps(past)}
     Rules:
     - At most {max_words} words, plain spoken English, one concrete problem.
     - First sentence: the problem or the visible result, under 10 words.
     - Follow the order of the actions. Mention ONLY features and numbers visible in the images. No invented savings, no AI/codec names that are not on screen.
-    - If a number is readable in the images (file sizes, percentage saved, count of changes), quote it EXACTLY in the script; if none is readable, give no number. No claims about prices, subscriptions or other products. No filler such as "save this for next time". Keep the tone proportional to the result. Set matches_tool=false for a trivial demo such as "Hello world". No personal experiences you cannot know. No "99% don't know", no hype.
+    - Quote a number ONLY if it is in the verified list above, EXACTLY as written; if the list is empty, give no number. No claims about prices, subscriptions or other products. No filler such as "save this for next time". Keep the tone proportional to the result. Set matches_tool=false for a trivial demo such as "Hello world". No personal experiences you cannot know. No "99% don't know", no hype.
     - Ending: {random.choice(OUTRO_ANGLES)}
     Return JSON: {{"matches_tool": true/false, "hook_line":"first sentence","on_screen_hook":"max 5 words","script_text":"...","title":"under 70 chars","description":"2 sentences","tags":["..."]}}
     Set matches_tool=false if the images do not show the tool producing a result.
@@ -435,7 +451,7 @@ def render_final_video(audio_file, ass_file, video_file, duration, domain, hook,
         raise RuntimeError(f"Video troncato: {video_dur:.1f}s contro {duration:.1f}s di audio")
     return output_file
 
-def upload_to_youtube(video_path, metadata, tools_list):
+def upload_to_youtube(video_path, metadata, tools_list, publish_at):
     youtube = get_youtube_service()
     tools_desc = "\n".join([f"- {t['tool_name']} ({t['tool_domain']})" for t in tools_list])
     body = {
@@ -446,7 +462,8 @@ def upload_to_youtube(video_path, metadata, tools_list):
             "tags": metadata.get("tags", []) + ["shorts", "ai tools", "useful websites", "productivity"]
         },
         "status": {
-            "privacyStatus": "unlisted",
+            "privacyStatus": "private",
+            "publishAt": vq.iso(publish_at),
             "selfDeclaredMadeForKids": False
         }
     }
@@ -455,35 +472,77 @@ def upload_to_youtube(video_path, metadata, tools_list):
     response = None
     while response is None:
         _, response = request.next_chunk()
-    print(f"Uploaded Short! Video ID: {response['id']}")
+    print(f"Uploaded Short! Video ID: {response['id']} (publishAt {vq.iso(publish_at)})")
     return response["id"]
 
-if __name__ == "__main__":
-    print("Starting video creation v14 (registra, poi scrivi; unlisted)...")
-    history = load_history()
-    _, angle, _ = analyze_performance_and_pick_strategy(history)
+def reconcile_with_youtube(q, history):
+    """Sposta in history i video diventati pubblici (e solo allora aggiorna le pagine di link)."""
+    if not q["items"]:
+        return
+    try:
+        yt = get_youtube_service()
+        statuses = {}
+        ids = [i["video_id"] for i in q["items"]]
+        for k in range(0, len(ids), 50):
+            resp = yt.videos().list(part="status", id=",".join(ids[k:k + 50])).execute()
+            for v in resp.get("items", []):
+                statuses[v["id"]] = v["status"].get("privacyStatus")
+    except Exception as e:
+        print(f"Riconciliazione saltata (nessuna modifica alla coda): {e}")
+        return
+    published, dropped, stuck = vq.reconcile(q, statuses)
+    for it in dropped:
+        print(f"Video {it['video_id']} ({it['tool_domain']}) non esiste più: tolto dalla coda.")
+    for it in stuck:
+        print(f"ATTENZIONE: {it['video_id']} è ancora privato dopo {it['publish_at']}. "
+              "Controlla in YouTube Studio (se succede sempre, il progetto API potrebbe richiedere l'audit).")
+    if published:
+        for it in published:
+            rec = dict(it["record"])
+            rec["date"] = it["date"]
+            history.append(rec)
+            print(f"Pubblicato: {it['video_id']} ({it['tool_domain']})")
+        with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+            json.dump(history[-500:], f, indent=2, ensure_ascii=False)
+        update_public_pages(history)
+
+def pick_angle(base_angle, known):
+    recent = {r.get("hook_angle_id") for r in known[-2:]}
+    if base_angle["id"] not in recent:
+        return base_angle
+    return random.choice([a for a in HOOK_ANGLES if a["id"] not in recent] or HOOK_ANGLES)
+
+def produce_one(history, q, recipes, base_angle):
+    """Crea un video e lo carica come private + publishAt. True se è entrato in coda."""
+    known = history + [it["record"] for it in q["items"]]
+    angle = pick_angle(base_angle, known)
     voice = random.choice(VOICES)
-    banned, result = [], None
+    banned = [it["tool_domain"] for it in q["items"]] + rcp.suspended_domains(recipes)
+    result = None
 
     for attempt in range(4):
-        tools = select_fresh_verified_tools(history, 1, extra_banned=banned)
+        tools = select_fresh_verified_tools(known, 1, extra_banned=banned)
         if not tools:
             break
         tool = tools[0]
         banned.append(tool.get("tool_domain", ""))
-        demo = capture_single_tool_demo(tool, idx=attempt)
+        demo, fail = capture_single_tool_demo(tool, idx=attempt, recipes=recipes)
         if not demo:
+            if rcp.record_failure(recipes, tool, fail or "real", "demo scartata"):
+                print(f"Ricetta sospesa per {tool.get('tool_domain')} (2 fallimenti reali).")
+            rcp.save_recipes(recipes)
             continue
-        # Durata voce proporzionata alla demo (circa 2,6 parole al secondo), tra 8 e 22 secondi
-        max_words = int(min(55, max(22, demo["duration"] * 2.4)))
+        rcp.save_recipes(recipes)  # ricetta appena salvata
+        max_words = int(min(58, max(18, demo["duration"] * 2.4)))
         for _ in range(3):
-            plan = write_script(demo, angle, history, max_words)
+            plan = write_script(demo, angle, known, max_words)
             if not plan:
                 break
             audio, vtt = generate_voice_and_subs(plan["script_text"], voice["voice"])
             length = media_duration(audio)
-            too_long = length > min(24.0, demo["duration"] / 0.8 + 2.5)
-            too_short = demo["duration"] / 1.8 + 1.2 > length + 0.4
+            final_len = length + 0.4
+            too_long = final_len > MAX_FINAL or length > demo["duration"] / 0.8 + 2.5
+            too_short = final_len < MIN_FINAL or demo["duration"] / 1.8 + 1.2 > length + 0.4
             if not too_long and not too_short:
                 result = (demo, plan, audio, vtt, length)
                 break
@@ -492,24 +551,54 @@ if __name__ == "__main__":
             break
 
     if not result:
-        raise RuntimeError("Nessuna demo abbastanza buona: nessun video pubblicato.")
+        return False
 
     demo, plan, audio, vtt, length = result
     tool = demo["tool"]
     sequence = build_video_sequence(demo, length + 0.4)
     final = render_final_video(audio, vtt_to_ass(vtt, voice["accent_ass"]), sequence, length + 0.4,
                                tool.get("tool_domain", ""), plan.get("on_screen_hook") or tool.get("tool_name", ""))
-    video_id = upload_to_youtube(final, plan, [tool])
-    history.append({
-        "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+    publish_at = vq.next_publish_slot(q)
+    video_id = upload_to_youtube(final, plan, [tool], publish_at)
+    record = {
+        "date": publish_at.strftime("%Y-%m-%d"),
         "video_id": video_id, "format_type": "single", "hook_angle_id": angle["id"],
         "hook_line": plan.get("hook_line", ""), "title": plan.get("title", ""),
         "tool_name": tool.get("tool_name", ""), "tool_domain": tool.get("tool_domain", ""),
         "tool_url": tool.get("tool_url", ""), "topic_angle": tool.get("real_use", ""),
         "beacons_label": tool.get("beacons_label", ""), "views": 0, "likes": 0,
-    })
-    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(history[-500:], f, indent=2, ensure_ascii=False)
-    update_public_pages(history)
-    print("Workflow completato.")
-        
+    }
+    vq.add_item(q, video_id, publish_at, tool, record)
+    vq.save_queue(q)  # subito: se il resto del run fallisce, il video non va perso
+    return True
+
+if __name__ == "__main__":
+    print("Starting video creation v15 (coda, private + publishAt, prova di successo, ricette)...")
+    history = load_history()
+    q = vq.load_queue()
+    reconcile_with_youtube(q, history)
+    vq.save_queue(q)
+    _, base_angle, _ = analyze_performance_and_pick_strategy(history)
+    recipes = rcp.load_recipes()
+
+    to_make = min(MAX_PER_RUN, max(0, vq.QUEUE_MAX - len(q["items"])))
+    print(f"In coda: {len(q['items'])}/{vq.QUEUE_MAX}. Da produrre in questo run: {to_make}.")
+    produced = 0
+    for _ in range(to_make):
+        try:
+            if produce_one(history, q, recipes, base_angle):
+                produced += 1
+            else:
+                print("Nessuna demo abbastanza buona: niente video per questo giro.")
+                break
+        except Exception:
+            traceback.print_exc()
+            break
+
+    rcp.save_recipes(recipes)
+    vq.save_queue(q)
+    if len(q["items"]) < vq.LOW_QUEUE_THRESHOLD:
+        notify.send_alert(f"Coda video bassa: {len(q['items'])} in coda (soglia {vq.LOW_QUEUE_THRESHOLD}). Prodotti in questo run: {produced}.")
+    print(f"Workflow completato. Prodotti: {produced}. In coda: {len(q['items'])}.")
+    if to_make and not produced:
+        sys.exit(1)
