@@ -27,31 +27,20 @@ BEACONS_FILE = "beacons_links.md"
 HTML_PAGE_FILE = "index.html"
 
 HOOK_ANGLES = [
-    {
-        "id": "money_saver",
-        "name": "Stop Paying Monthly Fees",
-        "prompt": "Open with a practical money-saving hook: 'Stop paying monthly subscriptions when this free website does it right in your browser.' Keep sentences crisp and natural."
-    },
-    {
-        "id": "before_after",
-        "name": "Instant Transformation",
-        "prompt": "Open right on the action: 'Watch how fast this free website gets the job done with zero sign up.' Keep every sentence under 9 words."
-    },
-    {
-        "id": "hidden_gem",
-        "name": "99% Don't Know This",
-        "prompt": "Open with genuine curiosity: 'Most people still have no idea this free browser tool exists.' Sound like a real tech creator sharing a useful find."
-    },
-    {
-        "id": "time_hack",
-        "name": "Save Hours Every Week",
-        "prompt": "Open with clear utility: 'If you use a computer every day, this free shortcut will save you serious time.' Keep it punchy and direct."
-    }
+    {"id": "money_saver", "name": "Free Alternative",
+     "prompt": "Open with the job people usually pay software for ONLY if this tool is a genuine free alternative to a well-known paid product; otherwise open with the everyday problem it solves."},
+    {"id": "before_after", "name": "Instant Transformation",
+     "prompt": "Open with the concrete starting situation (the messy input) and promise the finished result in one short sentence."},
+    {"id": "hidden_gem", "name": "Useful Find",
+     "prompt": "Open by naming the specific problem and saying you found a tool for exactly that. Sound like a real tech creator sharing a useful find, no hype."},
+    {"id": "time_hack", "name": "Quick Win",
+     "prompt": "Open with the annoying task people waste time on, then say this tool handles it in seconds."},
 ]
 
 OUTRO_ANGLES = [
     "End with a short, specific question about the viewer's own use case.",
     "End on the visible result, with no call to action.",
+    "End by naming who would use this tool most, in one short sentence.",
 ]
 
 VOICES = [
@@ -301,29 +290,39 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
     return discovered[:count_needed]
 
 def write_script(demo, angle, history, max_words):
-    """Scrive la voce DOPO la registrazione, guardando ciò che è successo davvero."""
+    """Scrive la voce DOPO la registrazione: spiega A COSA SERVE lo strumento, non legge lo schermo."""
     tool = demo["tool"]
     past = [i.get("hook_line", "") for i in history[-25:] if i.get("hook_line")]
     events = [{"second": round(e["t"], 1), "action": e["type"], "target": e["label"]} for e in demo["events"]]
     take = tool.get("my_take", "")
+    nums = demo.get("proof", {}).get("readable_numbers", [])
     prompt = f"""
-    Write the voiceover for a YouTube Short. The 3 images are the start, middle and END of the real screen recording.
-    Tool: {tool.get('tool_name')} ({tool.get('tool_domain')}). Claimed use: {tool.get('real_use')}.
-    Recorded actions in order: {json.dumps(events)}
-    Numbers verified on the FINAL frame (the only numbers you may quote): {json.dumps(demo.get('proof', {}).get('readable_numbers', []))}
+    Write the voiceover for a YouTube Short that EXPLAINS A WEB TOOL to a normal person. The 3 images are the start, middle and END of the real screen recording.
+    Tool: {tool.get('tool_name')} ({tool.get('tool_domain')}). What it is for: {tool.get('real_use')}.
+    What the demo did, in order: {json.dumps(events)}
+    Result visible on the final frame: {json.dumps(demo.get('proof', {}).get('text', ''))}. Numbers verified there (the only ones you may quote): {json.dumps(nums)}
     Creator's own opinion (use it if present, never invent one): {json.dumps(take)}
-    Hook angle: {angle['prompt']}. Forbidden openings: {json.dumps(past)}
-    Rules:
-    - At most {max_words} words, plain spoken English, one concrete problem.
-    - First sentence: the problem or the visible result, under 10 words.
-    - Follow the order of the actions. Mention ONLY features and numbers visible in the images. No invented savings, no AI/codec names that are not on screen.
-    - Quote a number ONLY if it is in the verified list above, EXACTLY as written; if the list is empty, give no number. No claims about prices, subscriptions or other products. No filler such as "save this for next time". Keep the tone proportional to the result. Set matches_tool=false for a trivial demo such as "Hello world". No personal experiences you cannot know. No "99% don't know", no hype.
-    - Ending: {random.choice(OUTRO_ANGLES)}
-    Return JSON: {{"matches_tool": true/false, "hook_line":"first sentence","on_screen_hook":"max 5 words","script_text":"...","title":"under 70 chars","description":"2 sentences","tags":["..."]}}
-    Set matches_tool=false if the images do not show the tool producing a result.
+    Hook style: {angle['prompt']}. Forbidden openings: {json.dumps(past)}
+
+    The viewer must finish the video knowing: (1) what problem this tool solves, (2) what the tool does, (3) who it is useful for, (4) what the demo just produced.
+    Structure, in plain spoken English, at most {max_words} words:
+    1. Hook (under 12 words): the real-life problem, in the viewer's words. Not the tool name, not a screen description.
+    2. What it is and does (1-2 sentences): say what the tool is for and what you get out of it. You MAY use well-known facts about this tool's main purpose, as long as they agree with the claimed use and with the images.
+    3. How it works (1 sentence): the idea in everyday words ("drop in your file, pick a size, get the smaller version"), matched to the demo actions.
+    4. The result (1 sentence): what the demo produced, plus ONE verified number if the list above has one.
+    5. Ending: {random.choice(OUTRO_ANGLES)}
+
+    Never do this:
+    - Do not read or describe the screen: no button names, menu names, colors, the cursor, "now I click", "as you can see".
+    - Do not invent features, prices, subscriptions, comparisons with other products, savings, or numbers outside the verified list. If you are unsure a feature exists, leave it out.
+    - No filler ("save this for next time"), no hype ("game changer", "99% don't know"), no personal experiences.
+    - Do not say "free" or "no sign up" unless the claimed use above says so.
+    Set matches_tool=false if the images do not show the tool producing a result, or the demo is trivial ("Hello world").
+    Set explains_purpose=true only if your script clearly states what problem the tool solves and what it does.
+    Return JSON: {{"matches_tool": true/false, "explains_purpose": true/false, "hook_line":"first sentence","on_screen_hook":"max 5 words, the benefit not the tool name","script_text":"...","title":"under 70 chars, says what the tool does","description":"2 sentences","tags":["..."]}}
     """
     meta = _vision_json(prompt, extract_keyframes(demo))
-    if not meta or not meta.get("matches_tool") or not meta.get("script_text"):
+    if not meta or not meta.get("matches_tool") or not meta.get("explains_purpose") or not meta.get("script_text"):
         return None
     return meta
 
@@ -533,7 +532,7 @@ def produce_one(history, q, recipes, base_angle):
             rcp.save_recipes(recipes)
             continue
         rcp.save_recipes(recipes)  # ricetta appena salvata
-        max_words = int(min(58, max(18, demo["duration"] * 2.4)))
+        max_words = int(min(58, max(26, demo["duration"] * 2.4)))
         for _ in range(3):
             plan = write_script(demo, angle, known, max_words)
             if not plan:
