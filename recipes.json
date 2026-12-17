@@ -2,10 +2,11 @@
   "sites": {
     "calcuquote.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-17T23:05:02Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-17T23:27:41Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-07T23:27:41Z"
     },
     "regex101.com": {
       "successes": 0,
@@ -16,11 +17,76 @@
       "suspended_until": "2027-01-07T23:21:50Z"
     },
     "excalidraw.com": {
-      "successes": 0,
-      "real_failures": 1,
+      "successes": 1,
+      "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-17T23:07:05Z",
-      "last_reason": "demo scartata"
+      "last_reason": "demo scartata",
+      "rounds": [
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "rectangle",
+              "accept": ""
+            }
+          },
+          {
+            "type": "draw",
+            "desc": {
+              "tag": "canvas",
+              "type": "",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "text",
+              "accept": ""
+            }
+          },
+          {
+            "type": "draw",
+            "desc": {
+              "tag": "canvas",
+              "type": "",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "arrow",
+              "accept": ""
+            }
+          },
+          {
+            "type": "draw",
+            "desc": {
+              "tag": "canvas",
+              "type": "",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-17T23:28:50Z",
+      "tool_url": "https://excalidraw.com"
     },
     "percollate.org": {
       "successes": 0,
@@ -49,6 +115,132 @@
       "infra_failures": 1,
       "last_fail": "2026-12-17T23:22:55Z",
       "last_reason": "demo scartata"
+    },
+    "percypick.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-17T23:26:01Z",
+      "last_reason": "demo scartata"
+    },
+    "wandbox.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:26:37Z",
+      "last_reason": "demo scartata"
+    },
+    "radio.garden": {
+      "successes": 0,
+      "real_failures": 2,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:32:42Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-07T23:32:42Z"
+    },
+    "fivefilters.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:27:50Z",
+      "last_reason": "demo scartata"
+    },
+    "blinkocr.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-17T23:29:28Z",
+      "last_reason": "demo scartata"
+    },
+    "wanderlog.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:30:16Z",
+      "last_reason": "demo scartata"
+    },
+    "tempo.corale.io": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-17T23:30:19Z",
+      "last_reason": "demo scartata"
+    },
+    "bratgenerator.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-17T23:32:14Z",
+      "last_reason": "demo scartata"
+    },
+    "percollate.dev": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-17T23:32:46Z",
+      "last_reason": "demo scartata"
+    },
+    "wave.webaim.org": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "input",
+              "type": "url",
+              "text": "",
+              "accept": ""
+            },
+            "text": "https://example.org/accessibility-report-2024"
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "input",
+              "type": "submit",
+              "text": "wave",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "contrast",
+              "accept": ""
+            }
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "structure",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "contrast",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-17T23:33:30Z",
+      "tool_url": "https://wave.webaim.org"
     }
   }
 }

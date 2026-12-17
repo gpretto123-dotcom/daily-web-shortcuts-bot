@@ -1,4 +1,49 @@
 {
-  "started_at": null,
-  "items": []
+  "started_at": "2026-12-17T23:29:25Z",
+  "items": [
+    {
+      "video_id": "nt9ErrEU6kM",
+      "date": "2026-12-19",
+      "publish_at": "2026-12-19T12:00:00Z",
+      "tool_domain": "excalidraw.com",
+      "tool_name": "Excalidraw",
+      "record": {
+        "date": "2026-12-19",
+        "video_id": "nt9ErrEU6kM",
+        "format_type": "single",
+        "hook_angle_id": "money_saver",
+        "hook_line": "Stop paying monthly subscriptions when this free website does it right in your browser.",
+        "title": "Free Browser Whiteboard Tool",
+        "tool_name": "Excalidraw",
+        "tool_domain": "excalidraw.com",
+        "tool_url": "https://excalidraw.com",
+        "topic_angle": "A virtual collaborative whiteboard tool that lets you easily sketch hand-drawn like diagrams and wireframes directly in your mobile browser without an account.",
+        "beacons_label": "",
+        "views": 0,
+        "likes": 0
+      }
+    },
+    {
+      "video_id": "8Cvt7pFzNzQ",
+      "date": "2026-12-19",
+      "publish_at": "2026-12-19T20:00:00Z",
+      "tool_domain": "wave.webaim.org",
+      "tool_name": "WAVE Web Accessibility Evaluator",
+      "record": {
+        "date": "2026-12-19",
+        "video_id": "8Cvt7pFzNzQ",
+        "format_type": "single",
+        "hook_angle_id": "time_hack",
+        "hook_line": "If you use a computer every day, this free shortcut will save you serious time.",
+        "title": "Check Web Accessibility Fast",
+        "tool_name": "WAVE Web Accessibility Evaluator",
+        "tool_domain": "wave.webaim.org",
+        "tool_url": "https://wave.webaim.org",
+        "topic_angle": "Evaluates the accessibility of web pages directly in the browser to identify contrast errors, missing alt text, and structural issues.",
+        "beacons_label": "",
+        "views": 0,
+        "likes": 0
+      }
+    }
+  ]
 }
