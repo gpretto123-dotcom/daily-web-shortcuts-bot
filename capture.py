@@ -323,8 +323,13 @@ def capture_single_tool_demo(tool, idx=0):
                         human_type(driver, el, label)
                         time.sleep(0.6)
                     elif kind == "click":
+                        driver.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
+                        time.sleep(0.25)
                         driver.execute_script("if(window.clickBotCursor) window.clickBotCursor();")
-                        el.click()
+                        try:
+                            el.click()
+                        except Exception:
+                            driver.execute_script("arguments[0].click();", el)
                         time.sleep(1.2)
                     elif kind == "drag":
                         ActionChains(driver).click_and_hold(el).move_by_offset(int(act.get("dx", 80)), int(act.get("dy", 0))).release().perform()
