@@ -45,16 +45,8 @@ HOOK_ANGLES = [
 ]
 
 OUTRO_ANGLES = [
-    "End with a quick comment question: 'Which one are you trying first? Drop it in the comments.'",
-    "End with a practical save reminder: 'Hit save so you actually have this next time you need it.'",
-    "End with a casual bio mention: 'All direct links are waiting in my bio if you want to test them.'",
-    "DO NOT add any call-to-action at the end. Stop speaking immediately after the last feature so the video loops fast.",
-    "End with a specific comment question about the viewer's own use case.",
-    "End with a peer-to-peer share prompt: 'Send this to someone who still wastes hours doing this manually.'",
-    "End with a crisp punchline on cost: 'Zero downloads, zero subscriptions, right inside your browser.'",
-    "End with a short follow prompt: 'Follow for a new free browser shortcut every single day.'",
-    "End by repeating the exact website name clearly so viewers can type it straight into their browser.",
-    "End with a clean utility wrap-up: 'Bookmark this one, because you will definitely need it sooner than you think.'"
+    "End with a short, specific question about the viewer's own use case.",
+    "End on the visible result, with no call to action.",
 ]
 
 VOICES = [
@@ -309,7 +301,7 @@ def write_script(demo, angle, history, max_words):
     - At most {max_words} words, plain spoken English, one concrete problem.
     - First sentence: the problem or the visible result, under 10 words.
     - Follow the order of the actions. Mention ONLY features and numbers visible in the images. No invented savings, no AI/codec names that are not on screen.
-    - No personal experiences you cannot know. No "99% don't know", no hype.
+    - If a number is readable in the images (file sizes, percentage saved, count of changes), quote it EXACTLY in the script; if none is readable, give no number. No claims about prices, subscriptions or other products. No filler such as "save this for next time". Keep the tone proportional to the result. Set matches_tool=false for a trivial demo such as "Hello world". No personal experiences you cannot know. No "99% don't know", no hype.
     - Ending: {random.choice(OUTRO_ANGLES)}
     Return JSON: {{"matches_tool": true/false, "hook_line":"first sentence","on_screen_hook":"max 5 words","script_text":"...","title":"under 70 chars","description":"2 sentences","tags":["..."]}}
     Set matches_tool=false if the images do not show the tool producing a result.
@@ -420,8 +412,8 @@ def render_final_video(audio_file, ass_file, video_file, duration, domain, hook,
             f.write(text)
     video = (
         f"[0:v]ass={ass_file},"
-        "drawtext=textfile=hook.txt:expansion=none:fontcolor=white:fontsize=56:box=1:boxcolor=black@0.85:boxborderw=20:x=(w-text_w)/2:y=230:enable='lt(t,2.5)',"
-        "drawtext=textfile=domain.txt:expansion=none:fontcolor=white:fontsize=34:box=1:boxcolor=black@0.7:boxborderw=12:x=(w-text_w)/2:y=h-320,"
+        "drawtext=textfile=hook.txt:expansion=none:fontcolor=white:fontsize=46:box=1:boxcolor=black@0.85:boxborderw=18:x=(w-text_w)/2:y=130-text_h/2:enable='lt(t,2.5)',"
+        "drawtext=textfile=domain.txt:expansion=none:fontcolor=white:fontsize=34:box=1:boxcolor=black@0.7:boxborderw=12:x=(w-text_w)/2:y=130-text_h/2:enable='gte(t,2.5)',"
         "format=yuv420p[v]"
     )
     inputs = ["-i", video_file, "-i", audio_file]
@@ -520,3 +512,4 @@ if __name__ == "__main__":
         json.dump(history[-500:], f, indent=2, ensure_ascii=False)
     update_public_pages(history)
     print("Workflow completato.")
+        
