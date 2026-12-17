@@ -186,6 +186,7 @@ def plan_human_demo_steps(driver, tool, dom_map, done=None):
     Visible elements: {json.dumps(dom_map)}
     Give only the 1 to 4 NEXT actions that move towards a visible final result. Never repeat a completed action. Return an empty list once the result is on screen.
     Already done: {json.dumps(done or [])}
+    When typing, use a realistic sentence from study or work (30 to 80 characters), never "Hello world" or "test". For text comparison, the two versions must differ in a meaningful detail such as a date or an amount.
     Allowed actions:
     - {{"type":"upload","target_id":N}}
     - {{"type":"type","target_id":N,"text":"natural short demo text"}}
@@ -241,6 +242,28 @@ def verify_clip_quality_with_vision(video_path, tool):
         return bool(verdict.get("valid", True)) if verdict is not None else True
     except Exception:
         return False
+
+def wait_until_settled(driver, timeout=10.0):
+    """Aspetta che lo schermo smetta di cambiare (fine caricamento). False se non si stabilizza."""
+    end = time.time() + timeout
+    time.sleep(0.5)
+    previous, same = None, 0
+    while time.time() < end:
+        current = driver.get_screenshot_as_base64()
+        same = same + 1 if current == previous else 0
+        if same >= 2:
+            return True
+        previous = current
+        time.sleep(0.35)
+    return False
+
+UI_AROUND_JS = """
+const x = arguments[0], y = arguments[1];
+return [...document.querySelectorAll('button,input,textarea,select,a,label,p,li,h1,h2,h3,td,[role="button"]')].filter(e => {
+    const r = e.getBoundingClientRect();
+    return r.width > 4 && r.height > 4 && r.left < x + 120 && r.right > x - 120 && r.top < y + 200 && r.bottom > y - 200;
+}).length;
+"""
 
 def capture_single_tool_demo(tool, idx=0):
     """Registra la demo. I tempi in cui l'IA pensa vengono tagliati. Ritorna un dict oppure None."""
@@ -305,6 +328,9 @@ def capture_single_tool_demo(tool, idx=0):
                 x, y, label = 216, 384, ""
                 try:
                     if el is not None:
+                        if kind in ("click", "type", "drag", "draw"):
+                            driver.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
+                            time.sleep(0.35)
                         r = driver.execute_script("const b=arguments[0].getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,(arguments[0].innerText||arguments[0].getAttribute('aria-label')||'').trim().slice(0,30)];", el)
                         x, y, label = r
                         if kind == "upload" and (x <= 0 or y <= 0):
@@ -312,25 +338,25 @@ def capture_single_tool_demo(tool, idx=0):
                     driver.execute_script("if(window.moveBotCursor) window.moveBotCursor(arguments[0], arguments[1]);", x, y)
                     time.sleep(0.4)
                     when = time.time() - t0
+                    ui = driver.execute_script(UI_AROUND_JS, x, y) if kind == "click" else 0
+                    wait_from = None
                     if kind == "upload":
                         path, _ = prepare_smart_demo_file(el.get_attribute("accept"), idx, tool=tool)
                         label = f"file di {os.path.getsize(path) // 1024} KB"
                         driver.execute_script("if(window.clickBotCursor) window.clickBotCursor();")
+                        wait_from = time.time() - t0 + 0.1
                         el.send_keys(path)
-                        time.sleep(2.2)
                     elif kind == "type":
                         label = act.get("text") or tool.get("demo_input") or "Weekly study plan"
                         human_type(driver, el, label)
                         time.sleep(0.6)
                     elif kind == "click":
-                        driver.execute_script("arguments[0].scrollIntoView({block:'center'});", el)
-                        time.sleep(0.25)
                         driver.execute_script("if(window.clickBotCursor) window.clickBotCursor();")
+                        wait_from = time.time() - t0 + 0.15
                         try:
                             el.click()
                         except Exception:
                             driver.execute_script("arguments[0].click();", el)
-                        time.sleep(1.2)
                     elif kind == "drag":
                         ActionChains(driver).click_and_hold(el).move_by_offset(int(act.get("dx", 80)), int(act.get("dy", 0))).release().perform()
                         time.sleep(1.0)
@@ -349,11 +375,20 @@ def capture_single_tool_demo(tool, idx=0):
                 except Exception as e:
                     print(f"Azione fallita ({kind}): {e}")
                     continue
-                events.append({"t": when, "type": kind, "label": label, "x": x, "y": y})
+                if wait_from is not None:
+                    if wait_until_settled(driver):
+                        ready = time.time() - t0
+                        if ready > wait_from:
+                            cuts.append((wait_from, ready))
+                    time.sleep(0.8)  # il risultato resta visibile
+                events.append({"t": when, "type": kind, "label": label, "x": x, "y": y, "ui": ui})
                 done.append(f"{kind} {label}".strip())
                 inject_human_cursor_and_clean_ui(driver)
 
         time.sleep(1.8)  # il risultato resta visibile
+        if any(e["type"] == "type" and re.search(r"hello\s*world|lorem ipsum|^\s*test\b", e["label"], re.I) for e in events):
+            print("Demo banale scartata.")
+            return None
         rec.send_signal(signal.SIGINT)
         rec.wait(timeout=10)
         rec = None
@@ -410,21 +445,21 @@ def build_video_sequence(demo, target):
     marks.append(dur)
 
     def crop_for(a):
-        near = [e for e in demo["events"] if a <= e["t"] <= a + 1.0]
-        return (near[0]["x"] * 2.5, near[0]["y"] * 2.5) if near else (540, 960)
+        near = [e for e in demo["events"] if a <= e["t"] <= a + 1.0 and e.get("type") == "click" and e.get("ui", 0) >= 3]
+        return (near[0]["x"] * 2.5, near[0]["y"] * 2.5) if near else None
 
     parts = [(max(0.0, dur - teaser), dur, 1.0, 1.0, (540, 960))]
     for i, (a, b) in enumerate(zip(marks, marks[1:])):
-        zoom = 1.25 if i % 2 else 1.0  # il risultato finale si vede sempre intero
+        zoom = 1.12 if crop_for(a) else 1.0  # il risultato finale si vede sempre intero
         if i == len(marks) - 2:
             zoom = 1.0
-        parts.append((a, b, speed, zoom, crop_for(a)))
+        parts.append((a, b, speed, zoom, crop_for(a) or (540, 960)))
 
     graph = [f"[0:v]split={len(parts)}" + "".join(f"[s{i}]" for i in range(len(parts)))]
     for i, (a, b, spd, z, (cx, cy)) in enumerate(parts):
         w, h = int(1080 / z) // 2 * 2, int(1920 / z) // 2 * 2
         x, y = int(min(max(cx - w / 2, 0), 1080 - w)), int(min(max(cy - h / 2, 0), 1920 - h))
-        graph.append(f"[s{i}]trim={a:.3f}:{b:.3f},setpts=(PTS-STARTPTS)/{spd:.4f},crop={w}:{h}:{x}:{y},scale=1080:1920,setsar=1[p{i}]")
+        graph.append(f"[s{i}]trim={a:.3f}:{b:.3f},setpts=(PTS-STARTPTS)/{spd:.4f},crop={w}:{h}:{x}:{y},scale=968:1720,pad=1080:1920:56:200:color=0x090d16,setsar=1[p{i}]")
     total = teaser + dur / speed
     pad = max(0.0, target - total) + 0.3  # al massimo un breve fermo sul risultato
     if pad > 2.5:
