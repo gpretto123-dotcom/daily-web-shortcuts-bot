@@ -8,6 +8,7 @@ import subprocess
 import urllib.request
 from google import genai
 from google.genai import types
+import recipes as rcp
 
 ERROR_INDICATORS = [
     "404", "page not found", "not found", "hit a snag",
@@ -39,20 +40,43 @@ def _vision_json(prompt, image_paths=None):
             time.sleep(1.2)
     return None
 
-def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=False):
+SUBJECT_DIR = "demo_assets"   # metti qui 2-3 foto libere con soggetto netto: subject_1.jpg, subject_2.jpg ...
+PHOTO_IDS = [1015, 1025, 1011]
+
+def subject_photos():
+    if not os.path.isdir(SUBJECT_DIR):
+        return []
+    return sorted(os.path.join(SUBJECT_DIR, f) for f in os.listdir(SUBJECT_DIR)
+                  if f.lower().startswith("subject") and f.lower().endswith((".jpg", ".jpeg", ".png", ".webp")))
+
+def _tool_text(tool):
+    t = tool or {}
+    return f"{t.get('tool_name', '')} {t.get('real_use', '')} {t.get('tool_url', '')}".lower()
+
+def is_bg_removal_tool(tool):
+    t = _tool_text(tool)
+    return ("background" in t and any(k in t for k in ("remove", "erase", "cutout", "cut out", "transparent"))) or "remove.bg" in t
+
+def is_merge_tool(tool):
+    return any(k in _tool_text(tool) for k in ("merge", "combine", "join "))
+
+def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=False, variant=0):
+    marker = (
+        "drawbox=x=(iw-600)/2:y=(ih-600)/2:w=600:h=600:color=0xef4444@0.95:t=fill,"
+        "drawtext=text='REMOVE':fontcolor=white:fontsize=100:x=(w-text_w)/2:y=(h-text_h)/2"
+    ) if with_marker else "null"
+    subjects = subject_photos()
     try:
-        req = urllib.request.Request("https://picsum.photos/id/1015/4000/3000.jpg", headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=8) as resp, open("base_photo.jpg", "wb") as f:
-            f.write(resp.read())
-        vf = (
-            "drawbox=x=(iw-600)/2:y=(ih-600)/2:w=600:h=600:color=0xef4444@0.95:t=fill,"
-            "drawtext=text='REMOVE':fontcolor=white:fontsize=100:x=(w-text_w)/2:y=(h-text_h)/2"
-            if with_marker else "null"
-        )
-        subprocess.run(
-            ["ffmpeg", "-y", "-i", "base_photo.jpg", "-vf", vf, "-q:v", "2", out_path],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
-        )
+        if subjects:
+            src_img = subjects[variant % len(subjects)]
+        else:
+            src_img = "base_photo.jpg"
+            req = urllib.request.Request(f"https://picsum.photos/id/{PHOTO_IDS[variant % len(PHOTO_IDS)]}/4000/3000.jpg",
+                                         headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as resp, open(src_img, "wb") as f:
+                f.write(resp.read())
+        subprocess.run(["ffmpeg", "-y", "-i", src_img, "-vf", f"scale='min(3000,iw)':-2,{marker}", "-q:v", "2", out_path],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         return os.path.abspath(out_path)
     except Exception:
         subprocess.run(
@@ -61,9 +85,13 @@ def prepare_real_demo_photo(out_path="real_demo_photo.jpg", with_marker=False):
         )
         return os.path.abspath(out_path)
 
-def prepare_real_demo_pdf(out_path="sample_report_2026.pdf"):
-    s1 = b"BT /F1 20 Tf 60 710 Td (QUARTERLY REPORT 2026 - SUMMARY) Tj ET\n"
-    s2 = b"BT /F1 20 Tf 60 710 Td (QUARTERLY REPORT 2026 - METRICS) Tj ET\n"
+PDF_TITLES = [("QUARTERLY REPORT 2026 - SUMMARY", "QUARTERLY REPORT 2026 - METRICS"),
+              ("PROJECT BRIEF - GOALS", "PROJECT BRIEF - TIMELINE")]
+
+def prepare_real_demo_pdf(out_path="sample_report_2026.pdf", variant=0):
+    t1, t2 = PDF_TITLES[variant % len(PDF_TITLES)]
+    s1 = f"BT /F1 20 Tf 60 710 Td ({t1}) Tj ET\n".encode()
+    s2 = f"BT /F1 20 Tf 60 710 Td ({t2}) Tj ET\n".encode()
     objs = [
         b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
         b"2 0 obj\n<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>\nendobj\n",
@@ -87,37 +115,66 @@ def prepare_real_demo_pdf(out_path="sample_report_2026.pdf"):
         f.write(buf)
     return os.path.abspath(out_path)
 
-def prepare_smart_demo_file(accept_attr, idx, tool=None):
+def prepare_smart_demo_file(accept_attr, idx, tool=None, variant=0):
+    """File di demo; `variant` dà un secondo file DIVERSO per i tool merge/combine."""
     acc = (accept_attr or "").lower()
-    desc = f"{(tool or {}).get('tool_name', '')} {(tool or {}).get('real_use', '')}".lower()
+    desc = _tool_text(tool)
+    tag = f"{idx}_{variant}"
     if "pdf" in acc:
-        return prepare_real_demo_pdf(f"demo_{idx}.pdf"), False
+        return prepare_real_demo_pdf(f"demo_{tag}.pdf", variant), False
     if "svg" in acc:
-        p = os.path.abspath(f"demo_{idx}.svg")
+        p = os.path.abspath(f"demo_{tag}.svg")
+        fills = [("#38bdf8", "#facc15"), ("#f472b6", "#34d399")][variant % 2]
         with open(p, "w") as f:
-            f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="#38bdf8"/><rect x="65" y="65" width="70" height="70" fill="#facc15"/></svg>')
+            f.write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="{fills[0]}"/><rect x="65" y="65" width="70" height="70" fill="{fills[1]}"/></svg>')
         return p, False
     if "csv" in acc:
-        p = os.path.abspath(f"demo_{idx}.csv")
+        p = os.path.abspath(f"demo_{tag}.csv")
         with open(p, "w") as f:
-            f.write("Month,Revenue,Users\nJan,12400,840\nFeb,15900,1120\nMar,21300,1650\n")
+            f.write("Month,Revenue,Users\nJan,12400,840\nFeb,15900,1120\nMar,21300,1650\n" if variant % 2 == 0
+                    else "Month,Revenue,Users\nApr,22800,1710\nMay,25100,1900\nJun,27600,2240\n")
         return p, False
     if "json" in acc:
-        p = os.path.abspath(f"demo_{idx}.json")
+        p = os.path.abspath(f"demo_{tag}.json")
         with open(p, "w") as f:
-            f.write('{"project":"DailyWebShortcuts","active":true,"items":["AI","Design","Dev"]}')
+            f.write('{"project":"DailyWebShortcuts","active":true,"items":["AI","Design","Dev"]}' if variant % 2 == 0
+                    else '{"project":"Archive","active":false,"items":["Docs","Notes"]}')
         return p, False
-    needs_marker = any(k in desc for k in ("remove", "erase", "cleanup", "object", "watermark", "blemish", "inpaint"))
-    return prepare_real_demo_photo(f"demo_before_{idx}.jpg", with_marker=needs_marker), needs_marker
+    needs_marker = (not is_bg_removal_tool(tool)) and any(k in desc for k in ("remove", "erase", "cleanup", "object", "watermark", "blemish", "inpaint"))
+    return prepare_real_demo_photo(f"demo_before_{tag}.jpg", with_marker=needs_marker, variant=variant), needs_marker
 
 def inject_human_cursor_and_clean_ui(driver):
-    driver.execute_script("""
-        ['[id*="cookie" i]','[class*="cookie" i]','[class*="cc-window" i]','[id*="consent" i]','[class*="consent" i]','[id*="gdpr" i]','[class*="gdpr" i]','[id*="onetrust" i]','iframe[src*="consent" i]']
-        .forEach(s => document.querySelectorAll(s).forEach(el => el.remove()));
-        const dismiss = ['continue with sd','continue with json crack','start using photopea','got it','no thanks','dismiss','close','accept all','accept','i agree','agree','skip'];
+    return driver.execute_script("""
+        const REJECT = ['reject all','reject','decline all','decline','deny','refuse','only necessary','necessary only','only essential','essential only','use necessary cookies only','allow necessary','allow essential','continue without accepting','rifiuta tutto','rifiuta tutti','rifiuta','solo necessari','solo i necessari','solo essenziali','refuser','tout refuser','nur notwendige','ablehnen'];
+        const vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && s.display !== 'none'; };
+        const BANNER = '[id*="cookie" i],[class*="cookie" i],[class*="cc-window" i],[id*="consent" i],[class*="consent" i],[id*="gdpr" i],[class*="gdpr" i],[id*="onetrust" i],[class*="onetrust" i],[role="dialog"][aria-label*="cookie" i],iframe[src*="consent" i]';
+        const banners = [...document.querySelectorAll(BANNER)].filter(el => el !== document.body && el !== document.documentElement && vis(el) && !el.querySelector('textarea,canvas,input:not([type=checkbox]):not([type=radio])'));
+        const clickBy = (root, words) => {
+            for (const el of root.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"]')) {
+                const t = (el.innerText || el.value || el.getAttribute('aria-label') || '').trim().toLowerCase();
+                if (t && words.some(w => t === w || t.startsWith(w + ' ')) && vis(el)) { el.click(); return true; }
+            }
+            return false;
+        };
+        let status = 'none';
+        for (const s of ['#onetrust-reject-all-handler','.ot-pc-refuse-all-handler','#CybotCookiebotDialogBodyButtonDecline','button[data-cookiefirst-action="reject"]','.cc-deny','.cmpboxbtnno','[data-testid="reject-all"]']) {
+            const b = document.querySelector(s);
+            if (b && vis(b)) { b.click(); status = 'rejected'; break; }
+        }
+        if (status === 'none' && banners.length) {
+            for (const b of banners) { if (clickBy(b, REJECT)) { status = 'rejected'; break; } }
+            if (status === 'none') {
+                for (const b of banners) {
+                    const x = [...b.querySelectorAll('button,a,[role="button"]')].find(e => vis(e) && (/^(×|x|✕|✖|close)$/i.test((e.innerText || '').trim()) || /close|dismiss/i.test(e.getAttribute('aria-label') || '')));
+                    if (x) { x.click(); status = 'closed'; break; }
+                }
+            }
+            if (status === 'none') { banners.forEach(b => b.remove()); status = 'removed'; }
+        }
+        const popups = ['continue with sd','continue with json crack','start using photopea','no thanks','not now','maybe later','skip','dismiss'];
         document.querySelectorAll('button, a, [role="button"]').forEach(el => {
             const t = (el.innerText || el.getAttribute('aria-label') || '').trim().toLowerCase();
-            if (dismiss.includes(t)) { try { el.click(); } catch(e) {} }
+            if (popups.includes(t)) { try { el.click(); } catch(e) {} }
         });
         if (!document.getElementById('bot-cursor')) {
             const ptr = document.createElement('div');
@@ -142,6 +199,7 @@ def inject_human_cursor_and_clean_ui(driver):
             requestAnimationFrame(() => { ring.style.transform = 'translate(-4px,-4px) scale(1.7)'; ring.style.opacity = '0'; });
             setTimeout(() => { ptr.style.transform = 'scale(1)'; ring.remove(); }, 360);
         };
+        return status;
     """)
 
 def human_type(driver, el, text):
@@ -170,6 +228,7 @@ def extract_interactive_dom_map(driver):
                 type: el.type || el.getAttribute('role') || '',
                 text: (el.innerText || el.value || el.placeholder || el.getAttribute('aria-label') || '').trim().slice(0, 42),
                 accept: el.getAttribute('accept') || '',
+                multiple: !!el.multiple,
                 x: Math.round(r.left + r.width / 2),
                 y: Math.round(r.top + r.height / 2)
             });
@@ -187,6 +246,8 @@ def plan_human_demo_steps(driver, tool, dom_map, done=None):
     Give only the 1 to 4 NEXT actions that move towards a visible final result. Never repeat a completed action. Return an empty list once the result is on screen.
     Already done: {json.dumps(done or [])}
     When typing, use a realistic sentence from study or work (30 to 80 characters), never "Hello world" or "test". For text comparison, the two versions must differ in a meaningful detail such as a date or an amount.
+    If the tool merges/combines files and the file input has multiple=false, plan TWO separate upload actions (the bot will send two different files); if multiple=true one upload is enough.
+    Stop planning only when the FINAL RESULT is on screen: a download button ready, a generated link, a QR code, or a clear final number. An uploaded file alone is not a result.
     Allowed actions:
     - {{"type":"upload","target_id":N}}
     - {{"type":"type","target_id":N,"text":"natural short demo text"}}
@@ -243,6 +304,62 @@ def verify_clip_quality_with_vision(video_path, tool):
     except Exception:
         return False
 
+FINAL_ISSUES_JS = """
+const out = {errors: [], disabled: []};
+const re = /(error|failed|couldn.t|could not|invalid|something went wrong|try again|unable to)/i;
+document.querySelectorAll('div,span,p,li,h1,h2,h3,label,small,strong').forEach(el => {
+    if (el.children.length > 2) return;
+    const t = (el.innerText || '').trim();
+    if (!t || t.length > 140 || !re.test(t)) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 10 || r.height < 8 || r.bottom < 0 || r.top > window.innerHeight) return;
+    const c = (getComputedStyle(el).color.match(/\\d+/g) || [0,0,0]).map(Number);
+    if (c[0] > 170 && c[1] < 90 && c[2] < 90) out.errors.push(t.slice(0, 60));
+});
+document.querySelectorAll('button,[role="button"],input[type="submit"]').forEach(b => {
+    const r = b.getBoundingClientRect();
+    if ((b.disabled || b.getAttribute('aria-disabled') === 'true') && r.width > 150 && r.height > 36 && r.bottom > 0 && r.top < window.innerHeight)
+        out.disabled.push((b.innerText || b.value || '').trim().slice(0, 40));
+});
+return out;
+"""
+
+def final_state_issues(driver):
+    try:
+        res = driver.execute_script(FINAL_ISSUES_JS) or {}
+    except Exception:
+        return []
+    return [f"errore rosso: {t}" for t in res.get("errors", [])[:3]] + [f"pulsante principale disabilitato: {t or '?'}" for t in res.get("disabled", [])[:3]]
+
+def verify_success_proof(video_path, tool):
+    """Prova di successo obbligatoria nei fotogrammi finali. None = impossibile verificare (Gemini)."""
+    dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", video_path]).decode().strip())
+    frames = []
+    for i, off in enumerate((2.0, 1.0, 0.25)):
+        out = f"{video_path}_proof{i}.jpg"
+        subprocess.run(["ffmpeg", "-y", "-ss", f"{max(0.0, dur - off):.2f}", "-i", video_path, "-frames:v", "1", "-vf", "scale=540:960", out],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        frames.append(out)
+    res = _vision_json(
+        f"These are the LAST frames of a demo of '{tool.get('tool_name')}' ({tool.get('real_use')}). "
+        "proof_visible=true ONLY if the finished RESULT is visible: a ready download button/file name with size, a generated link, a QR code, "
+        "or a real final number (e.g. size before/after, percentage saved, count, converted value) produced by the tool. "
+        "Input only (just uploaded file), empty states, spinners, 'processing', or untouched default screens are NOT proof. "
+        "red_error_visible=true if any red error or failure message is on screen. main_button_disabled=true if the main action button is greyed out/disabled. "
+        "blocking_popup=true if a cookie/login/paywall popup covers the tool. "
+        "readable_numbers = numbers, percentages or file sizes literally readable in the frames, exactly as displayed (max 4, empty list if none). "
+        "Return JSON: {\"proof_visible\":bool,\"proof_type\":\"download|link|qr|number|other|none\",\"proof_text\":\"what is shown\","
+        "\"red_error_visible\":bool,\"main_button_disabled\":bool,\"blocking_popup\":bool,\"readable_numbers\":[\"...\"],\"reason\":\"short\"}",
+        frames)
+    for p in frames:
+        if os.path.exists(p):
+            os.remove(p)
+    if res is None:
+        return None
+    ok = bool(res.get("proof_visible")) and not res.get("red_error_visible") and not res.get("main_button_disabled") and not res.get("blocking_popup")
+    nums = [str(n).strip() for n in (res.get("readable_numbers") or []) if str(n).strip()][:4]
+    return {"ok": ok, "type": res.get("proof_type", ""), "text": res.get("proof_text", ""), "readable_numbers": nums, "reason": res.get("reason", "")}
+
 def wait_until_settled(driver, timeout=10.0):
     """Aspetta che lo schermo smetta di cambiare (fine caricamento). False se non si stabilizza."""
     end = time.time() + timeout
@@ -265,14 +382,58 @@ return [...document.querySelectorAll('button,input,textarea,select,a,label,p,li,
 }).length;
 """
 
-def capture_single_tool_demo(tool, idx=0):
-    """Registra la demo. I tempi in cui l'IA pensa vengono tagliati. Ritorna un dict oppure None."""
+def make_step(kind, act, by_id, label):
+    step = {"type": kind}
+    el = by_id.get(act.get("target_id"))
+    if el:
+        step["desc"] = rcp.describe_element(el)
+    if kind == "type":
+        step["text"] = label
+    if kind == "drag":
+        step.update({"dx": act.get("dx", 80), "dy": act.get("dy", 0)})
+    if kind == "scroll":
+        step["dy"] = act.get("dy", 220)
+    return step
+
+def get_round_actions(driver, tool, dom_map, done, rs):
+    """Se c'è una ricetta valida la riproduce; altrimenti (o se la pagina è cambiata) pianifica l'IA."""
+    if rs.get("active"):
+        if rs["pos"] >= len(rs["rounds"]):
+            return []
+        resolved = []
+        for st in rs["rounds"][rs["pos"]]:
+            act = {k: v for k, v in st.items() if k != "desc"}
+            if st.get("desc"):
+                el = rcp.find_element(dom_map, st["desc"])
+                if not el:
+                    resolved = None
+                    break
+                act["target_id"] = el["id"]
+            resolved.append(act)
+        if resolved:
+            rs["pos"] += 1
+            return resolved
+        print("Ricetta non più valida su questa pagina: passo al piano dell'IA")
+        rs["active"] = False
+    return plan_human_demo_steps(driver, tool, dom_map, done)
+
+def capture_single_tool_demo(tool, idx=0, recipes=None):
+    """Registra la demo. Ritorna (demo, fail_kind). fail_kind: None | 'real' | 'infra' | 'skip'.
+    'infra' e 'skip' non contano come fallimenti della ricetta."""
     from selenium import webdriver
     from selenium.webdriver.chrome.options import Options
     from selenium.webdriver.common.by import By
     from selenium.webdriver.common.keys import Keys
     from selenium.webdriver.common.action_chains import ActionChains
+    from selenium.common.exceptions import TimeoutException
 
+    if is_bg_removal_tool(tool) and not subject_photos():
+        print(f"{tool.get('tool_name')}: serve una foto con soggetto in {SUBJECT_DIR}/ (subject_*.jpg). Saltato.")
+        return None, "skip"
+
+    merge = is_merge_tool(tool)
+    recipe_rounds = rcp.usable_recipe(recipes, tool) if recipes is not None else None
+    rs = {"rounds": recipe_rounds or [], "pos": 0, "active": bool(recipe_rounds)}
     url = tool.get("tool_url", "")
     raw = f"live_raw_{idx}.mkv"
     xvfb = rec = driver = None
@@ -292,16 +453,21 @@ def capture_single_tool_demo(tool, idx=0):
         opts.add_argument("user-agent=Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36")
         driver = webdriver.Chrome(options=opts)
         driver.set_page_load_timeout(24)
-        driver.get(url)
+        try:
+            driver.get(url)
+        except TimeoutException:
+            print("Timeout di caricamento (rete): non conta come fallimento.")
+            return None, "infra"
         time.sleep(3.8)
         body = driver.execute_script("return (document.body.innerText || '').slice(0, 1200);").lower()
         has_pw = driver.execute_script("return document.querySelectorAll('input[type=\"password\"]').length > 0;")
         if has_pw or len(body.strip()) < 15 or any(e in (driver.title or "").lower() or e in body for e in ERROR_INDICATORS):
-            return None
+            print("Pagina con errore, login o vuota.")
+            return None, "real"
 
         inject_human_cursor_and_clean_ui(driver)
-        # Il primo piano d'azione viene preparato PRIMA di registrare
-        actions = plan_human_demo_steps(driver, tool, extract_interactive_dom_map(driver))
+        dom_map = extract_interactive_dom_map(driver)
+        actions = get_round_actions(driver, tool, dom_map, [], rs)
 
         rec = subprocess.Popen(["ffmpeg", "-y", "-f", "x11grab", "-draw_mouse", "0", "-video_size", "1080x1920",
                                 "-framerate", "30", "-i", display, "-c:v", "libx264", "-preset", "ultrafast",
@@ -309,16 +475,20 @@ def capture_single_tool_demo(tool, idx=0):
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         t0 = time.time()
         time.sleep(0.6)
-        cuts, events, done = [], [], []
+        cuts, events, done, rec_rounds, uploaded = [], [], [], [], set()
+        upload_n = 0
 
         for round_num in range(3):
             if round_num:
                 start = time.time() - t0
                 inject_human_cursor_and_clean_ui(driver)
-                actions = plan_human_demo_steps(driver, tool, extract_interactive_dom_map(driver), done)
+                dom_map = extract_interactive_dom_map(driver)
+                actions = get_round_actions(driver, tool, dom_map, done, rs)
                 cuts.append((start + 0.2, time.time() - t0))
             if not actions or time.time() - t0 > 60:
                 break
+            by_id = {e["id"]: e for e in dom_map}
+            round_steps = []
             for act in actions[:5]:
                 kind = act.get("type")
                 found = driver.find_elements(By.CSS_SELECTOR, f"[data-bot-id='{act.get('target_id')}']")
@@ -341,11 +511,20 @@ def capture_single_tool_demo(tool, idx=0):
                     ui = driver.execute_script(UI_AROUND_JS, x, y) if kind == "click" else 0
                     wait_from = None
                     if kind == "upload":
-                        path, _ = prepare_smart_demo_file(el.get_attribute("accept"), idx, tool=tool)
-                        label = f"file di {os.path.getsize(path) // 1024} KB"
+                        accept = el.get_attribute("accept")
+                        multiple = el.get_attribute("multiple") is not None
+                        if merge and multiple:
+                            p1, _ = prepare_smart_demo_file(accept, idx, tool=tool, variant=0)
+                            p2, _ = prepare_smart_demo_file(accept, idx, tool=tool, variant=1)
+                            paths, label = [p1, p2], "2 file diversi"
+                        else:
+                            p1, _ = prepare_smart_demo_file(accept, idx, tool=tool, variant=upload_n if merge else 0)
+                            paths, label = [p1], f"file di {os.path.getsize(p1) // 1024} KB"
+                        upload_n += 1
                         driver.execute_script("if(window.clickBotCursor) window.clickBotCursor();")
                         wait_from = time.time() - t0 + 0.1
-                        el.send_keys(path)
+                        el.send_keys("\n".join(paths))
+                        uploaded.update(paths)
                     elif kind == "type":
                         label = act.get("text") or tool.get("demo_input") or "Weekly study plan"
                         human_type(driver, el, label)
@@ -382,19 +561,30 @@ def capture_single_tool_demo(tool, idx=0):
                             cuts.append((wait_from, ready))
                     time.sleep(0.8)  # il risultato resta visibile
                 events.append({"t": when, "type": kind, "label": label, "x": x, "y": y, "ui": ui})
+                round_steps.append(make_step(kind, act, by_id, label))
                 done.append(f"{kind} {label}".strip())
                 inject_human_cursor_and_clean_ui(driver)
+            if round_steps:
+                rec_rounds.append(round_steps)
 
-        time.sleep(1.8)  # il risultato resta visibile
-        if any(e["type"] == "type" and re.search(r"hello\s*world|lorem ipsum|^\s*test\b", e["label"], re.I) for e in events):
-            print("Demo banale scartata.")
-            return None
+        time.sleep(1.8)  # il risultato finale resta visibile
+        issues = final_state_issues(driver)
         rec.send_signal(signal.SIGINT)
         rec.wait(timeout=10)
         rec = None
+
+        if any(e["type"] == "type" and re.search(r"hello\s*world|lorem ipsum|^\s*test\b", e["label"], re.I) for e in events):
+            print("Demo banale scartata.")
+            return None, "real"
         if len(events) < 2:
             print("Demo troppo povera: meno di 2 azioni riuscite.")
-            return None
+            return None, "real"
+        if merge and len(uploaded) < 2:
+            print("Tool merge: servono 2 file distinti, ne è stato caricato 1.")
+            return None, "real"
+        if issues:
+            print(f"Schermata finale scartata: {issues}")
+            return None, "real"
 
         clean = f"demo_clean_{idx}.mp4"
         drop = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in cuts) or "0"
@@ -402,12 +592,26 @@ def capture_single_tool_demo(tool, idx=0):
                         "-c:v", "libx264", "-preset", "fast", "-crf", "14", clean], check=True)
         for ev in events:
             ev["t"] = max(0.0, ev["t"] - sum(max(0.0, min(ev["t"], b) - a) for a, b in cuts))
+        length = media_duration(clean)
+        if length > 42:
+            print(f"Demo troppo lunga dopo i tagli ({length:.0f}s).")
+            return None, "real"
         if not verify_clip_quality_with_vision(clean, tool):
-            return None
-        return {"video": clean, "events": events, "duration": media_duration(clean), "tool": tool}
+            return None, "real"
+        proof = verify_success_proof(clean, tool)
+        if proof is None:
+            print("Prova di successo non verificabile (Gemini): non conta come fallimento.")
+            return None, "infra"
+        if not proof["ok"]:
+            print(f"Nessuna prova di successo nei fotogrammi finali: {proof.get('reason')}")
+            return None, "real"
+        if recipes is not None:
+            rcp.record_success(recipes, tool, rec_rounds)
+        return {"video": clean, "events": events, "duration": length, "tool": tool, "proof": proof}, None
     except Exception as e:
-        print(f"Capture error on {tool.get('tool_name')}: {e}")
-        return None
+        kind = rcp.classify_error(e)
+        print(f"Capture error on {tool.get('tool_name')} ({kind}): {e}")
+        return None, kind
     finally:
         for proc in (rec, xvfb):
             if proc:
