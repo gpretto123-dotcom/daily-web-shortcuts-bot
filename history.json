@@ -13,5 +13,20 @@
     "beacons_label": "",
     "views": 0,
     "likes": 0
+  },
+  {
+    "date": "2026-12-17",
+    "video_id": "1KPXxxhbZJs",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "Compress images instantly right in your browser.",
+    "title": "Quick Browser Image Compression",
+    "tool_name": "Squoosh",
+    "tool_domain": "squoosh.app",
+    "tool_url": "https://squoosh.app",
+    "topic_angle": "Compress, resize, and convert images directly in your mobile browser without uploading them to a remote server.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0
   }
 ]
