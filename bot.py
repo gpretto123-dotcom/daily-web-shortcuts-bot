@@ -53,6 +53,14 @@ MAX_PER_RUN = int(os.getenv("MAX_PER_RUN", "2"))
 MIN_FINAL, MAX_FINAL = 8.0, 25.0   # durata finale del video, dettata dalle azioni reali
 BLOCKED_DOMAINS = ["12ft.io", "12ft.dev", "12ft.ink"]   # bypass paywall e simili: mai
 
+AUDIT_PATTERN = re.compile(
+    r"accessib|wcag|webaim|\baudit|lighthouse|page ?speed|core web vitals|seo (audit|analy|check|score)|security (scan|check)|vulnerab|penetration", re.I)
+
+def is_audit_tool(tool):
+    """Tool di diagnosi tecnica: il risultato non si capisce a colpo d'occhio in uno Short."""
+    text = f"{tool.get('tool_name', '')} {tool.get('tool_domain', '')} {tool.get('real_use', '')}"
+    return bool(AUDIT_PATTERN.search(text))
+
 def is_blocked(domain):
     d = (domain or "").lower()
     return any(b in d for b in BLOCKED_DOMAINS)
@@ -270,20 +278,20 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
         res = call_gemini_json(
             f"Suggest {count_needed + 2} real, genuinely useful, 100% free web apps/tools that work IMMEDIATELY in a mobile browser WITHOUT signup or login walls. "
             f"FORBIDDEN DOMAINS: {json.dumps(list(used_domains)[-120:])}. "
-            "Prefer lesser-known but reliable tools. NEVER paywall bypassers, piracy, downloaders of protected content, or adult/gambling sites. "
+            "Prefer tools whose result is self-explanatory at a glance for a non-expert (a converted file, a generated item, a visible before/after). AVOID technical audit or diagnostic tools (accessibility, SEO, performance, security checkers) whose output needs expertise to interpret. Prefer lesser-known but reliable tools. NEVER paywall bypassers, piracy, downloaders of protected content, or adult/gambling sites. "
             "Return strictly valid JSON: {\"tools\": [{\"tool_name\": \"...\", \"tool_domain\": \"example.com\", \"tool_url\": \"https://example.com\", \"real_use\": \"short accurate description\", \"demo_input\": \"sample text if needed\"}]}"
         )
         for t in res.get("tools", []):
             dom = (t.get("tool_domain") or "").lower().strip()
             url = (t.get("tool_url") or "").strip()
-            if dom and url.startswith("http") and dom not in used_domains and not is_blocked(dom):
+            if dom and url.startswith("http") and dom not in used_domains and not is_blocked(dom) and not is_audit_tool(t):
                 discovered.append(t)
     except Exception as e:
         print(f"Discovery fallback: {e}")
 
     if len(discovered) >= count_needed:
         return discovered[:count_needed]
-    candidates = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in used_domains and not is_blocked(t["tool_domain"])]
+    candidates = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in used_domains and not is_blocked(t["tool_domain"]) and not is_audit_tool(t)]
     needed = count_needed - len(discovered)
     if candidates:
         discovered.extend(dict(t) for t in random.sample(candidates, min(needed, len(candidates))))
@@ -300,7 +308,7 @@ def write_script(demo, angle, history, max_words):
     Write the voiceover for a YouTube Short that EXPLAINS A WEB TOOL to a normal person. The 3 images are the start, middle and END of the real screen recording.
     Tool: {tool.get('tool_name')} ({tool.get('tool_domain')}). What it is for: {tool.get('real_use')}.
     What the demo did, in order: {json.dumps(events)}
-    Result visible on the final frame: {json.dumps(demo.get('proof', {}).get('text', ''))}. Numbers verified there (the only ones you may quote): {json.dumps(nums)}
+    Result visible on the final frame: {json.dumps(demo.get('proof', {}).get('text', ''))}. Numbers verified there (the only ones you may quote): {json.dumps(nums)}. Quoting a number is OPTIONAL
     Creator's own opinion (use it if present, never invent one): {json.dumps(take)}
     Hook style: {angle['prompt']}. Forbidden openings: {json.dumps(past)}
 
@@ -309,7 +317,7 @@ def write_script(demo, angle, history, max_words):
     1. Hook (under 12 words): the real-life problem, in the viewer's words. Not the tool name, not a screen description.
     2. What it is and does (1-2 sentences): say what the tool is for and what you get out of it. You MAY use well-known facts about this tool's main purpose, as long as they agree with the claimed use and with the images.
     3. How it works (1 sentence): the idea in everyday words ("drop in your file, pick a size, get the smaller version"), matched to the demo actions.
-    4. The result (1 sentence): what the demo produced, plus ONE verified number if the list above has one.
+    4. The result (1 sentence): what the demo produced, plus at most ONE verified number, and ONLY if a non-expert gets it immediately (a file size, a count, a percentage saved, a copied confirmation) or you explain in plain words what it measures and whether it is good. If it needs technical explanation or the screen does not show what it refers to, quote no number at all.
     5. Ending: {random.choice(OUTRO_ANGLES)}
 
     Never do this:
@@ -601,3 +609,4 @@ if __name__ == "__main__":
     print(f"Workflow completato. Prodotti: {produced}. In coda: {len(q['items'])}.")
     if to_make and not produced:
         sys.exit(1)
+        
