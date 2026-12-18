@@ -316,12 +316,13 @@ def write_script(demo, angle, history, max_words):
     Structure, in plain spoken English, at most {max_words} words:
     1. Hook (under 12 words): the real-life problem, in the viewer's words. Not the tool name, not a screen description.
     2. What it is and does (1-2 sentences): say what the tool is for and what you get out of it. You MAY use well-known facts about this tool's main purpose, as long as they agree with the claimed use and with the images.
-    3. How it works (1 sentence): the idea in everyday words ("drop in your file, pick a size, get the smaller version"), matched to the demo actions.
+    3. How it works (1 sentence): mention ONLY steps that appear in the action list above (never a setting or option the demo did not touch); the idea in everyday words ("drop in your file, pick a size, get the smaller version"), matched to the demo actions.
     4. The result (1 sentence): what the demo produced, plus at most ONE verified number, and ONLY if a non-expert gets it immediately (a file size, a count, a percentage saved, a copied confirmation) or you explain in plain words what it measures and whether it is good. If it needs technical explanation or the screen does not show what it refers to, quote no number at all.
     5. Ending: {random.choice(OUTRO_ANGLES)}
 
     Never do this:
     - Do not read or describe the screen: no button names, menu names, colors, the cursor, "now I click", "as you can see".
+    - If the result shows several counts together (e.g. removals AND additions), quote all of them or none; never only one.
     - Do not invent features, prices, subscriptions, comparisons with other products, savings, or numbers outside the verified list. If you are unsure a feature exists, leave it out.
     - No filler ("save this for next time"), no hype ("game changer", "99% don't know"), no personal experiences.
     - Do not say "free" or "no sign up" unless the claimed use above says so.
