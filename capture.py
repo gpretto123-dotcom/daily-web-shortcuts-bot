@@ -213,7 +213,7 @@ def human_type(driver, el, text):
         pass
     for ch in text:
         el.send_keys(ch)
-        time.sleep(random.uniform(0.03, 0.08))
+        time.sleep(random.uniform(0.6, 1.4) * min(0.055, 3.0 / max(1, len(text))))  # max ~3 s a testo
 
 def extract_interactive_dom_map(driver):
     return driver.execute_script("""
@@ -330,6 +330,40 @@ document.querySelectorAll('button,[role="button"],input[type="submit"]').forEach
 return out;
 """
 
+
+CONTENT_BBOX_JS = """
+let l = 1e9, t = 1e9, r = 0, b = 0;
+const W = window.innerWidth, H = window.innerHeight;
+document.querySelectorAll('body *').forEach(el => {
+    const s = getComputedStyle(el);
+    if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0 || s.position === 'fixed') return;
+    const leaf = ['INPUT','TEXTAREA','BUTTON','IMG','CANVAS','svg','VIDEO','SELECT'].includes(el.tagName) ||
+        [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!leaf) return;
+    const q = el.getBoundingClientRect();
+    if (q.width < 4 || q.height < 4 || q.bottom <= 0 || q.top >= H) return;
+    l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+});
+if (r === 0) return null;
+return {l: Math.max(0, l), t: Math.max(0, t), r: Math.min(W, r), b: Math.min(H, b)};
+"""
+
+def content_bbox(driver):
+    """Riquadro del contenuto visibile, in pixel del video (1080x1920)."""
+    try:
+        bb = driver.execute_script(CONTENT_BBOX_JS)
+        return {k: v * 2.5 for k, v in bb.items()} if bb else None
+    except Exception:
+        return None
+
+def fit_zoom(bbox):
+    """(zoom, cx) per riempire lo schermo quando il contenuto è stretto e corto; altrimenti None."""
+    if not bbox or bbox["b"] > 0.66 * 1920:
+        return None
+    width = bbox["r"] - bbox["l"] + 80
+    z = min(1.5, 1080 / max(width, 1), 1920 / (bbox["b"] + 80))
+    return (z, (bbox["l"] + bbox["r"]) / 2) if z >= 1.12 else None
+
 def final_state_issues(driver):
     try:
         res = driver.execute_script(FINAL_ISSUES_JS) or {}
@@ -356,6 +390,7 @@ def verify_success_proof(video_path, tool):
         "proof_visible=true ONLY if the finished RESULT is visible: a ready download button/file name with size, a generated link, a QR code, "
         "or a real final number (e.g. size before/after, percentage saved, count, converted value) produced by the tool. "
         f"{canvas_rule}" "A value that was already on screen before the demo acted (defaults/prefilled fields) is NOT proof. Input only (just uploaded file), empty states, spinners, 'processing', or untouched default screens are NOT proof. "
+        "A visible confirmation such as 'copied' or 'saved', together with the generated output, counts as proof. "
         "red_error_visible=true if any red error or failure message is on screen. main_button_disabled=true if the main action button is greyed out/disabled. "
         "blocking_popup=true if a cookie/login/paywall popup covers the tool. "
         "readable_numbers = numbers, percentages or file sizes literally readable in the frames, exactly as displayed (max 4, empty list if none). "
@@ -464,6 +499,13 @@ def capture_single_tool_demo(tool, idx=0, recipes=None):
         opts.add_argument("user-agent=Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36")
         driver = webdriver.Chrome(options=opts)
         driver.set_page_load_timeout(24)
+        if os.getenv("MOBILE_EMULATION", "1") == "1":
+            try:  # viewport mobile reale: i siti usano il layout mobile e non sforano a destra
+                driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+                    "width": 432, "height": 768, "deviceScaleFactor": 2.5, "mobile": True,
+                    "screenWidth": 432, "screenHeight": 768})
+            except Exception as e:
+                print(f"Emulazione mobile non disponibile: {e}")
         try:
             driver.get(url)
         except TimeoutException:
@@ -585,8 +627,16 @@ def capture_single_tool_demo(tool, idx=0, recipes=None):
             if round_steps:
                 rec_rounds.append(round_steps)
 
-        time.sleep(1.8)  # il risultato finale resta visibile
+        last = events[-1] if events else {}
+        copied = last.get("type") == "click" and re.search(r"cop(y|ia)", last.get("label", ""), re.I)
+        time.sleep(0.6 if copied else 1.8)  # dopo Copy la conferma ("copied") dura poco: va ripresa subito
+        bbox = content_bbox(driver)
         issues = final_state_issues(driver)
+        try:
+            iw, sw = driver.execute_script("return [window.innerWidth, document.documentElement.scrollWidth];")
+            print(f"Larghezza viewport {iw}px, contenuto {sw}px" + ("  <-- CONTENUTO TAGLIATO A DESTRA" if sw > iw + 8 else ""))
+        except Exception:
+            pass
         rec.send_signal(signal.SIGINT)
         rec.wait(timeout=10)
         rec = None
@@ -625,7 +675,7 @@ def capture_single_tool_demo(tool, idx=0, recipes=None):
             return None, "real"
         if recipes is not None:
             rcp.record_success(recipes, tool, rec_rounds)
-        return {"video": clean, "events": events, "duration": length, "tool": tool, "proof": proof}, None
+        return {"video": clean, "events": events, "duration": length, "tool": tool, "proof": proof, "bbox": bbox}, None
     except Exception as e:
         kind = rcp.classify_error(e)
         print(f"Capture error on {tool.get('tool_name')} ({kind}): {e}")
@@ -676,6 +726,11 @@ def build_video_sequence(demo, target):
         if i == len(marks) - 2:
             zoom = 1.0
         parts.append((a, b, speed, zoom, crop_for(a) or (540, 960)))
+
+    fit = fit_zoom(demo.get("bbox"))
+    if fit and len(parts) > 1:  # anteprima e finale: il contenuto riempie lo schermo invece di restare in un angolo
+        parts[0] = (parts[0][0], parts[0][1], parts[0][2], fit[0], (fit[1], 0))
+        parts[-1] = (parts[-1][0], parts[-1][1], parts[-1][2], fit[0], (fit[1], 0))
 
     graph = [f"[0:v]split={len(parts)}" + "".join(f"[s{i}]" for i in range(len(parts)))]
     for i, (a, b, spd, z, (cx, cy)) in enumerate(parts):
