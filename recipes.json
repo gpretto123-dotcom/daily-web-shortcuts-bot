@@ -148,8 +148,8 @@
     "blinkocr.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-17T23:29:28Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-18T00:15:02Z",
       "last_reason": "demo scartata"
     },
     "wanderlog.com": {
@@ -243,7 +243,7 @@
       "tool_url": "https://wave.webaim.org"
     },
     "squoosh.app": {
-      "successes": 2,
+      "successes": 4,
       "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
@@ -282,7 +282,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-17T23:54:40Z",
+      "last_ok": "2026-12-18T00:12:27Z",
       "tool_url": "https://squoosh.app"
     },
     "diffchecker.com": {
@@ -342,10 +342,11 @@
     },
     "photopea.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-17T23:57:23Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-18T00:13:19Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-08T00:13:19Z"
     },
     "justpaste.it": {
       "successes": 0,
@@ -359,6 +360,100 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-17T23:58:44Z",
+      "last_reason": "demo scartata"
+    },
+    "it-tools.tech": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "a",
+              "type": "",
+              "text": "token generator\ngenerate random string wit",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "refresh",
+              "accept": ""
+            }
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "copy",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-18T00:11:34Z",
+      "tool_url": "https://it-tools.tech"
+    },
+    "tome.run": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T00:13:25Z",
+      "last_reason": "demo scartata"
+    },
+    "wormhole.app": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "copy link",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-18T00:13:56Z",
+      "tool_url": "https://wormhole.app"
+    },
+    "wabridge.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-18T00:14:59Z",
+      "last_reason": "demo scartata"
+    },
+    "internetbaddriving.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-18T00:15:05Z",
       "last_reason": "demo scartata"
     }
   }
