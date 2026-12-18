@@ -42,6 +42,8 @@ def _vision_json(prompt, image_paths=None):
 
 SUBJECT_DIR = "demo_assets"   # metti qui 2-3 foto libere con soggetto netto: subject_1.jpg, subject_2.jpg ...
 PHOTO_IDS = [1015, 1025, 1011]
+# viewer_value 1-5: 0 = solo log/salvataggio (fase di calibrazione); 2 = scarta le demo con punteggio <= 2
+VIEWER_VALUE_DISCARD_AT = int(os.getenv("VIEWER_VALUE_DISCARD_AT", "0"))
 
 def subject_photos():
     if not os.path.isdir(SUBJECT_DIR):
@@ -330,7 +332,6 @@ document.querySelectorAll('button,[role="button"],input[type="submit"]').forEach
 return out;
 """
 
-
 CONTENT_BBOX_JS = """
 let l = 1e9, t = 1e9, r = 0, b = 0;
 const W = window.innerWidth, H = window.innerHeight;
@@ -394,8 +395,11 @@ def verify_success_proof(video_path, tool):
         "red_error_visible=true if any red error or failure message is on screen. main_button_disabled=true if the main action button is greyed out/disabled. "
         "blocking_popup=true if a cookie/login/paywall popup covers the tool. "
         "readable_numbers = numbers, percentages or file sizes literally readable in the frames, exactly as displayed (max 4, empty list if none). "
+        "viewer_value = integer 1-5: judge as a NON-TECHNICAL viewer who sees ONLY these frames, with no voice-over. Can they understand within 2 seconds what the tool is for and what it just produced, without technical knowledge? "
+        "1 = technical screen, codes or jargon, meaning unclear; 2 = a result is visible but needs expertise to interpret; 3 = understandable only after some thought; 4 = clear result, tiny effort; 5 = immediate visual result (converted file, generated image/QR/link, obvious before/after). "
+        "Be strict: use 5 rarely and answer 3 or less when in doubt. "
         "Return JSON: {\"proof_visible\":bool,\"proof_type\":\"download|link|qr|number|canvas|other|none\",\"proof_text\":\"what is shown\","
-        "\"red_error_visible\":bool,\"main_button_disabled\":bool,\"blocking_popup\":bool,\"readable_numbers\":[\"...\"],\"reason\":\"short\"}",
+        "\"red_error_visible\":bool,\"main_button_disabled\":bool,\"blocking_popup\":bool,\"readable_numbers\":[\"...\"],\"reason\":\"short\",\"viewer_value\":1}",
         frames)
     for p in frames:
         if os.path.exists(p):
@@ -404,7 +408,11 @@ def verify_success_proof(video_path, tool):
         return None
     ok = bool(res.get("proof_visible")) and not res.get("red_error_visible") and not res.get("main_button_disabled") and not res.get("blocking_popup")
     nums = [str(n).strip() for n in (res.get("readable_numbers") or []) if str(n).strip()][:4]
-    return {"ok": ok, "type": res.get("proof_type", ""), "text": res.get("proof_text", ""), "readable_numbers": nums, "reason": res.get("reason", "")}
+    try:
+        vv = max(1, min(5, int(res.get("viewer_value"))))
+    except (TypeError, ValueError):
+        vv = None
+    return {"ok": ok, "type": res.get("proof_type", ""), "text": res.get("proof_text", ""), "readable_numbers": nums, "reason": res.get("reason", ""), "viewer_value": vv}
 
 def wait_until_settled(driver, timeout=10.0):
     """Aspetta che lo schermo smetta di cambiare (fine caricamento). False se non si stabilizza."""
@@ -675,6 +683,12 @@ def capture_single_tool_demo(tool, idx=0, recipes=None):
             return None, "real"
         if recipes is not None:
             rcp.record_success(recipes, tool, rec_rounds)
+        vv = proof.get("viewer_value")
+        mode = f"scarto se <= {VIEWER_VALUE_DISCARD_AT}" if VIEWER_VALUE_DISCARD_AT else "solo log"
+        print(f"VIEWER_VALUE {tool.get('tool_domain')} = {vv} ({mode})")
+        if VIEWER_VALUE_DISCARD_AT and vv is not None and vv <= VIEWER_VALUE_DISCARD_AT:
+            print(f"Demo scartata per viewer_value {vv}: {proof.get('reason')}")
+            return None, "quality"
         return {"video": clean, "events": events, "duration": length, "tool": tool, "proof": proof, "bbox": bbox}, None
     except Exception as e:
         kind = rcp.classify_error(e)
@@ -746,3 +760,4 @@ def build_video_sequence(demo, target):
     subprocess.run(["ffmpeg", "-y", "-i", demo["video"], "-filter_complex", ";".join(graph), "-map", "[v]",
                     "-t", f"{target:.3f}", "-c:v", "libx264", "-preset", "fast", "-crf", "14", "sequence.mp4"], check=True)
     return "sequence.mp4"
+    
