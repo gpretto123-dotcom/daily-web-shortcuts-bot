@@ -168,9 +168,9 @@
     },
     "bratgenerator.com": {
       "successes": 1,
-      "real_failures": 0,
+      "real_failures": 1,
       "infra_failures": 0,
-      "last_fail": "2026-12-17T23:32:14Z",
+      "last_fail": "2026-12-18T14:00:05Z",
       "last_reason": "demo scartata",
       "rounds": [
         [
@@ -558,11 +558,58 @@
       "last_reason": "demo scartata"
     },
     "redacted.app": {
-      "successes": 0,
-      "real_failures": 1,
+      "successes": 1,
+      "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-18T10:31:33Z",
-      "last_reason": "demo scartata"
+      "last_reason": "demo scartata",
+      "rounds": [
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "try sample image: portrait",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "detect faces",
+              "accept": ""
+            }
+          },
+          {
+            "type": "draw",
+            "desc": {
+              "tag": "canvas",
+              "type": "",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "draw",
+            "desc": {
+              "tag": "canvas",
+              "type": "",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-18T14:03:17Z",
+      "tool_url": "https://redacted.app"
     }
   }
 }

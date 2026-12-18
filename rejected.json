@@ -8,5 +8,15 @@
     "tool_type": "other",
     "viewer_value": null,
     "reason": "unset"
+  },
+  {
+    "date": "2026-12-18",
+    "video_id": "NUNJz4JDw3g",
+    "tool_domain": "squoosh.app",
+    "tool_name": "Squoosh",
+    "real_use": "Compress, resize, and convert images directly in the browser with an interactive before-and-after visual slider.",
+    "tool_type": "image editor",
+    "viewer_value": 5,
+    "reason": "unset"
   }
 ]

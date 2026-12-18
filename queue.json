@@ -44,30 +44,6 @@
         "views": 0,
         "likes": 0
       }
-    },
-    {
-      "video_id": "NUNJz4JDw3g",
-      "date": "2026-12-21",
-      "publish_at": "2026-12-21T12:00:00Z",
-      "tool_domain": "squoosh.app",
-      "tool_name": "Squoosh",
-      "record": {
-        "date": "2026-12-21",
-        "video_id": "NUNJz4JDw3g",
-        "format_type": "single",
-        "hook_angle_id": "money_saver",
-        "hook_line": "Need smaller images for websites?",
-        "title": "Compress and Resize Images with Squoosh",
-        "tool_name": "Squoosh",
-        "tool_domain": "squoosh.app",
-        "tool_url": "https://squoosh.app",
-        "topic_angle": "Compress, resize, and convert images directly in the browser with an interactive before-and-after visual slider.",
-        "beacons_label": "",
-        "views": 0,
-        "likes": 0,
-        "tool_type": "image editor",
-        "viewer_value": 5
-      }
     }
   ]
 }
