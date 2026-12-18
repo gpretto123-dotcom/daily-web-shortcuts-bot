@@ -62,7 +62,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add queue.json recipes.json history.json beacons_links.md index.html 2>/dev/null || true
+          git add queue.json recipes.json rejected.json history.json beacons_links.md index.html 2>/dev/null || true
+          
           git commit -m "Update queue, recipes, history and link-in-bio page" || exit 0
           git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push
