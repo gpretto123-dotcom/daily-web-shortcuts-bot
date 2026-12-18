@@ -167,11 +167,56 @@
       "last_reason": "demo scartata"
     },
     "bratgenerator.com": {
-      "successes": 0,
-      "real_failures": 1,
+      "successes": 1,
+      "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-17T23:32:14Z",
-      "last_reason": "demo scartata"
+      "last_reason": "demo scartata",
+      "rounds": [
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "input",
+              "type": "text",
+              "text": "the moment",
+              "accept": ""
+            },
+            "text": "incorporating renewable energy for Q3 financial growth"
+          }
+        ],
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "input",
+              "type": "text",
+              "text": "the mincorporating renewaoment",
+              "accept": ""
+            },
+            "text": "deploying scalable cloud architecture for Q4"
+          },
+          {
+            "type": "scroll",
+            "dy": 220
+          }
+        ],
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "input",
+              "type": "text",
+              "text": "the mincorporating renewaoment",
+              "accept": ""
+            },
+            "text": "incorporating renewable energy for Q4 financial growth"
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-18T10:17:55Z",
+      "tool_url": "https://bratgenerator.com"
     },
     "percollate.dev": {
       "successes": 0,
@@ -243,7 +288,7 @@
       "tool_url": "https://wave.webaim.org"
     },
     "squoosh.app": {
-      "successes": 7,
+      "successes": 8,
       "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
@@ -282,7 +327,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-18T09:38:42Z",
+      "last_ok": "2026-12-18T10:14:18Z",
       "tool_url": "https://squoosh.app"
     },
     "diffchecker.com": {
@@ -482,6 +527,41 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-18T01:21:14Z",
+      "last_reason": "demo scartata"
+    },
+    "exifmeta.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T10:16:43Z",
+      "last_reason": "demo scartata"
+    },
+    "ditherit.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T10:22:59Z",
+      "last_reason": "demo scartata"
+    },
+    "drop.netlify.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T10:24:32Z",
+      "last_reason": "demo scartata"
+    },
+    "blobmaker.app": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-18T10:28:48Z",
+      "last_reason": "demo scartata"
+    },
+    "redacted.app": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T10:31:33Z",
       "last_reason": "demo scartata"
     }
   }

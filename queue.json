@@ -46,25 +46,27 @@
       }
     },
     {
-      "video_id": "LVaWxsueJ_c",
+      "video_id": "NUNJz4JDw3g",
       "date": "2026-12-21",
       "publish_at": "2026-12-21T12:00:00Z",
-      "tool_domain": "wave.webaim.org",
-      "tool_name": "WAVE Web Accessibility Evaluator",
+      "tool_domain": "squoosh.app",
+      "tool_name": "Squoosh",
       "record": {
         "date": "2026-12-21",
-        "video_id": "LVaWxsueJ_c",
+        "video_id": "NUNJz4JDw3g",
         "format_type": "single",
         "hook_angle_id": "money_saver",
-        "hook_line": "Is your website hard to read for users with visual impairments?",
-        "title": "Check Website Accessibility Instantly with WAVE",
-        "tool_name": "WAVE Web Accessibility Evaluator",
-        "tool_domain": "wave.webaim.org",
-        "tool_url": "https://wave.webaim.org",
-        "topic_angle": "Instantly evaluates the accessibility of any webpage for mobile and desktop users by highlighting accessibility errors and contrast issues.",
+        "hook_line": "Need smaller images for websites?",
+        "title": "Compress and Resize Images with Squoosh",
+        "tool_name": "Squoosh",
+        "tool_domain": "squoosh.app",
+        "tool_url": "https://squoosh.app",
+        "topic_angle": "Compress, resize, and convert images directly in the browser with an interactive before-and-after visual slider.",
         "beacons_label": "",
         "views": 0,
-        "likes": 0
+        "likes": 0,
+        "tool_type": "image editor",
+        "viewer_value": 5
       }
     }
   ]
