@@ -148,8 +148,8 @@
     "blinkocr.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 2,
-      "last_fail": "2026-12-18T00:15:02Z",
+      "infra_failures": 3,
+      "last_fail": "2026-12-18T21:46:49Z",
       "last_reason": "demo scartata"
     },
     "wanderlog.com": {
@@ -558,7 +558,7 @@
       "last_reason": "demo scartata"
     },
     "redacted.app": {
-      "successes": 1,
+      "successes": 2,
       "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-18T10:31:33Z",
@@ -584,32 +584,33 @@
               "text": "detect faces",
               "accept": ""
             }
-          },
-          {
-            "type": "draw",
-            "desc": {
-              "tag": "canvas",
-              "type": "",
-              "text": "",
-              "accept": ""
-            }
-          }
-        ],
-        [
-          {
-            "type": "draw",
-            "desc": {
-              "tag": "canvas",
-              "type": "",
-              "text": "",
-              "accept": ""
-            }
           }
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-18T14:03:17Z",
+      "last_ok": "2026-12-18T21:50:15Z",
       "tool_url": "https://redacted.app"
+    },
+    "resizepixel.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T21:46:11Z",
+      "last_reason": "demo scartata"
+    },
+    "exifremover.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T21:46:44Z",
+      "last_reason": "demo scartata"
+    },
+    "bogosort.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-18T21:47:18Z",
+      "last_reason": "demo scartata"
     }
   }
 }
