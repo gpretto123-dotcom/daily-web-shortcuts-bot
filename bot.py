@@ -65,6 +65,86 @@ def is_blocked(domain):
     d = (domain or "").lower()
     return any(b in d for b in BLOCKED_DOMAINS)
 
+# --- Rifiuti (video cancellati in Studio) e tipi di tool -------------------------------
+TOOL_TYPES = ["file converter", "image editor", "pdf tool", "text tool", "media editor", "generator",
+              "calculator", "design canvas", "developer tool", "audit checker", "productivity", "other"]
+REJECTED_FILE = "rejected.json"
+REJECT_SUSPEND_DAYS = {"unset": 90, "tool": 90, "demo": 14}   # "reason" modificabile a mano in rejected.json
+TYPE_PROMOTE_MIN = 2      # cancellazioni dello stesso tool_type per finire nel prompt come "evita se simili"
+PROMPT_RECENT_CASES = 5   # casi singoli recenti mostrati a Gemini
+
+def normalize_tool_type(tool):
+    """Etichetta canonica: solo valori di TOOL_TYPES. Se manca o è fuori lista: 'audit checker' se il filtro lo riconosce, altrimenti 'other'."""
+    t = " ".join(re.sub(r"[^a-z ]", " ", str(tool.get("tool_type") or "").lower()).split())
+    if t in TOOL_TYPES:
+        return t
+    return "audit checker" if is_audit_tool(tool) else "other"
+
+def load_rejected():
+    if os.path.exists(REJECTED_FILE):
+        try:
+            with open(REJECTED_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list):
+                return data
+        except Exception as e:
+            print(f"rejected.json non leggibile: {e}")
+    return []
+
+def save_rejected(entries):
+    with open(REJECTED_FILE, "w", encoding="utf-8") as f:
+        json.dump(entries[-200:], f, indent=2, ensure_ascii=False)
+
+def record_rejection(item):
+    """Video sparito da YouTube (cancellato in Studio): salva dominio, nome, uso, tipo e punteggio presi dalla coda."""
+    rec = item.get("record") or {}
+    entries = load_rejected()
+    if any(e.get("video_id") == item.get("video_id") for e in entries):
+        return
+    entries.append({
+        "date": datetime.date.today().isoformat(),
+        "video_id": item.get("video_id", ""),
+        "tool_domain": item.get("tool_domain") or rec.get("tool_domain", ""),
+        "tool_name": rec.get("tool_name", ""),
+        "real_use": rec.get("topic_angle", ""),
+        "tool_type": rec.get("tool_type") or "other",
+        "viewer_value": rec.get("viewer_value"),
+        "reason": "unset",   # a mano: "tool" (tool sbagliato) oppure "demo" (demo venuta male)
+    })
+    save_rejected(entries)
+    print(f"Rifiuto registrato: {entries[-1]['tool_domain']} ({entries[-1]['tool_type']}, viewer_value={entries[-1]['viewer_value']}).")
+
+def _rejection_active(e):
+    days = REJECT_SUSPEND_DAYS.get(e.get("reason") or "unset", 90)
+    try:
+        return (datetime.date.today() - datetime.date.fromisoformat(e.get("date", ""))).days < days
+    except Exception:
+        return True
+
+def rejected_domains():
+    return [e["tool_domain"] for e in load_rejected() if e.get("tool_domain") and _rejection_active(e)]
+
+def rejected_guidance():
+    """Testo per il prompt di scoperta: tipi promossi (>=2 cancellazioni o reason 'tool') + ultimi casi singoli. Tono di guida, non divieto."""
+    entries = [e for e in load_rejected() if e.get("reason") != "demo"]
+    if not entries:
+        return ""
+    counts, marked = {}, set()
+    for e in entries:
+        t = e.get("tool_type") or "other"
+        if t == "other":
+            continue
+        counts[t] = counts.get(t, 0) + 1
+        if e.get("reason") == "tool":
+            marked.add(t)
+    types = [f"{t} (x{n})" for t, n in sorted(counts.items(), key=lambda x: -x[1]) if n >= TYPE_PROMOTE_MIN or t in marked]
+    singles = [f"{e.get('tool_name', '')} - {e.get('real_use', '')}"[:90] for e in entries[-PROMPT_RECENT_CASES:]]
+    txt = "The channel owner deleted some earlier videos; treat this as soft guidance, not an absolute ban. "
+    if types:
+        txt += f"Avoid tools of these types if similar: {', '.join(types)}. "
+    txt += f"Recently rejected examples (avoid similar ones): {json.dumps(singles, ensure_ascii=False)}. "
+    return txt
+
 MUSIC_DIR = "music"  # metti qui brani con licenza che consente l'uso (mp3, wav, m4a)
 
 def load_verified_tools():
@@ -278,24 +358,32 @@ def select_fresh_verified_tools(history, count_needed, extra_banned=None):
         res = call_gemini_json(
             f"Suggest {count_needed + 2} real, genuinely useful, 100% free web apps/tools that work IMMEDIATELY in a mobile browser WITHOUT signup or login walls. "
             f"FORBIDDEN DOMAINS: {json.dumps(list(used_domains)[-120:])}. "
-            "Prefer tools whose result is self-explanatory at a glance for a non-expert (a converted file, a generated item, a visible before/after). AVOID technical audit or diagnostic tools (accessibility, SEO, performance, security checkers) whose output needs expertise to interpret. Prefer lesser-known but reliable tools. NEVER paywall bypassers, piracy, downloaders of protected content, or adult/gambling sites. "
-            "Return strictly valid JSON: {\"tools\": [{\"tool_name\": \"...\", \"tool_domain\": \"example.com\", \"tool_url\": \"https://example.com\", \"real_use\": \"short accurate description\", \"demo_input\": \"sample text if needed\"}]}"
+            f"{rejected_guidance()}"
+            "Prefer tools whose result is self-explanatory at a glance for a non-expert (a converted file, a generated item, a visible before/after). Technical audit or diagnostic tools (accessibility, SEO, performance, security checkers) are LOW priority: pick one only if its result is clearly understandable by a non-technical viewer within 2 seconds. Prefer lesser-known but reliable tools. NEVER paywall bypassers, piracy, downloaders of protected content, or adult/gambling sites. "
+            f"tool_type must be exactly one of {json.dumps(TOOL_TYPES)} (use 'other' only if none fits; never invent new labels). "
+            "Return strictly valid JSON: {\"tools\": [{\"tool_name\": \"...\", \"tool_domain\": \"example.com\", \"tool_url\": \"https://example.com\", \"real_use\": \"short accurate description\", \"tool_type\": \"one label from the list\", \"demo_input\": \"sample text if needed\"}]}"
         )
         for t in res.get("tools", []):
             dom = (t.get("tool_domain") or "").lower().strip()
             url = (t.get("tool_url") or "").strip()
-            if dom and url.startswith("http") and dom not in used_domains and not is_blocked(dom) and not is_audit_tool(t):
+            if dom and url.startswith("http") and dom not in used_domains and not is_blocked(dom):
                 discovered.append(t)
     except Exception as e:
         print(f"Discovery fallback: {e}")
 
-    if len(discovered) >= count_needed:
-        return discovered[:count_needed]
-    candidates = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in used_domains and not is_blocked(t["tool_domain"]) and not is_audit_tool(t)]
-    needed = count_needed - len(discovered)
-    if candidates:
-        discovered.extend(dict(t) for t in random.sample(candidates, min(needed, len(candidates))))
-    return discovered[:count_needed]
+    # Preferenza leggera: i tool di audit passano per ultimi (non sono più esclusi a priori).
+    pref = [t for t in discovered if not is_audit_tool(t)]
+    low = [t for t in discovered if is_audit_tool(t)]
+    if len(pref) < count_needed:
+        cands = [t for t in VERIFIED_TOOLS if t["tool_domain"].lower() not in used_domains and not is_blocked(t["tool_domain"])]
+        fb_pref = [t for t in cands if not is_audit_tool(t)]
+        fb_low = [t for t in cands if is_audit_tool(t)]
+        pref.extend(dict(t) for t in random.sample(fb_pref, min(count_needed - len(pref), len(fb_pref))))
+        low.extend(dict(t) for t in fb_low)   # ultima risorsa
+    out = (pref + low)[:count_needed]
+    for t in out:
+        t["tool_type"] = normalize_tool_type(t)
+    return out
 
 def write_script(demo, angle, history, max_words):
     """Scrive la voce DOPO la registrazione: spiega A COSA SERVE lo strumento, non legge lo schermo."""
@@ -490,17 +578,23 @@ def reconcile_with_youtube(q, history):
     try:
         yt = get_youtube_service()
         statuses = {}
+        bad_upload = set()
         ids = [i["video_id"] for i in q["items"]]
         for k in range(0, len(ids), 50):
             resp = yt.videos().list(part="status", id=",".join(ids[k:k + 50])).execute()
             for v in resp.get("items", []):
                 statuses[v["id"]] = v["status"].get("privacyStatus")
+                if v["status"].get("uploadStatus") in ("failed", "rejected"):
+                    bad_upload.add(v["id"])
     except Exception as e:
         print(f"Riconciliazione saltata (nessuna modifica alla coda): {e}")
         return
     published, dropped, stuck = vq.reconcile(q, statuses)
     for it in dropped:
         print(f"Video {it['video_id']} ({it['tool_domain']}) non esiste più: tolto dalla coda.")
+        record_rejection(it)   # si arriva qui solo se videos.list è riuscita (altrimenti return sopra)
+    for vid in bad_upload:
+        print(f"ATTENZIONE: {vid} ha uploadStatus failed/rejected su YouTube: non è un tuo rifiuto, non va in rejected.json.")
     for it in stuck:
         print(f"ATTENZIONE: {it['video_id']} è ancora privato dopo {it['publish_at']}. "
               "Controlla in YouTube Studio (se succede sempre, il progetto API potrebbe richiedere l'audit).")
@@ -525,7 +619,7 @@ def produce_one(history, q, recipes, base_angle):
     known = history + [it["record"] for it in q["items"]]
     angle = pick_angle(base_angle, known)
     voice = random.choice(VOICES)
-    banned = [it["tool_domain"] for it in q["items"]] + rcp.suspended_domains(recipes)
+    banned = [it["tool_domain"] for it in q["items"]] + rcp.suspended_domains(recipes) + rejected_domains()
     result = None
 
     for attempt in range(7):
@@ -536,6 +630,9 @@ def produce_one(history, q, recipes, base_angle):
         banned.append(tool.get("tool_domain", ""))
         demo, fail = capture_single_tool_demo(tool, idx=attempt, recipes=recipes)
         if not demo:
+            if fail == "quality":
+                print(f"Demo scartata per viewer_value basso ({tool.get('tool_domain')}): non conta come fallimento ricetta.")
+                continue
             if rcp.record_failure(recipes, tool, fail or "real", "demo scartata"):
                 print(f"Ricetta sospesa per {tool.get('tool_domain')} (2 fallimenti reali).")
             rcp.save_recipes(recipes)
@@ -575,6 +672,7 @@ def produce_one(history, q, recipes, base_angle):
         "tool_name": tool.get("tool_name", ""), "tool_domain": tool.get("tool_domain", ""),
         "tool_url": tool.get("tool_url", ""), "topic_angle": tool.get("real_use", ""),
         "beacons_label": tool.get("beacons_label", ""), "views": 0, "likes": 0,
+        "tool_type": normalize_tool_type(tool), "viewer_value": (demo.get("proof") or {}).get("viewer_value"),
     }
     vq.add_item(q, video_id, publish_at, tool, record)
     vq.save_queue(q)  # subito: se il resto del run fallisce, il video non va perso
