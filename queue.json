@@ -44,6 +44,28 @@
         "views": 0,
         "likes": 0
       }
+    },
+    {
+      "video_id": "LVaWxsueJ_c",
+      "date": "2026-12-21",
+      "publish_at": "2026-12-21T12:00:00Z",
+      "tool_domain": "wave.webaim.org",
+      "tool_name": "WAVE Web Accessibility Evaluator",
+      "record": {
+        "date": "2026-12-21",
+        "video_id": "LVaWxsueJ_c",
+        "format_type": "single",
+        "hook_angle_id": "money_saver",
+        "hook_line": "Is your website hard to read for users with visual impairments?",
+        "title": "Check Website Accessibility Instantly with WAVE",
+        "tool_name": "WAVE Web Accessibility Evaluator",
+        "tool_domain": "wave.webaim.org",
+        "tool_url": "https://wave.webaim.org",
+        "topic_angle": "Instantly evaluates the accessibility of any webpage for mobile and desktop users by highlighting accessibility errors and contrast issues.",
+        "beacons_label": "",
+        "views": 0,
+        "likes": 0
+      }
     }
   ]
 }

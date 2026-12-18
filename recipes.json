@@ -18,9 +18,9 @@
     },
     "excalidraw.com": {
       "successes": 1,
-      "real_failures": 0,
+      "real_failures": 1,
       "infra_failures": 0,
-      "last_fail": "2026-12-17T23:07:05Z",
+      "last_fail": "2026-12-18T01:17:27Z",
       "last_reason": "demo scartata",
       "rounds": [
         [
@@ -181,7 +181,7 @@
       "last_reason": "demo scartata"
     },
     "wave.webaim.org": {
-      "successes": 1,
+      "successes": 2,
       "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
@@ -239,11 +239,11 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-17T23:33:30Z",
+      "last_ok": "2026-12-18T01:14:30Z",
       "tool_url": "https://wave.webaim.org"
     },
     "squoosh.app": {
-      "successes": 4,
+      "successes": 6,
       "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
@@ -282,7 +282,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-18T00:12:27Z",
+      "last_ok": "2026-12-18T01:16:04Z",
       "tool_url": "https://squoosh.app"
     },
     "diffchecker.com": {
@@ -411,7 +411,7 @@
       "last_reason": "demo scartata"
     },
     "wormhole.app": {
-      "successes": 1,
+      "successes": 2,
       "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
@@ -439,7 +439,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-18T00:13:56Z",
+      "last_ok": "2026-12-18T01:19:53Z",
       "tool_url": "https://wormhole.app"
     },
     "wabridge.com": {
@@ -454,6 +454,34 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-18T00:15:05Z",
+      "last_reason": "demo scartata"
+    },
+    "gettempo.app": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T01:18:32Z",
+      "last_reason": "demo scartata"
+    },
+    "copychar.cc": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T01:19:21Z",
+      "last_reason": "demo scartata"
+    },
+    "blink.sh": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-18T01:21:11Z",
+      "last_reason": "demo scartata"
+    },
+    "percollate.net": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-18T01:21:14Z",
       "last_reason": "demo scartata"
     }
   }
