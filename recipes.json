@@ -671,9 +671,9 @@
     },
     "ezgif.com": {
       "successes": 0,
-      "real_failures": 0,
+      "real_failures": 1,
       "infra_failures": 1,
-      "last_fail": "2026-12-19T13:49:28Z",
+      "last_fail": "2026-12-19T15:49:19Z",
       "last_reason": "demo scartata"
     },
     "gridzzly.com": {
@@ -688,6 +688,48 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-19T13:55:12Z",
+      "last_reason": "demo scartata"
+    },
+    "bme280.online": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-19T15:44:46Z",
+      "last_reason": "demo scartata"
+    },
+    "photoroom.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T15:45:33Z",
+      "last_reason": "demo scartata"
+    },
+    "cleanup.pictures": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T15:47:40Z",
+      "last_reason": "demo scartata"
+    },
+    "phost.app": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T15:49:26Z",
+      "last_reason": "demo scartata"
+    },
+    "remove.bg": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T15:49:34Z",
+      "last_reason": "demo scartata"
+    },
+    "birdfont.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T15:50:02Z",
       "last_reason": "demo scartata"
     }
   }
