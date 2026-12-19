@@ -18,9 +18,9 @@
     },
     "excalidraw.com": {
       "successes": 1,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-18T01:17:27Z",
+      "last_fail": "2026-12-19T13:55:04Z",
       "last_reason": "demo scartata",
       "rounds": [
         [
@@ -84,7 +84,7 @@
           }
         ]
       ],
-      "suspended_until": null,
+      "suspended_until": "2027-01-09T13:55:04Z",
       "last_ok": "2026-12-17T23:28:50Z",
       "tool_url": "https://excalidraw.com"
     },
@@ -610,6 +610,84 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-18T21:47:18Z",
+      "last_reason": "demo scartata"
+    },
+    "ilovepdf.com": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "a",
+              "type": "",
+              "text": "merge pdf\n\ncombine pdfs in the order you w",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ".pdf"
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "merge pdf",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-19T13:45:58Z",
+      "tool_url": "https://www.ilovepdf.com"
+    },
+    "exiferaser.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-19T13:47:12Z",
+      "last_reason": "demo scartata"
+    },
+    "ttsfree.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T13:48:26Z",
+      "last_reason": "demo scartata"
+    },
+    "ezgif.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-19T13:49:28Z",
+      "last_reason": "demo scartata"
+    },
+    "gridzzly.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T13:51:21Z",
+      "last_reason": "demo scartata"
+    },
+    "tempotap.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T13:55:12Z",
       "last_reason": "demo scartata"
     }
   }
