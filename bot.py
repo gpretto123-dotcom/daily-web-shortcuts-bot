@@ -16,6 +16,12 @@ import video_queue as vq
 import recipes as rcp
 import notify
 
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
+except Exception:
+    pass
+
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 YT_CLIENT_ID = os.getenv("YT_CLIENT_ID")
 YT_CLIENT_SECRET = os.getenv("YT_CLIENT_SECRET")
@@ -426,7 +432,19 @@ def write_script(demo, angle, history, max_words):
 def generate_voice_and_subs(text, voice, output_wav="voice.wav", output_vtt="subs.vtt"):
     clean_speech = re.sub(r"\s+", " ", text).strip()
     raw_mp3 = "raw_voice.mp3"
-    subprocess.run(["edge-tts", "--voice", voice, "--rate=+7%", "--text", clean_speech, "--write-media", raw_mp3, "--write-subtitles", output_vtt], check=True)
+    last_err = None
+    for attempt in range(4):   # edge-tts chiude spesso la connessione (1006): errore temporaneo, si riprova
+        try:
+            subprocess.run(["edge-tts", "--voice", voice, "--rate=+7%", "--text", clean_speech, "--write-media", raw_mp3, "--write-subtitles", output_vtt], check=True)
+            last_err = None
+            break
+        except subprocess.CalledProcessError as e:
+            last_err = e
+            wait = 5 * (2 ** attempt)
+            print(f"edge-tts fallito (tentativo {attempt + 1}/4): ritento tra {wait}s")
+            time.sleep(wait)
+    if last_err is not None:
+        raise RuntimeError(f"edge-tts non disponibile dopo 4 tentativi: {last_err}")
     subprocess.run(["ffmpeg", "-y", "-i", raw_mp3, "-ar", "44100", "-ac", "2", output_wav], check=True)
     return output_wav, output_vtt
 
@@ -622,13 +640,19 @@ def produce_one(history, q, recipes, base_angle):
     banned = [it["tool_domain"] for it in q["items"]] + rcp.suspended_domains(recipes) + rejected_domains()
     result = None
 
-    for attempt in range(7):
+    used, skipped = 0, 0   # tentativi reali / tool saltati (es. mancano le foto): i saltati non consumano i 7 tentativi
+    while used < 7 and skipped < 20:
+        attempt = used
         tools = select_fresh_verified_tools(known, 1, extra_banned=banned)
         if not tools:
             break
         tool = tools[0]
         banned.append(tool.get("tool_domain", ""))
         demo, fail = capture_single_tool_demo(tool, idx=attempt, recipes=recipes)
+        if fail == "skip":
+            skipped += 1
+            continue
+        used += 1
         if not demo:
             if fail == "quality":
                 print(f"Demo scartata per viewer_value basso ({tool.get('tool_domain')}): non conta come fallimento ricetta.")
@@ -643,7 +667,11 @@ def produce_one(history, q, recipes, base_angle):
             plan = write_script(demo, angle, known, max_words)
             if not plan:
                 break
-            audio, vtt = generate_voice_and_subs(plan["script_text"], voice["voice"])
+            try:
+                audio, vtt = generate_voice_and_subs(plan["script_text"], voice["voice"])
+            except Exception as e:
+                print(f"Voce non generata per {tool.get('tool_domain')}: {e}")
+                break
             length = media_duration(audio)
             final_len = length + 0.4
             too_long = final_len > MAX_FINAL or length > demo["duration"] / 0.8 + 2.5
