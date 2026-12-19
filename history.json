@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "date": "2026-12-20",
+    "video_id": "tY6kDJRmC_0",
+    "format_type": "single",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Struggling to spot changes between two versions of a document?",
+    "title": "Compare Text Differences Instantly",
+    "tool_name": "Diffchecker Web",
+    "tool_domain": "diffchecker.com",
+    "tool_url": "https://www.diffchecker.com",
+    "topic_angle": "Compares two blocks of text or code side-by-side to instantly highlight differences, additions, and deletions.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0
+  }
+]

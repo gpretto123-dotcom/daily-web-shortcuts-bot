@@ -167,8 +167,8 @@
       "last_reason": "demo scartata"
     },
     "bratgenerator.com": {
-      "successes": 1,
-      "real_failures": 1,
+      "successes": 2,
+      "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-18T14:00:05Z",
       "last_reason": "demo scartata",
@@ -215,7 +215,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-18T10:17:55Z",
+      "last_ok": "2026-12-19T21:42:16Z",
       "tool_url": "https://bratgenerator.com"
     },
     "percollate.dev": {
@@ -615,7 +615,7 @@
     },
     "ilovepdf.com": {
       "successes": 1,
-      "real_failures": 0,
+      "real_failures": 1,
       "infra_failures": 0,
       "rounds": [
         [
@@ -654,7 +654,9 @@
       ],
       "suspended_until": null,
       "last_ok": "2026-12-19T13:45:58Z",
-      "tool_url": "https://www.ilovepdf.com"
+      "tool_url": "https://www.ilovepdf.com",
+      "last_fail": "2026-12-19T21:41:24Z",
+      "last_reason": "demo scartata"
     },
     "exiferaser.com": {
       "successes": 0,
@@ -672,10 +674,11 @@
     },
     "ezgif.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 1,
-      "last_fail": "2026-12-19T15:49:19Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-19T21:46:32Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-09T21:46:32Z"
     },
     "gridzzly.com": {
       "successes": 0,
@@ -761,6 +764,48 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-19T17:05:28Z",
+      "last_reason": "demo scartata"
+    },
+    "qr.bme26.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-19T21:42:59Z",
+      "last_reason": "demo scartata"
+    },
+    "colorhunt.co": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T21:43:06Z",
+      "last_reason": "demo scartata"
+    },
+    "audiotrimmer.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T21:43:44Z",
+      "last_reason": "demo scartata"
+    },
+    "svgator.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T21:44:18Z",
+      "last_reason": "demo scartata"
+    },
+    "tmpgenc.net": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T21:44:26Z",
+      "last_reason": "demo scartata"
+    },
+    "quickref.me": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-19T21:44:58Z",
       "last_reason": "demo scartata"
     }
   }

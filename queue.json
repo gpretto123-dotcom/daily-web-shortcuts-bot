@@ -2,28 +2,6 @@
   "started_at": "2026-12-17T23:29:25Z",
   "items": [
     {
-      "video_id": "tY6kDJRmC_0",
-      "date": "2026-12-20",
-      "publish_at": "2026-12-20T12:00:00Z",
-      "tool_domain": "diffchecker.com",
-      "tool_name": "Diffchecker Web",
-      "record": {
-        "date": "2026-12-20",
-        "video_id": "tY6kDJRmC_0",
-        "format_type": "single",
-        "hook_angle_id": "hidden_gem",
-        "hook_line": "Struggling to spot changes between two versions of a document?",
-        "title": "Compare Text Differences Instantly",
-        "tool_name": "Diffchecker Web",
-        "tool_domain": "diffchecker.com",
-        "tool_url": "https://www.diffchecker.com",
-        "topic_angle": "Compares two blocks of text or code side-by-side to instantly highlight differences, additions, and deletions.",
-        "beacons_label": "",
-        "views": 0,
-        "likes": 0
-      }
-    },
-    {
       "video_id": "p0bMklDhB4U",
       "date": "2026-12-20",
       "publish_at": "2026-12-20T20:00:00Z",
@@ -43,6 +21,30 @@
         "beacons_label": "",
         "views": 0,
         "likes": 0
+      }
+    },
+    {
+      "video_id": "o-1j7EpaZ_A",
+      "date": "2026-12-21",
+      "publish_at": "2026-12-21T12:00:00Z",
+      "tool_domain": "bratgenerator.com",
+      "tool_name": "Brat Generator",
+      "record": {
+        "date": "2026-12-21",
+        "video_id": "o-1j7EpaZ_A",
+        "format_type": "single",
+        "hook_angle_id": "time_hack",
+        "hook_line": "Want to make your own Charli XCX Brat cover instantly?",
+        "title": "How to Make Your Own Brat Album Cover Instantly",
+        "tool_name": "Brat Generator",
+        "tool_domain": "bratgenerator.com",
+        "tool_url": "https://bratgenerator.com",
+        "topic_angle": "Instantly generates text styled exactly like the iconic Charli XCX 'Brat' album cover for social media sharing.",
+        "beacons_label": "",
+        "views": 0,
+        "likes": 0,
+        "tool_type": "generator",
+        "viewer_value": 5
       }
     }
   ]
