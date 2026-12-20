@@ -733,10 +733,11 @@
     },
     "birdfont.org": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-19T15:50:02Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-20T14:00:42Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-10T14:00:42Z"
     },
     "piktochart.com": {
       "successes": 0,
@@ -761,10 +762,11 @@
     },
     "svgbackgrounds.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-19T17:05:28Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-20T14:01:45Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-10T14:01:45Z"
     },
     "qr.bme26.com": {
       "successes": 0,
@@ -782,10 +784,11 @@
     },
     "audiotrimmer.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-19T21:43:44Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-20T13:59:15Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-10T13:59:15Z"
     },
     "svgator.com": {
       "successes": 0,
@@ -803,9 +806,31 @@
     },
     "quickref.me": {
       "successes": 0,
+      "real_failures": 2,
+      "infra_failures": 0,
+      "last_fail": "2026-12-20T14:03:02Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-10T14:03:02Z"
+    },
+    "pdfcandy.com": {
+      "successes": 0,
       "real_failures": 1,
       "infra_failures": 0,
-      "last_fail": "2026-12-19T21:44:58Z",
+      "last_fail": "2026-12-20T14:01:27Z",
+      "last_reason": "demo scartata"
+    },
+    "balsamiq.cloud": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-20T14:01:35Z",
+      "last_reason": "demo scartata"
+    },
+    "onlineocr.net": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-20T14:02:26Z",
       "last_reason": "demo scartata"
     }
   }

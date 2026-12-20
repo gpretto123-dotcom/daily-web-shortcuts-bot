@@ -13,5 +13,20 @@
     "beacons_label": "",
     "views": 0,
     "likes": 0
+  },
+  {
+    "date": "2026-12-20",
+    "video_id": "p0bMklDhB4U",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "Need a secure random password fast?",
+    "title": "Generate secure random tokens instantly",
+    "tool_name": "IT-Tools",
+    "tool_domain": "it-tools.tech",
+    "tool_url": "https://it-tools.tech",
+    "topic_angle": "Collection of client-side utilities for quick conversions, token generation, color palette extraction, and text manipulation.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0
   }
 ]
