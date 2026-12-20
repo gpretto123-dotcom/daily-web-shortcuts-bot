@@ -814,23 +814,54 @@
     },
     "pdfcandy.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-20T14:01:27Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-20T21:57:59Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-10T21:57:59Z"
     },
     "balsamiq.cloud": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-20T14:01:35Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-20T21:56:29Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-10T21:56:29Z"
     },
     "onlineocr.net": {
       "successes": 0,
+      "real_failures": 2,
+      "infra_failures": 0,
+      "last_fail": "2026-12-20T21:57:22Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-10T21:57:22Z"
+    },
+    "rollmyreceipt.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-20T21:56:33Z",
+      "last_reason": "demo scartata"
+    },
+    "defang.io": {
+      "successes": 0,
       "real_failures": 1,
       "infra_failures": 0,
-      "last_fail": "2026-12-20T14:02:26Z",
+      "last_fail": "2026-12-20T21:57:01Z",
+      "last_reason": "demo scartata"
+    },
+    "gettempo.xyz": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-20T21:58:43Z",
+      "last_reason": "demo scartata"
+    },
+    "tmpdir.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-20T21:59:10Z",
       "last_reason": "demo scartata"
     }
   }
