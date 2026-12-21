@@ -373,10 +373,11 @@
     },
     "temp-mail.org": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-17T23:56:07Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-21T21:53:55Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-11T21:53:55Z"
     },
     "calmlywriter.com": {
       "successes": 0,
@@ -870,11 +871,37 @@
       "suspended_until": "2027-01-11T08:31:56Z"
     },
     "defang.me": {
-      "successes": 0,
-      "real_failures": 1,
+      "successes": 1,
+      "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-21T08:32:04Z",
-      "last_reason": "demo scartata"
+      "last_reason": "demo scartata",
+      "rounds": [
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "textarea",
+              "type": "textarea",
+              "text": "enter your iocs here eg. url, ip or email",
+              "accept": ""
+            },
+            "text": "https://www.wikipedia.org/malicious-phishing-test-link"
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "submit",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-21T21:56:28Z",
+      "tool_url": "https://defang.me"
     },
     "cssgradient.io": {
       "successes": 0,
@@ -885,9 +912,9 @@
     },
     "jsoncrack.com": {
       "successes": 0,
-      "real_failures": 0,
+      "real_failures": 1,
       "infra_failures": 1,
-      "last_fail": "2026-12-21T08:36:19Z",
+      "last_fail": "2026-12-21T21:55:38Z",
       "last_reason": "demo scartata"
     },
     "tempodrop.com": {
@@ -907,8 +934,8 @@
     "bratgenerator.org": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-21T15:22:08Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-21T21:58:04Z",
       "last_reason": "demo scartata"
     },
     "cloudconvert.com": {
@@ -916,6 +943,70 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-21T15:23:58Z",
+      "last_reason": "demo scartata"
+    },
+    "tools.pdf24.org": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "a",
+              "type": "",
+              "text": "merge pdf",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": "application/pdf,application/epub+zip,application/msword,application/ofd,application/pkcs7-mime,application/postscript,application/vnd.ms-excel,application/vnd.ms-powerpoint,application/vnd.oasis.opendocument.graphics,application/vnd.oasis.opendocument.graphics-template,application/vnd.oasis.opendocument.presentation,application/vnd.oasis.opendocument.presentation-template,application/vnd.oasis.opendocument.spreadsheet,application/vnd.oasis.opendocument.spreadsheet-template,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.text-template,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.presentationml.template,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.spreadsheetml.template,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.wordprocessingml.template,application/x-mspublisher,application/xhtml+xml,application/xml,image/bmp,image/gif,image/jpeg,image/png,image/svg+xml,image/tiff,image/webp,image/x-emf,image/x-wmf,message/rfc822,text/html,text/markdown,text/plain,text/xml,.pdf,.bmp,.doc,.docx,.dot,.dotx,.emf,.eml,.eps,.epub,.gif,.htm,.html,.jb2,.jbig2,.jpeg,.jpg,.markdown,.md,.odg,.odp,.ods,.odt,.ofd,.otg,.otp,.ots,.ott,.p7m,.pbm,.pcx,.pgm,.png,.pot,.potx,.ppm,.pps,.ppt,.pptx,.ps,.pub,.rtf,.svg,.tif,.tiff,.txt,.udf,.wbmp,.webp,.wmf,.xhtml,.xls,.xlsx,.xlt,.xltx,.xlw,.xml,.xsig"
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "merge pdf",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-21T21:51:18Z",
+      "tool_url": "https://tools.pdf24.org"
+    },
+    "blinkocr.github.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-21T21:53:43Z",
+      "last_reason": "demo scartata"
+    },
+    "bogosort.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-21T21:54:09Z",
+      "last_reason": "demo scartata"
+    },
+    "resizeimage.net": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-21T21:58:36Z",
       "last_reason": "demo scartata"
     }
   }

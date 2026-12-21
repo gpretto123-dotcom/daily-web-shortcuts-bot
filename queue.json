@@ -1,4 +1,29 @@
 {
   "started_at": "2026-12-17T23:29:25Z",
-  "items": []
+  "items": [
+    {
+      "video_id": "fdI88FfMqtg",
+      "date": "2026-12-23",
+      "publish_at": "2026-12-23T12:00:00Z",
+      "tool_domain": "tools.pdf24.org",
+      "tool_name": "Bending Spoons ILovePDF Alternative - PDF24 Tools",
+      "record": {
+        "date": "2026-12-23",
+        "video_id": "fdI88FfMqtg",
+        "format_type": "single",
+        "hook_angle_id": "hidden_gem",
+        "hook_line": "Struggling to merge PDFs? Found the tool.",
+        "title": "Merge Multiple PDF Files Online with PDF24",
+        "tool_name": "Bending Spoons ILovePDF Alternative - PDF24 Tools",
+        "tool_domain": "tools.pdf24.org",
+        "tool_url": "https://tools.pdf24.org",
+        "topic_angle": "Merges, splits, compresses, and converts PDF files directly in your mobile browser without watermarks, ads, or account creation.",
+        "beacons_label": "",
+        "views": 0,
+        "likes": 0,
+        "tool_type": "pdf tool",
+        "viewer_value": 5
+      }
+    }
+  ]
 }
