@@ -518,10 +518,11 @@
     },
     "blink.sh": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-18T01:21:11Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-22T21:55:26Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-12T21:55:26Z"
     },
     "percollate.net": {
       "successes": 0,
@@ -610,10 +611,11 @@
     },
     "bogosort.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 1,
-      "last_fail": "2026-12-21T15:24:05Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-22T21:50:15Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-12T21:50:15Z"
     },
     "ilovepdf.com": {
       "successes": 1,
@@ -911,11 +913,57 @@
       "last_reason": "demo scartata"
     },
     "jsoncrack.com": {
-      "successes": 0,
-      "real_failures": 1,
+      "successes": 1,
+      "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-21T21:55:38Z",
-      "last_reason": "demo scartata"
+      "last_reason": "demo scartata",
+      "rounds": [
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "a",
+              "type": "",
+              "text": "go to editor",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "textarea",
+              "type": "textarea",
+              "text": "",
+              "accept": ""
+            },
+            "text": "{\"project\": \"JSON Crack Demo\", \"version\": 1.0, \"active\": true}"
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "fit to center",
+              "accept": ""
+            }
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "export",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-22T21:54:37Z",
+      "tool_url": "https://jsoncrack.com"
     },
     "tempodrop.com": {
       "successes": 0,
@@ -1050,6 +1098,103 @@
       "infra_failures": 1,
       "last_fail": "2026-12-22T14:19:01Z",
       "last_reason": "demo scartata"
+    },
+    "autodraw.com": {
+      "successes": 0,
+      "real_failures": 2,
+      "infra_failures": 0,
+      "last_fail": "2026-12-22T22:02:48Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-12T22:02:48Z"
+    },
+    "convertcase.net": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-22T21:50:08Z",
+      "last_reason": "demo scartata"
+    },
+    "definer.org": {
+      "successes": 0,
+      "real_failures": 2,
+      "infra_failures": 0,
+      "last_fail": "2026-12-22T21:57:03Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-12T21:57:03Z"
+    },
+    "qr-code-generator.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-22T21:53:45Z",
+      "last_reason": "demo scartata"
+    },
+    "keycap.design": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-22T21:55:02Z",
+      "last_reason": "demo scartata"
+    },
+    "vocalremover.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-22T22:00:07Z",
+      "last_reason": "demo scartata"
+    },
+    "b64.is": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-22T22:02:54Z",
+      "last_reason": "demo scartata"
+    },
+    "textcompare.org": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "scroll",
+            "dy": 220
+          },
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "scroll",
+            "dy": 220
+          },
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "scroll",
+            "dy": 220
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-22T22:03:30Z",
+      "tool_url": "https://www.textcompare.org"
     }
   }
 }
