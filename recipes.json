@@ -618,21 +618,10 @@
       "suspended_until": "2027-01-12T21:50:15Z"
     },
     "ilovepdf.com": {
-      "successes": 1,
-      "real_failures": 1,
+      "successes": 2,
+      "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
-        [
-          {
-            "type": "click",
-            "desc": {
-              "tag": "a",
-              "type": "",
-              "text": "merge pdf\n\ncombine pdfs in the order you w",
-              "accept": ""
-            }
-          }
-        ],
         [
           {
             "type": "upload",
@@ -650,15 +639,15 @@
             "desc": {
               "tag": "button",
               "type": "submit",
-              "text": "merge pdf",
+              "text": "split pdf",
               "accept": ""
             }
           }
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-19T13:45:58Z",
-      "tool_url": "https://www.ilovepdf.com",
+      "last_ok": "2026-12-23T21:54:06Z",
+      "tool_url": "https://www.ilovepdf.com/split_pdf",
       "last_fail": "2026-12-19T21:41:24Z",
       "last_reason": "demo scartata"
     },
@@ -1075,10 +1064,11 @@
     },
     "transform.tools": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-22T14:17:21Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-23T21:52:17Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-13T21:52:17Z"
     },
     "hype4.academy": {
       "successes": 0,
@@ -1263,6 +1253,41 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-23T21:08:38Z",
+      "last_reason": "demo scartata"
+    },
+    "transcribeglass.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-23T21:49:35Z",
+      "last_reason": "demo scartata"
+    },
+    "svgtopng.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-23T21:51:22Z",
+      "last_reason": "demo scartata"
+    },
+    "bordr.app": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-23T21:52:05Z",
+      "last_reason": "demo scartata"
+    },
+    "wombat.app": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-23T21:54:51Z",
+      "last_reason": "demo scartata"
+    },
+    "defang.it": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-23T21:55:17Z",
       "last_reason": "demo scartata"
     }
   }
