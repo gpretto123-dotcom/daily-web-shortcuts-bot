@@ -846,8 +846,8 @@
     "rollmyreceipt.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 3,
-      "last_fail": "2026-12-22T14:15:51Z",
+      "infra_failures": 4,
+      "last_fail": "2026-12-23T14:07:15Z",
       "last_reason": "demo scartata"
     },
     "defang.io": {
@@ -974,10 +974,11 @@
     },
     "unicornplatform.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-21T15:20:28Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-23T14:07:23Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-13T14:07:23Z"
     },
     "bratgenerator.org": {
       "successes": 0,
@@ -988,10 +989,11 @@
     },
     "cloudconvert.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-21T15:23:58Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-23T14:08:23Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-13T14:08:23Z"
     },
     "tools.pdf24.org": {
       "successes": 1,
@@ -1110,8 +1112,8 @@
     "convertcase.net": {
       "successes": 0,
       "real_failures": 1,
-      "infra_failures": 0,
-      "last_fail": "2026-12-22T21:50:08Z",
+      "infra_failures": 1,
+      "last_fail": "2026-12-23T14:12:09Z",
       "last_reason": "demo scartata"
     },
     "definer.org": {
@@ -1195,6 +1197,52 @@
       "suspended_until": null,
       "last_ok": "2026-12-22T22:03:30Z",
       "tool_url": "https://www.textcompare.org"
+    },
+    "realtimecolors.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-23T14:08:13Z",
+      "last_reason": "demo scartata"
+    },
+    "desmos.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-23T14:10:33Z",
+      "last_reason": "demo scartata"
+    },
+    "qrcode-monkey.com": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "input",
+              "type": "url",
+              "text": "https://www.qrcode-monkey.com",
+              "accept": ""
+            },
+            "text": "https://www.wikipedia.org"
+          }
+        ],
+        [
+          {
+            "type": "scroll",
+            "dy": 220
+          },
+          {
+            "type": "scroll",
+            "dy": 220
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-23T14:13:11Z",
+      "tool_url": "https://www.qrcode-monkey.com"
     }
   }
 }
