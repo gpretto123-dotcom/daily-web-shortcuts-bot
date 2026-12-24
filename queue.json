@@ -2,30 +2,6 @@
   "started_at": "2026-12-17T23:29:25Z",
   "items": [
     {
-      "video_id": "Cc5LiireeT0",
-      "date": "2026-12-24",
-      "publish_at": "2026-12-24T20:00:00Z",
-      "tool_domain": "textcompare.org",
-      "tool_name": "TextCompare",
-      "record": {
-        "date": "2026-12-24",
-        "video_id": "Cc5LiireeT0",
-        "format_type": "single",
-        "hook_angle_id": "money_saver",
-        "hook_line": "Writers waste hours spotting changes between drafts.",
-        "title": "Compare Two Files and Spot Differences Instantly",
-        "tool_name": "TextCompare",
-        "tool_domain": "textcompare.org",
-        "tool_url": "https://www.textcompare.org",
-        "topic_angle": "Compares two blocks of text side-by-side or inline to highlight differences instantly in the browser.",
-        "beacons_label": "",
-        "views": 0,
-        "likes": 0,
-        "tool_type": "text tool",
-        "viewer_value": 4
-      }
-    },
-    {
       "video_id": "OsDtP_OWi78",
       "date": "2026-12-25",
       "publish_at": "2026-12-25T20:00:00Z",

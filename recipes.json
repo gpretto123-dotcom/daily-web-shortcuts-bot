@@ -1044,8 +1044,8 @@
     "resizeimage.net": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-21T21:58:36Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-24T21:48:33Z",
       "last_reason": "demo scartata"
     },
     "soundtype.ai": {
@@ -1338,6 +1338,119 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-24T14:11:49Z",
+      "last_reason": "demo scartata"
+    },
+    "jsonlint.com": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "textarea",
+              "type": "textarea",
+              "text": "paste or type json here...",
+              "accept": ""
+            },
+            "text": "{\"user_id\": 4892, \"active\": true, \"roles\": [\"admin\", \"developer\"]}"
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "validate",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "prettify",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "compress",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-24T21:49:24Z",
+      "tool_url": "https://jsonlint.com"
+    },
+    "animista.net": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-24T21:50:14Z",
+      "last_reason": "demo scartata"
+    },
+    "jsonformatter.curiousconcept.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-24T21:50:22Z",
+      "last_reason": "demo scartata"
+    },
+    "veed.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-24T21:51:08Z",
+      "last_reason": "demo scartata"
+    },
+    "sejda.com": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ".pdf"
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "apply changes",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-24T21:51:47Z",
+      "tool_url": "https://www.sejda.com/pdf-editor"
+    },
+    "app.haikei.app": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-24T21:54:33Z",
       "last_reason": "demo scartata"
     }
   }

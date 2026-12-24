@@ -18,5 +18,15 @@
     "tool_type": "image editor",
     "viewer_value": 5,
     "reason": "unset"
+  },
+  {
+    "date": "2026-12-24",
+    "video_id": "Cc5LiireeT0",
+    "tool_domain": "textcompare.org",
+    "tool_name": "TextCompare",
+    "real_use": "Compares two blocks of text side-by-side or inline to highlight differences instantly in the browser.",
+    "tool_type": "text tool",
+    "viewer_value": 4,
+    "reason": "unset"
   }
 ]
