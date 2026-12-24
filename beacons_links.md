@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **JSON Crack — Instantly Visualizes Complex Json, Yaml, Or Xml Data Into An Interactive, Color-Coded Node Graph.**: https://jsoncrack.com
 - **Bending Spoons ILovePDF Alternative - PDF24 Tools — Merges, Splits, Compresses, And Converts Pdf Files Directly In Your Mobile Browser Without Watermarks, Ads, Or Account Creation.**: https://tools.pdf24.org
 - **Brat Generator — Instantly Generates Text Styled Exactly Like The Iconic Charli Xcx 'Brat' Album Cover For Social Media Sharing.**: https://bratgenerator.com
 - **IT-Tools — Collection Of Client-Side Utilities For Quick Conversions, Token Generation, Color Palette Extraction, And Text Manipulation.**: https://it-tools.tech

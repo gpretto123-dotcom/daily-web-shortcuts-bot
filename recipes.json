@@ -1080,8 +1080,8 @@
     "responsinator.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 2,
-      "last_fail": "2026-12-23T21:05:38Z",
+      "infra_failures": 3,
+      "last_fail": "2026-12-24T14:12:17Z",
       "last_reason": "demo scartata"
     },
     "definer.nu": {
@@ -1203,7 +1203,7 @@
       "last_reason": "demo scartata"
     },
     "qrcode-monkey.com": {
-      "successes": 2,
+      "successes": 3,
       "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
@@ -1231,7 +1231,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-23T21:09:03Z",
+      "last_ok": "2026-12-24T14:07:19Z",
       "tool_url": "https://www.qrcode-monkey.com"
     },
     "boodli.org": {
@@ -1288,6 +1288,56 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-23T21:55:17Z",
+      "last_reason": "demo scartata"
+    },
+    "birdnet.cornell.edu": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-24T14:06:43Z",
+      "last_reason": "demo scartata"
+    },
+    "gridcalculator.dk": {
+      "successes": 0,
+      "real_failures": 2,
+      "infra_failures": 0,
+      "last_fail": "2026-12-24T14:07:53Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-14T14:07:53Z"
+    },
+    "grid-art-maker.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-24T14:06:54Z",
+      "last_reason": "demo scartata"
+    },
+    "shots.so": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-24T14:09:48Z",
+      "last_reason": "demo scartata"
+    },
+    "text-to-speech.im": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-24T14:09:51Z",
+      "last_reason": "demo scartata"
+    },
+    "peridot.co": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-24T14:11:17Z",
+      "last_reason": "demo scartata"
+    },
+    "speed.cloudflare.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-24T14:11:49Z",
       "last_reason": "demo scartata"
     }
   }

@@ -62,5 +62,22 @@
     "likes": 0,
     "tool_type": "pdf tool",
     "viewer_value": 5
+  },
+  {
+    "date": "2026-12-24",
+    "video_id": "KBRmgfYkXYI",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "Tired of reading messy code files?",
+    "title": "Instantly Visualize Complex Data with JSON Crack",
+    "tool_name": "JSON Crack",
+    "tool_domain": "jsoncrack.com",
+    "tool_url": "https://jsoncrack.com",
+    "topic_angle": "Instantly visualizes complex JSON, YAML, or XML data into an interactive, color-coded node graph.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0,
+    "tool_type": "developer tool",
+    "viewer_value": 4
   }
 ]
