@@ -1080,8 +1080,8 @@
     "responsinator.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 3,
-      "last_fail": "2026-12-24T14:12:17Z",
+      "infra_failures": 4,
+      "last_fail": "2026-12-25T13:59:13Z",
       "last_reason": "demo scartata"
     },
     "definer.nu": {
@@ -1451,6 +1451,48 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-24T21:54:33Z",
+      "last_reason": "demo scartata"
+    },
+    "ambientcg.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T13:58:46Z",
+      "last_reason": "demo scartata"
+    },
+    "speakertest.co": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-25T13:59:17Z",
+      "last_reason": "demo scartata"
+    },
+    "rollmycode.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-25T13:59:22Z",
+      "last_reason": "demo scartata"
+    },
+    "keybr.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T14:00:05Z",
+      "last_reason": "demo scartata"
+    },
+    "imageresize.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T14:00:21Z",
+      "last_reason": "demo scartata"
+    },
+    "birdie.so": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T14:01:22Z",
       "last_reason": "demo scartata"
     }
   }
