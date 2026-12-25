@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **QR Code Monkey — Generates Customizable, High-Resolution Qr Codes For Urls, Text, Or Wi-Fi Instantly With No Registration Required.**: https://www.qrcode-monkey.com
 - **JSON Crack — Instantly Visualizes Complex Json, Yaml, Or Xml Data Into An Interactive, Color-Coded Node Graph.**: https://jsoncrack.com
 - **Bending Spoons ILovePDF Alternative - PDF24 Tools — Merges, Splits, Compresses, And Converts Pdf Files Directly In Your Mobile Browser Without Watermarks, Ads, Or Account Creation.**: https://tools.pdf24.org
 - **Brat Generator — Instantly Generates Text Styled Exactly Like The Iconic Charli Xcx 'Brat' Album Cover For Social Media Sharing.**: https://bratgenerator.com

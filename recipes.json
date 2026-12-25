@@ -396,10 +396,11 @@
     },
     "justpaste.it": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-17T23:58:10Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-25T21:46:04Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-15T21:46:04Z"
     },
     "waverecorder.com": {
       "successes": 0,
@@ -1565,8 +1566,8 @@
     "wuffi.dev": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-25T20:10:33Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-25T21:47:48Z",
       "last_reason": "demo scartata"
     },
     "drop.com": {
@@ -1609,6 +1610,66 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-25T20:17:01Z",
+      "last_reason": "demo scartata"
+    },
+    "ilovepdf.com/compress_pdf": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ".pdf"
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "compress pdf",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-25T21:46:35Z",
+      "tool_url": "https://www.ilovepdf.com/compress_pdf"
+    },
+    "minify.t15.org": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-25T21:47:52Z",
+      "last_reason": "demo scartata"
+    },
+    "picdiet.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T21:48:12Z",
+      "last_reason": "demo scartata"
+    },
+    "tmpfiles.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T21:48:32Z",
+      "last_reason": "demo scartata"
+    },
+    "eraser.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T21:49:02Z",
       "last_reason": "demo scartata"
     }
   }
