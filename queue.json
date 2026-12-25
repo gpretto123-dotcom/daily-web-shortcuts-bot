@@ -24,6 +24,54 @@
         "tool_type": "generator",
         "viewer_value": 5
       }
+    },
+    {
+      "video_id": "x8NeLQhDnV4",
+      "date": "2026-12-27",
+      "publish_at": "2026-12-27T12:00:00Z",
+      "tool_domain": "iloveimg.com",
+      "tool_name": "ResizeImage",
+      "record": {
+        "date": "2026-12-27",
+        "video_id": "x8NeLQhDnV4",
+        "format_type": "single",
+        "hook_angle_id": "money_saver",
+        "hook_line": "Need images resized for work?",
+        "title": "Resize Images Online Instantly",
+        "tool_name": "ResizeImage",
+        "tool_domain": "iloveimg.com",
+        "tool_url": "https://www.iloveimg.com/resize-image",
+        "topic_angle": "Quickly resize JPG, PNG, or GIF images by defining exact pixel dimensions or percentages right in your mobile browser.",
+        "beacons_label": "",
+        "views": 0,
+        "likes": 0,
+        "tool_type": "image editor",
+        "viewer_value": 5
+      }
+    },
+    {
+      "video_id": "k963Wm0mYVg",
+      "date": "2026-12-27",
+      "publish_at": "2026-12-27T20:00:00Z",
+      "tool_domain": "redacted.app",
+      "tool_name": "Redacted",
+      "record": {
+        "date": "2026-12-27",
+        "video_id": "k963Wm0mYVg",
+        "format_type": "single",
+        "hook_angle_id": "before_after",
+        "hook_line": "Need to hide faces in screenshots safely?",
+        "title": "How to easily hide sensitive info in photos",
+        "tool_name": "Redacted",
+        "tool_domain": "redacted.app",
+        "tool_url": "https://redacted.app",
+        "topic_angle": "Easily hide sensitive info in photos or screenshots by drawing pixelated, blacked-out, or blurred rectangles directly in the mobile browser.",
+        "beacons_label": "",
+        "views": 0,
+        "likes": 0,
+        "tool_type": "image editor",
+        "viewer_value": 5
+      }
     }
   ]
 }

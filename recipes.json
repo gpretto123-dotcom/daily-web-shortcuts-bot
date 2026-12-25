@@ -561,7 +561,7 @@
       "last_reason": "demo scartata"
     },
     "redacted.app": {
-      "successes": 3,
+      "successes": 4,
       "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-18T10:31:33Z",
@@ -591,7 +591,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-23T21:07:37Z",
+      "last_ok": "2026-12-25T20:14:25Z",
       "tool_url": "https://redacted.app"
     },
     "resizepixel.com": {
@@ -835,8 +835,8 @@
     "rollmyreceipt.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 5,
-      "last_fail": "2026-12-23T21:05:03Z",
+      "infra_failures": 6,
+      "last_fail": "2026-12-25T20:15:03Z",
       "last_reason": "demo scartata"
     },
     "defang.io": {
@@ -1044,16 +1044,17 @@
     "resizeimage.net": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 2,
-      "last_fail": "2026-12-24T21:48:33Z",
+      "infra_failures": 3,
+      "last_fail": "2026-12-25T20:06:45Z",
       "last_reason": "demo scartata"
     },
     "soundtype.ai": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-22T14:09:19Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-25T20:16:04Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-15T20:16:04Z"
     },
     "mp3cut.net": {
       "successes": 0,
@@ -1080,8 +1081,8 @@
     "responsinator.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 4,
-      "last_fail": "2026-12-25T13:59:13Z",
+      "infra_failures": 6,
+      "last_fail": "2026-12-25T20:16:34Z",
       "last_reason": "demo scartata"
     },
     "definer.nu": {
@@ -1402,10 +1403,11 @@
     },
     "jsonformatter.curiousconcept.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-24T21:50:22Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-25T20:02:36Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-15T20:02:36Z"
     },
     "veed.io": {
       "successes": 0,
@@ -1490,9 +1492,123 @@
     },
     "birdie.so": {
       "successes": 0,
+      "real_failures": 2,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T19:58:12Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-15T19:58:12Z"
+    },
+    "onlinetonegenerator.com": {
+      "successes": 0,
       "real_failures": 1,
       "infra_failures": 0,
-      "last_fail": "2026-12-25T14:01:22Z",
+      "last_fail": "2026-12-25T19:58:49Z",
+      "last_reason": "demo scartata"
+    },
+    "wuff.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T20:02:28Z",
+      "last_reason": "demo scartata"
+    },
+    "goblin.tools": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T20:06:19Z",
+      "last_reason": "demo scartata"
+    },
+    "iloveimg.com": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ".jpg,.jpeg,.gif,.png,.svg"
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "resize images",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "a",
+              "type": "",
+              "text": "download resized images",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-25T20:08:10Z",
+      "tool_url": "https://www.iloveimg.com/resize-image"
+    },
+    "wuffi.dev": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-25T20:10:33Z",
+      "last_reason": "demo scartata"
+    },
+    "drop.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T20:10:54Z",
+      "last_reason": "demo scartata"
+    },
+    "resizepng.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T20:12:07Z",
+      "last_reason": "demo scartata"
+    },
+    "webtopdf.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T20:14:56Z",
+      "last_reason": "demo scartata"
+    },
+    "wuffi.net": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-25T20:15:07Z",
+      "last_reason": "demo scartata"
+    },
+    "definer.live": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-25T20:16:07Z",
+      "last_reason": "demo scartata"
+    },
+    "carbon.now.sh": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-25T20:17:01Z",
       "last_reason": "demo scartata"
     }
   }
