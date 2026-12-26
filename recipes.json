@@ -91,8 +91,8 @@
     "percollate.org": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 2,
-      "last_fail": "2026-12-17T23:55:59Z",
+      "infra_failures": 3,
+      "last_fail": "2026-12-26T13:49:31Z",
       "last_reason": "demo scartata"
     },
     "calcuquote.org": {
@@ -863,7 +863,7 @@
       "suspended_until": "2027-01-11T08:31:56Z"
     },
     "defang.me": {
-      "successes": 1,
+      "successes": 2,
       "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-21T08:32:04Z",
@@ -892,7 +892,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-21T21:56:28Z",
+      "last_ok": "2026-12-26T14:11:14Z",
       "tool_url": "https://defang.me"
     },
     "cssgradient.io": {
@@ -1566,8 +1566,8 @@
     "wuffi.dev": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 2,
-      "last_fail": "2026-12-25T21:47:48Z",
+      "infra_failures": 3,
+      "last_fail": "2026-12-26T13:57:04Z",
       "last_reason": "demo scartata"
     },
     "drop.com": {
@@ -1670,6 +1670,137 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-25T21:49:02Z",
+      "last_reason": "demo scartata"
+    },
+    "liargametimer.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-26T13:49:34Z",
+      "last_reason": "demo scartata"
+    },
+    "ilovepdf.com/split_pdf": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ".pdf"
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "split pdf",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-26T13:50:06Z",
+      "tool_url": "https://www.ilovepdf.com/split_pdf"
+    },
+    "unfurl.link": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "type",
+            "desc": {
+              "tag": "input",
+              "type": "text",
+              "text": "enter a url, id, timestamp, or encoded val",
+              "accept": ""
+            },
+            "text": "https://www.wikipedia.org/wiki/Main_Page"
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "input",
+              "type": "submit",
+              "text": "unfurl!",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "input",
+              "type": "submit",
+              "text": "unfurl!",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "input",
+              "type": "submit",
+              "text": "unfurl!",
+              "accept": ""
+            }
+          },
+          {
+            "type": "scroll",
+            "dy": 220
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-26T13:52:39Z",
+      "tool_url": "https://unfurl.link"
+    },
+    "realfavicongenerator.net": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T13:56:37Z",
+      "last_reason": "demo scartata"
+    },
+    "tapfortempo.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T13:57:46Z",
+      "last_reason": "demo scartata"
+    },
+    "grid-drawing-tool.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-26T13:57:49Z",
+      "last_reason": "demo scartata"
+    },
+    "worldtimebuddy.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T14:04:49Z",
+      "last_reason": "demo scartata"
+    },
+    "jsonformatter.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T14:10:45Z",
       "last_reason": "demo scartata"
     }
   }
