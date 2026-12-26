@@ -1082,8 +1082,8 @@
     "responsinator.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 6,
-      "last_fail": "2026-12-25T20:16:34Z",
+      "infra_failures": 7,
+      "last_fail": "2026-12-26T21:56:13Z",
       "last_reason": "demo scartata"
     },
     "definer.nu": {
@@ -1801,6 +1801,48 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-26T14:10:45Z",
+      "last_reason": "demo scartata"
+    },
+    "imgflip.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T21:50:37Z",
+      "last_reason": "demo scartata"
+    },
+    "jwt.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T21:51:52Z",
+      "last_reason": "demo scartata"
+    },
+    "tabler.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T21:52:33Z",
+      "last_reason": "demo scartata"
+    },
+    "onlinestopwatch.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T21:53:01Z",
+      "last_reason": "demo scartata"
+    },
+    "gchq.github.io/cyberchef": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T21:55:39Z",
+      "last_reason": "demo scartata"
+    },
+    "defused.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-26T21:55:46Z",
       "last_reason": "demo scartata"
     }
   }
