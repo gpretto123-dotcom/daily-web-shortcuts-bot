@@ -1045,8 +1045,8 @@
     "resizeimage.net": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 3,
-      "last_fail": "2026-12-25T20:06:45Z",
+      "infra_failures": 4,
+      "last_fail": "2026-12-27T21:43:15Z",
       "last_reason": "demo scartata"
     },
     "soundtype.ai": {
@@ -1140,8 +1140,8 @@
     "b64.is": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-22T22:02:54Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-27T21:43:22Z",
       "last_reason": "demo scartata"
     },
     "textcompare.org": {
@@ -1878,6 +1878,77 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-27T13:57:51Z",
+      "last_reason": "demo scartata"
+    },
+    "cryptii.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-27T21:42:45Z",
+      "last_reason": "demo scartata"
+    },
+    "csvjson.com": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "try an example",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "download",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "button",
+              "text": "download",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-27T21:43:57Z",
+      "tool_url": "https://csvjson.com/json2csv"
+    },
+    "hoppscotch.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-27T21:45:23Z",
+      "last_reason": "demo scartata"
+    },
+    "rollthedice.online": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-27T21:45:32Z",
+      "last_reason": "demo scartata"
+    },
+    "convertcsv.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-27T21:45:54Z",
       "last_reason": "demo scartata"
     }
   }

@@ -2,30 +2,6 @@
   "started_at": "2026-12-17T23:29:25Z",
   "items": [
     {
-      "video_id": "k963Wm0mYVg",
-      "date": "2026-12-27",
-      "publish_at": "2026-12-27T20:00:00Z",
-      "tool_domain": "redacted.app",
-      "tool_name": "Redacted",
-      "record": {
-        "date": "2026-12-27",
-        "video_id": "k963Wm0mYVg",
-        "format_type": "single",
-        "hook_angle_id": "before_after",
-        "hook_line": "Need to hide faces in screenshots safely?",
-        "title": "How to easily hide sensitive info in photos",
-        "tool_name": "Redacted",
-        "tool_domain": "redacted.app",
-        "tool_url": "https://redacted.app",
-        "topic_angle": "Easily hide sensitive info in photos or screenshots by drawing pixelated, blacked-out, or blurred rectangles directly in the mobile browser.",
-        "beacons_label": "",
-        "views": 0,
-        "likes": 0,
-        "tool_type": "image editor",
-        "viewer_value": 5
-      }
-    },
-    {
       "video_id": "LvabO_PRiNE",
       "date": "2026-12-28",
       "publish_at": "2026-12-28T12:00:00Z",
