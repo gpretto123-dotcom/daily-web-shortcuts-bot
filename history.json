@@ -96,5 +96,22 @@
     "likes": 0,
     "tool_type": "generator",
     "viewer_value": 5
+  },
+  {
+    "date": "2026-12-27",
+    "video_id": "x8NeLQhDnV4",
+    "format_type": "single",
+    "hook_angle_id": "money_saver",
+    "hook_line": "Need images resized for work?",
+    "title": "Resize Images Online Instantly",
+    "tool_name": "ResizeImage",
+    "tool_domain": "iloveimg.com",
+    "tool_url": "https://www.iloveimg.com/resize-image",
+    "topic_angle": "Quickly resize JPG, PNG, or GIF images by defining exact pixel dimensions or percentages right in your mobile browser.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0,
+    "tool_type": "image editor",
+    "viewer_value": 5
   }
 ]

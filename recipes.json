@@ -1082,8 +1082,8 @@
     "responsinator.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 7,
-      "last_fail": "2026-12-26T21:56:13Z",
+      "infra_failures": 8,
+      "last_fail": "2026-12-27T13:52:59Z",
       "last_reason": "demo scartata"
     },
     "definer.nu": {
@@ -1680,7 +1680,7 @@
       "last_reason": "demo scartata"
     },
     "ilovepdf.com/split_pdf": {
-      "successes": 1,
+      "successes": 2,
       "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
@@ -1708,7 +1708,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-26T13:50:06Z",
+      "last_ok": "2026-12-27T13:51:50Z",
       "tool_url": "https://www.ilovepdf.com/split_pdf"
     },
     "unfurl.link": {
@@ -1843,6 +1843,41 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-26T21:55:46Z",
+      "last_reason": "demo scartata"
+    },
+    "womp.3d": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-27T13:52:31Z",
+      "last_reason": "demo scartata"
+    },
+    "pitchperfect.fun": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-27T13:53:05Z",
+      "last_reason": "demo scartata"
+    },
+    "everypixel.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-27T13:53:44Z",
+      "last_reason": "demo scartata"
+    },
+    "nospeakers.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-27T13:53:51Z",
+      "last_reason": "demo scartata"
+    },
+    "bitwarden.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-27T13:57:51Z",
       "last_reason": "demo scartata"
     }
   }

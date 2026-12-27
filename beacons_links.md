@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **ResizeImage — Quickly Resize Jpg, Png, Or Gif Images By Defining Exact Pixel Dimensions Or Percentages Right In Your Mobile Browser.**: https://www.iloveimg.com/resize-image
 - **QR Code Monkey — Generates Customizable, High-Resolution Qr Codes For Urls, Text, Or Wi-Fi Instantly With No Registration Required.**: https://www.qrcode-monkey.com
 - **JSON Crack — Instantly Visualizes Complex Json, Yaml, Or Xml Data Into An Interactive, Color-Coded Node Graph.**: https://jsoncrack.com
 - **Bending Spoons ILovePDF Alternative - PDF24 Tools — Merges, Splits, Compresses, And Converts Pdf Files Directly In Your Mobile Browser Without Watermarks, Ads, Or Account Creation.**: https://tools.pdf24.org
