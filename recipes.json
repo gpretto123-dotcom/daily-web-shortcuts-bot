@@ -836,8 +836,8 @@
     "rollmyreceipt.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 6,
-      "last_fail": "2026-12-25T20:15:03Z",
+      "infra_failures": 7,
+      "last_fail": "2026-12-28T21:51:51Z",
       "last_reason": "demo scartata"
     },
     "defang.io": {
@@ -1343,7 +1343,7 @@
       "last_reason": "demo scartata"
     },
     "jsonlint.com": {
-      "successes": 1,
+      "successes": 2,
       "real_failures": 0,
       "infra_failures": 0,
       "rounds": [
@@ -1392,7 +1392,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-24T21:49:24Z",
+      "last_ok": "2026-12-28T21:50:15Z",
       "tool_url": "https://jsonlint.com"
     },
     "animista.net": {
@@ -1791,10 +1791,11 @@
     },
     "worldtimebuddy.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-26T14:04:49Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-28T21:51:47Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-18T21:51:47Z"
     },
     "jsonformatter.org": {
       "successes": 0,
@@ -1978,6 +1979,48 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-28T14:20:08Z",
+      "last_reason": "demo scartata"
+    },
+    "123apps.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T21:49:13Z",
+      "last_reason": "demo scartata"
+    },
+    "ambient-mixer.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T21:52:31Z",
+      "last_reason": "demo scartata"
+    },
+    "neumorphism.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T21:53:04Z",
+      "last_reason": "demo scartata"
+    },
+    "archive.ph": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T21:53:24Z",
+      "last_reason": "demo scartata"
+    },
+    "keyframes.app": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T21:53:36Z",
+      "last_reason": "demo scartata"
+    },
+    "pitchperfect.app": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-28T21:53:43Z",
       "last_reason": "demo scartata"
     }
   }
