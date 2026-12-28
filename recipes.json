@@ -745,8 +745,8 @@
     "biggerpicture.io": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-19T17:03:18Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-28T14:17:49Z",
       "last_reason": "demo scartata"
     },
     "jsonformatter.curiousrat.com": {
@@ -1473,8 +1473,8 @@
     "rollmycode.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-25T13:59:22Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-28T14:18:53Z",
       "last_reason": "demo scartata"
     },
     "keybr.com": {
@@ -1875,10 +1875,11 @@
     },
     "bitwarden.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-27T13:57:51Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-28T14:20:44Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-18T14:20:44Z"
     },
     "cryptii.com": {
       "successes": 0,
@@ -1949,6 +1950,34 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-27T21:45:54Z",
+      "last_reason": "demo scartata"
+    },
+    "scribehow.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T14:17:24Z",
+      "last_reason": "demo scartata"
+    },
+    "pomofocus.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T14:17:41Z",
+      "last_reason": "demo scartata"
+    },
+    "tickcounter.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T14:19:38Z",
+      "last_reason": "demo scartata"
+    },
+    "heropatterns.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-28T14:20:08Z",
       "last_reason": "demo scartata"
     }
   }

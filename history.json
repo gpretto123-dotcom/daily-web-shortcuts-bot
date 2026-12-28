@@ -130,5 +130,22 @@
     "likes": 0,
     "tool_type": "image editor",
     "viewer_value": 5
+  },
+  {
+    "date": "2026-12-28",
+    "video_id": "LvabO_PRiNE",
+    "format_type": "single",
+    "hook_angle_id": "hidden_gem",
+    "hook_line": "Need to dissect complex web links? Found the tool.",
+    "title": "Inspect and Visualize URL Structures with Unfurl",
+    "tool_name": "Unfurl",
+    "tool_domain": "unfurl.link",
+    "tool_url": "https://unfurl.link",
+    "topic_angle": "Instantly previews and inspects how any URL will display as a rich link card on social media platforms.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0,
+    "tool_type": "productivity",
+    "viewer_value": 4
   }
 ]

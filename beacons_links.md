@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **Unfurl — Instantly Previews And Inspects How Any Url Will Display As A Rich Link Card On Social Media Platforms.**: https://unfurl.link
 - **Redacted — Easily Hide Sensitive Info In Photos Or Screenshots By Drawing Pixelated, Blacked-Out, Or Blurred Rectangles Directly In The Mobile Browser.**: https://redacted.app
 - **ResizeImage — Quickly Resize Jpg, Png, Or Gif Images By Defining Exact Pixel Dimensions Or Percentages Right In Your Mobile Browser.**: https://www.iloveimg.com/resize-image
 - **QR Code Monkey — Generates Customizable, High-Resolution Qr Codes For Urls, Text, Or Wi-Fi Instantly With No Registration Required.**: https://www.qrcode-monkey.com
