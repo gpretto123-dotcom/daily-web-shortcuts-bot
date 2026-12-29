@@ -1060,10 +1060,11 @@
     },
     "mp3cut.net": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-22T14:13:52Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-29T21:51:45Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-19T21:51:45Z"
     },
     "transform.tools": {
       "successes": 0,
@@ -1254,10 +1255,11 @@
     },
     "coolors.co": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-23T21:08:38Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-29T21:52:22Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-19T21:52:22Z"
     },
     "transcribeglass.com": {
       "successes": 0,
@@ -1583,8 +1585,8 @@
     "resizepng.com": {
       "successes": 0,
       "real_failures": 1,
-      "infra_failures": 0,
-      "last_fail": "2026-12-25T20:12:07Z",
+      "infra_failures": 1,
+      "last_fail": "2026-12-29T21:51:26Z",
       "last_reason": "demo scartata"
     },
     "webtopdf.com": {
@@ -1670,10 +1672,11 @@
     },
     "eraser.io": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-25T21:49:02Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-29T21:52:14Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-19T21:52:14Z"
     },
     "liargametimer.com": {
       "successes": 0,
@@ -1844,10 +1847,11 @@
     },
     "defused.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-26T21:55:46Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-29T21:52:32Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-19T21:52:32Z"
     },
     "womp.3d": {
       "successes": 0,
@@ -2022,8 +2026,8 @@
     "pitchperfect.app": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-28T21:53:43Z",
+      "infra_failures": 2,
+      "last_fail": "2026-12-29T21:51:32Z",
       "last_reason": "demo scartata"
     },
     "rollyourown.party": {
@@ -2102,6 +2106,13 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-29T19:03:44Z",
+      "last_reason": "demo scartata"
+    },
+    "birdie.camera": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-29T21:50:50Z",
       "last_reason": "demo scartata"
     }
   }
