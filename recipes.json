@@ -542,8 +542,8 @@
     "ditherit.com": {
       "successes": 0,
       "real_failures": 1,
-      "infra_failures": 0,
-      "last_fail": "2026-12-18T10:22:59Z",
+      "infra_failures": 1,
+      "last_fail": "2026-12-29T14:23:25Z",
       "last_reason": "demo scartata"
     },
     "drop.netlify.com": {
@@ -1082,8 +1082,8 @@
     "responsinator.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 8,
-      "last_fail": "2026-12-27T13:52:59Z",
+      "infra_failures": 9,
+      "last_fail": "2026-12-29T14:06:07Z",
       "last_reason": "demo scartata"
     },
     "definer.nu": {
@@ -1246,8 +1246,8 @@
     "audiocheck.net": {
       "successes": 0,
       "real_failures": 1,
-      "infra_failures": 0,
-      "last_fail": "2026-12-23T21:08:28Z",
+      "infra_failures": 1,
+      "last_fail": "2026-12-29T14:09:03Z",
       "last_reason": "demo scartata"
     },
     "coolors.co": {
@@ -1486,10 +1486,11 @@
     },
     "imageresize.org": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-25T14:00:21Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-29T14:06:14Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-19T14:06:14Z"
     },
     "birdie.so": {
       "successes": 0,
@@ -2021,6 +2022,27 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-28T21:53:43Z",
+      "last_reason": "demo scartata"
+    },
+    "rollyourown.party": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-29T14:05:40Z",
+      "last_reason": "demo scartata"
+    },
+    "favicon.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-29T14:08:19Z",
+      "last_reason": "demo scartata"
+    },
+    "pairdrop.net": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-29T14:14:46Z",
       "last_reason": "demo scartata"
     }
   }
