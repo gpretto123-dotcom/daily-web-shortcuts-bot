@@ -1048,8 +1048,8 @@
     "resizeimage.net": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 4,
-      "last_fail": "2026-12-27T21:43:15Z",
+      "infra_failures": 5,
+      "last_fail": "2026-12-30T23:49:47Z",
       "last_reason": "demo scartata"
     },
     "soundtype.ai": {
@@ -1660,10 +1660,11 @@
     },
     "picdiet.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-25T21:48:12Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-30T23:51:45Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-20T23:51:45Z"
     },
     "tmpfiles.org": {
       "successes": 0,
@@ -2180,6 +2181,41 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-30T14:10:18Z",
+      "last_reason": "demo scartata"
+    },
+    "random.org": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T23:49:20Z",
+      "last_reason": "demo scartata"
+    },
+    "vectorpea.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T23:50:35Z",
+      "last_reason": "demo scartata"
+    },
+    "regexr.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T23:50:43Z",
+      "last_reason": "demo scartata"
+    },
+    "kleki.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T23:51:10Z",
+      "last_reason": "demo scartata"
+    },
+    "11ty.dev": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T23:51:21Z",
       "last_reason": "demo scartata"
     }
   }
