@@ -2,27 +2,27 @@
   "started_at": "2026-12-17T23:29:25Z",
   "items": [
     {
-      "video_id": "owEWnXvmsEc",
-      "date": "2026-12-30",
-      "publish_at": "2026-12-30T12:00:00Z",
-      "tool_domain": "jsonlint.com",
-      "tool_name": "JSONLint",
+      "video_id": "2WLqD37F-kA",
+      "date": "2026-12-31",
+      "publish_at": "2026-12-31T20:00:00Z",
+      "tool_domain": "defang.me",
+      "tool_name": "Defang",
       "record": {
-        "date": "2026-12-30",
-        "video_id": "owEWnXvmsEc",
+        "date": "2026-12-31",
+        "video_id": "2WLqD37F-kA",
         "format_type": "single",
-        "hook_angle_id": "time_hack",
-        "hook_line": "Wasting hours hunting down broken code brackets? This fixes it instantly.",
-        "title": "How to Fix Messy Code and Validate JSON Instantly",
-        "tool_name": "JSONLint",
-        "tool_domain": "jsonlint.com",
-        "tool_url": "https://jsonlint.com",
-        "topic_angle": "spot exact syntax errors and line numbers inside messy JSON files",
-        "beacons_label": "JSONLint — Fast JSON Syntax Validator",
+        "hook_angle_id": "before_after",
+        "hook_line": "Sharing risky links safely without anyone accidentally clicking them.",
+        "title": "Safely disable risky links with Defang",
+        "tool_name": "Defang",
+        "tool_domain": "defang.me",
+        "tool_url": "https://defang.me",
+        "topic_angle": "Instantly safely de-activates URLs and domains to prevent accidental clicks when sharing suspicious links.",
+        "beacons_label": "",
         "views": 0,
         "likes": 0,
-        "tool_type": "other",
-        "viewer_value": 2
+        "tool_type": "text tool",
+        "viewer_value": 4
       }
     }
   ]

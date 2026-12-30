@@ -460,7 +460,7 @@
     },
     "wormhole.app": {
       "successes": 2,
-      "real_failures": 0,
+      "real_failures": 1,
       "infra_failures": 0,
       "rounds": [
         [
@@ -488,7 +488,9 @@
       ],
       "suspended_until": null,
       "last_ok": "2026-12-18T01:19:53Z",
-      "tool_url": "https://wormhole.app"
+      "tool_url": "https://wormhole.app",
+      "last_fail": "2026-12-30T14:12:16Z",
+      "last_reason": "demo scartata"
     },
     "wabridge.com": {
       "successes": 0,
@@ -864,7 +866,7 @@
       "suspended_until": "2027-01-11T08:31:56Z"
     },
     "defang.me": {
-      "successes": 2,
+      "successes": 3,
       "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-21T08:32:04Z",
@@ -893,7 +895,7 @@
         ]
       ],
       "suspended_until": null,
-      "last_ok": "2026-12-26T14:11:14Z",
+      "last_ok": "2026-12-30T14:06:45Z",
       "tool_url": "https://defang.me"
     },
     "cssgradient.io": {
@@ -1084,8 +1086,8 @@
     "responsinator.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 10,
-      "last_fail": "2026-12-30T00:07:02Z",
+      "infra_failures": 11,
+      "last_fail": "2026-12-30T14:05:40Z",
       "last_reason": "demo scartata"
     },
     "definer.nu": {
@@ -1826,10 +1828,11 @@
     },
     "tabler.io": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-26T21:52:33Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-30T14:11:34Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-20T14:11:34Z"
     },
     "onlinestopwatch.com": {
       "successes": 0,
@@ -1990,10 +1993,11 @@
     },
     "123apps.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-28T21:49:13Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-30T14:11:48Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-20T14:11:48Z"
     },
     "ambient-mixer.com": {
       "successes": 0,
@@ -2033,8 +2037,8 @@
     "rollyourown.party": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 1,
-      "last_fail": "2026-12-29T14:05:40Z",
+      "infra_failures": 3,
+      "last_fail": "2026-12-30T14:10:29Z",
       "last_reason": "demo scartata"
     },
     "favicon.io": {
@@ -2155,6 +2159,27 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-30T00:07:50Z",
+      "last_reason": "demo scartata"
+    },
+    "readability.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T14:07:59Z",
+      "last_reason": "demo scartata"
+    },
+    "tempo.io": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-30T14:10:14Z",
+      "last_reason": "demo scartata"
+    },
+    "getbirdie.app": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-30T14:10:18Z",
       "last_reason": "demo scartata"
     }
   }
