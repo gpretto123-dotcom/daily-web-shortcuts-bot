@@ -1084,8 +1084,8 @@
     "responsinator.com": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 9,
-      "last_fail": "2026-12-29T14:06:07Z",
+      "infra_failures": 10,
+      "last_fail": "2026-12-30T00:07:02Z",
       "last_reason": "demo scartata"
     },
     "definer.nu": {
@@ -2113,6 +2113,48 @@
       "real_failures": 0,
       "infra_failures": 1,
       "last_fail": "2026-12-29T21:50:50Z",
+      "last_reason": "demo scartata"
+    },
+    "qrcodechimp.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T00:05:16Z",
+      "last_reason": "demo scartata"
+    },
+    "10015.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T00:06:16Z",
+      "last_reason": "demo scartata"
+    },
+    "compressor.io": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T00:06:35Z",
+      "last_reason": "demo scartata"
+    },
+    "boxy-svg.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T00:07:10Z",
+      "last_reason": "demo scartata"
+    },
+    "screely.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T00:07:34Z",
+      "last_reason": "demo scartata"
+    },
+    "qrcoder.co": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-30T00:07:50Z",
       "last_reason": "demo scartata"
     }
   }
