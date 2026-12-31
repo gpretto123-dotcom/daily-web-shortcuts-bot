@@ -164,5 +164,22 @@
     "likes": 0,
     "tool_type": "other",
     "viewer_value": 2
+  },
+  {
+    "date": "2026-12-31",
+    "video_id": "2WLqD37F-kA",
+    "format_type": "single",
+    "hook_angle_id": "before_after",
+    "hook_line": "Sharing risky links safely without anyone accidentally clicking them.",
+    "title": "Safely disable risky links with Defang",
+    "tool_name": "Defang",
+    "tool_domain": "defang.me",
+    "tool_url": "https://defang.me",
+    "topic_angle": "Instantly safely de-activates URLs and domains to prevent accidental clicks when sharing suspicious links.",
+    "beacons_label": "",
+    "views": 0,
+    "likes": 0,
+    "tool_type": "text tool",
+    "viewer_value": 4
   }
 ]
