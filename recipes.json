@@ -1822,10 +1822,11 @@
     },
     "jwt.io": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-26T21:51:52Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-31T14:09:21Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-21T14:09:21Z"
     },
     "tabler.io": {
       "successes": 0,
@@ -2008,11 +2009,58 @@
       "last_reason": "demo scartata"
     },
     "neumorphism.io": {
-      "successes": 0,
-      "real_failures": 1,
+      "successes": 1,
+      "real_failures": 0,
       "infra_failures": 0,
       "last_fail": "2026-12-28T21:53:04Z",
-      "last_reason": "demo scartata"
+      "last_reason": "demo scartata",
+      "rounds": [
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "",
+              "accept": ""
+            }
+          },
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "copy",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "copy",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-31T14:06:01Z",
+      "tool_url": "https://neumorphism.io"
     },
     "archive.ph": {
       "successes": 0,
@@ -2150,10 +2198,11 @@
     },
     "screely.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-30T00:07:34Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-31T14:04:35Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-21T14:04:35Z"
     },
     "qrcoder.co": {
       "successes": 0,
@@ -2199,10 +2248,11 @@
     },
     "regexr.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-30T23:50:43Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2026-12-31T14:04:11Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-21T14:04:11Z"
     },
     "kleki.com": {
       "successes": 0,
@@ -2216,6 +2266,116 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-30T23:51:21Z",
+      "last_reason": "demo scartata"
+    },
+    "brat.generator.cc": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-31T14:04:04Z",
+      "last_reason": "demo scartata"
+    },
+    "ilovepdf.com/pdf_to_word": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ".pdf"
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "convert to word",
+              "accept": ""
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "a",
+              "type": "",
+              "text": "download word",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-31T14:05:07Z",
+      "tool_url": "https://www.ilovepdf.com/pdf_to_word"
+    },
+    "beautifyconverter.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-31T14:08:10Z",
+      "last_reason": "demo scartata"
+    },
+    "convertio.co": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-31T14:08:18Z",
+      "last_reason": "demo scartata"
+    },
+    "wolframalpha.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2026-12-31T14:09:27Z",
+      "last_reason": "demo scartata"
+    },
+    "iloveimg.com/compress-image": {
+      "successes": 1,
+      "real_failures": 0,
+      "infra_failures": 0,
+      "rounds": [
+        [
+          {
+            "type": "upload",
+            "desc": {
+              "tag": "input",
+              "type": "file",
+              "text": "",
+              "accept": ".jpg,.jpeg,.png,.gif,.svg"
+            }
+          }
+        ],
+        [
+          {
+            "type": "click",
+            "desc": {
+              "tag": "button",
+              "type": "submit",
+              "text": "compress images",
+              "accept": ""
+            }
+          }
+        ]
+      ],
+      "suspended_until": null,
+      "last_ok": "2026-12-31T14:09:57Z",
+      "tool_url": "https://www.iloveimg.com/compress-image"
+    },
+    "rollmyreceipts.com": {
+      "successes": 0,
+      "real_failures": 0,
+      "infra_failures": 1,
+      "last_fail": "2026-12-31T14:11:47Z",
       "last_reason": "demo scartata"
     }
   }
