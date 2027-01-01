@@ -1,5 +1,6 @@
 # DailyWebShortcuts — All Featured Tools
 
+- **iLovePDF to Word — Convert PDFs Into Editable Docs**: https://www.ilovepdf.com/pdf_to_word
 - **Defang — Instantly Safely De-Activates Urls And Domains To Prevent Accidental Clicks When Sharing Suspicious Links.**: https://defang.me
 - **JSONLint — Fast JSON Syntax Validator**: https://jsonlint.com
 - **Unfurl — Instantly Previews And Inspects How Any Url Will Display As A Rich Link Card On Social Media Platforms.**: https://unfurl.link

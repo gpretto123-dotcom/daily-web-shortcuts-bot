@@ -1,29 +1,4 @@
 {
   "started_at": "2026-12-17T23:29:25Z",
-  "items": [
-    {
-      "video_id": "IDj28VUwdLE",
-      "date": "2027-01-01",
-      "publish_at": "2027-01-01T20:00:00Z",
-      "tool_domain": "ilovepdf.com/pdf_to_word",
-      "tool_name": "iLovePDF to Word",
-      "record": {
-        "date": "2027-01-01",
-        "video_id": "IDj28VUwdLE",
-        "format_type": "single",
-        "hook_angle_id": "hidden_gem",
-        "hook_line": "Stuck editing locked PDF files?",
-        "title": "How to convert PDF to Word instantly",
-        "tool_name": "iLovePDF to Word",
-        "tool_domain": "ilovepdf.com/pdf_to_word",
-        "tool_url": "https://www.ilovepdf.com/pdf_to_word",
-        "topic_angle": "convert locked PDF documents into editable Word files quickly",
-        "beacons_label": "iLovePDF to Word — Convert PDFs Into Editable Docs",
-        "views": 0,
-        "likes": 0,
-        "tool_type": "other",
-        "viewer_value": 5
-      }
-    }
-  ]
+  "items": []
 }
