@@ -1049,8 +1049,8 @@
     "resizeimage.net": {
       "successes": 0,
       "real_failures": 0,
-      "infra_failures": 6,
-      "last_fail": "2026-12-31T21:47:36Z",
+      "infra_failures": 7,
+      "last_fail": "2027-01-01T14:01:38Z",
       "last_reason": "demo scartata"
     },
     "soundtype.ai": {
@@ -1616,10 +1616,11 @@
     },
     "carbon.now.sh": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-25T20:17:01Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2027-01-01T14:04:35Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-22T14:04:35Z"
     },
     "ilovepdf.com/compress_pdf": {
       "successes": 1,
@@ -2193,10 +2194,11 @@
     },
     "boxy-svg.com": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-30T00:07:10Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2027-01-01T14:05:51Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-22T14:05:51Z"
     },
     "screely.com": {
       "successes": 0,
@@ -2215,10 +2217,11 @@
     },
     "readability.io": {
       "successes": 0,
-      "real_failures": 1,
+      "real_failures": 2,
       "infra_failures": 0,
-      "last_fail": "2026-12-30T14:07:59Z",
-      "last_reason": "demo scartata"
+      "last_fail": "2027-01-01T14:05:36Z",
+      "last_reason": "demo scartata",
+      "suspended_until": "2027-01-22T14:05:36Z"
     },
     "tempo.io": {
       "successes": 0,
@@ -2400,6 +2403,27 @@
       "real_failures": 1,
       "infra_failures": 0,
       "last_fail": "2026-12-31T21:48:31Z",
+      "last_reason": "demo scartata"
+    },
+    "app.diagrams.net": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2027-01-01T14:01:11Z",
+      "last_reason": "demo scartata"
+    },
+    "todesktop.com": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2027-01-01T14:05:44Z",
+      "last_reason": "demo scartata"
+    },
+    "heic.online": {
+      "successes": 0,
+      "real_failures": 1,
+      "infra_failures": 0,
+      "last_fail": "2027-01-01T14:12:09Z",
       "last_reason": "demo scartata"
     }
   }
